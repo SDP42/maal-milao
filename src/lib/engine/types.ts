@@ -7,6 +7,8 @@ export interface Product {
   aliases: string[];
   /** Pieces in one case or box, when the shop has told us. */
   packSize?: number;
+  /** What the shop sells one piece for. */
+  price?: number;
   /** Used only to draw the pack in the 3D counter. */
   color: string;
   shape: "box" | "pouch" | "bottle";

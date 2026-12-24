@@ -23,7 +23,15 @@ export interface Delivery {
 export interface Payment { id: string; deliveryId: string; at: string; amount: number }
 /** The owner said this item is finished. It clears when more arrives. */
 export interface Finished { item: string; productId: string | null; at: string }
-export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[] }
+export type Pay = "cash" | "upi" | "khata";
+export interface SaleLine { productId: string; item: string; pieces: number; price: number }
+export interface Sale { id: string; at: string; lines: SaleLine[]; pay: Pay; customer: string | null; sample?: boolean }
+/** Customer credit. A positive amount was taken on credit, a negative one was paid back. */
+export interface Credit { id: string; at: string; customer: string; amount: number; saleId: string | null; sample?: boolean }
+/** The last time someone counted this shelf. Stock is worked out from here. */
+export interface ShelfCount { productId: string; pieces: number; at: string }
+export interface CashCount { id: string; at: string; expected: number; counted: number }
+export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [
@@ -40,6 +48,13 @@ export const SAMPLE_BOOK: Book = {
   ],
   payments: [{ id: "sample-pay-1", deliveryId: "sample-ga-1182", at: "2026-12-16T09:00:00.000Z", amount: 1992 }],
   finished: [{ item: "Colgate 100g", productId: "colgate", at: "2026-12-23T14:00:00.000Z" }],
+  shelf: ([["surf", 9], ["maggi", 31], ["parle", 22], ["tata-salt", 14], ["colgate", 0], ["lifebuoy", 17], ["oil", 6]] as const).map(([productId, pieces]) => ({ productId, pieces, at: "2026-12-23T15:30:00.000Z" })),
+  credits: [
+    { id: "sample-k1", at: "2026-12-12T07:00:00.000Z", customer: "Ramesh", amount: 340, saleId: null, sample: true },
+    { id: "sample-k2", at: "2026-12-20T11:00:00.000Z", customer: "Ramesh", amount: -100, saleId: null, sample: true },
+    { id: "sample-k3", at: "2026-12-21T13:20:00.000Z", customer: "Sunita", amount: 156, saleId: null, sample: true },
+  ],
+  sales: [], cash: [],
 };
 
 const paise = (n: number) => Math.round(n * 100);
