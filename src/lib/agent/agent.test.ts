@@ -4,7 +4,7 @@ import { dateAt, sampleSales } from "@/lib/ml/sampleSales";
 import { SAMPLE_BOOK } from "@/lib/shop/book";
 import { SAMPLE_FEEDBACK } from "@/lib/shop/feedback";
 import { PRODUCTS } from "@/lib/shop/sample";
-import { ask, isGrounded, offlineCall, reflex } from "./run";
+import { ask, isGrounded, offlineCall, reflex, plainSale } from "./run";
 import { runTool, type Shop } from "./tools";
 import { Call, Step } from "./types";
 
@@ -50,4 +50,11 @@ describe("agent loop", () => {
     expect(offlineCall("Maggi 2 becha")).toMatchObject({ tool: "sell", lines: [{ item: "maggi", pieces: 2 }] });
   });
   it("reads Indian digits when checking figures", () => expect(isGrounded({ hi: "१२०० रुपये", show: "₹1,200" }, "", [{ facts: { a: 1200 }, say: { hi: "", show: "" } }])).toBe(true));
+});
+
+describe("a plain sale needs no model", () => {
+  const read = (q: string) => plainSale(q, PRODUCTS)?.lines.map((l) => `${l.pieces} ${l.item.split(" ")[0]}`).join(", ") ?? null;
+  it.each([["दो Maggi बेचा, cash.", "2 Maggi"], ["दो मैगी और एक सर्फ़ बेचा", "2 Maggi, 1 Surf"], ["Do Maggi aur ek Surf becha", "2 Maggi, 1 Surf"], ["3 Parle-G bech diya UPI se", "3 Parle-G"]])("%s", (q, want) => expect(read(q)).toBe(want));
+  it.each(["Maggi kitna becha?", "Ramesh ko do Maggi becha udhaar", "Kal do Maggi becha", "do jhadu becha", "Maggi becha", "do case Maggi becha", "do Maggi nahi becha"])("%s is left for the model", (q) => expect(read(q)).toBeNull());
+  it("knows how it was paid", () => { expect(plainSale("3 Maggi becha UPI se", PRODUCTS)?.pay).toBe("upi"); expect(plainSale("3 Maggi becha", PRODUCTS)?.pay).toBe("cash"); });
 });

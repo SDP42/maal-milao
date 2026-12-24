@@ -26,6 +26,18 @@ export function isGrounded(line: Line, question: string, found: { facts: unknown
   return [...numbers(line.hi), ...numbers(line.show), ...Object.values(line.own ?? {}).flatMap(numbers)].every((n) => known.has(n));
 }
 
+const SOLD = /(^|\s)(becha|beche|bechi|bech diya|bech diye|bika|bike|biki|sold|बेचा|बेचे|बेची|बेच दिया|बेच दिए|बिका|बिके|बिकी)(?=$|[\s,.।!])/i;
+const NOT_PLAIN = /\?|kitn|kaun|kya|kab|udhaar|udhar|khaate|khate|khata|credit|kal |yesterday|कितन|कौन|क्या|कब|उधार|खाते|खाता|कल |नहीं|nahi/i;
+/** A plain sale, such as "do Maggi becha cash", needs no model. Any doubt about an item or a number and it steps aside. */
+export function plainSale(question: string, products: Shop["products"]): Call | null {
+  if (!SOLD.test(question) || NOT_PLAIN.test(question)) return null;
+  const pay = /(^|\s)(upi|online|scan|gpay|phonepe|यूपीआई|ऑनलाइन|स्कैन)(?=$|[\s,.।!])/i.test(question) ? "upi" : "cash";
+  const goods = question.replace(SOLD, " ").replace(/(^|\s)(maine|humne|abhi|aaj|cash|nakad|upi|online|scan|gpay|phonepe|mein|se|pe|par|मैंने|हमने|अभी|आज|कैश|नकद|यूपीआई|ऑनलाइन|स्कैन|में|से|पर)(?=$|[\s,.।!])/gi, " ").replace(/[.।!]+/g, " ").replace(/[\s,]+$/, "").trim();
+  const lines = parseCount(goods);
+  if (!lines.length || lines.some((l) => l.quantity === null || l.unit === "case" || !Number.isInteger(l.quantity) || !matchProduct(l.spoken, products).product)) return null;
+  return Call.parse({ tool: "sell", pay, lines: lines.map((l) => ({ item: matchProduct(l.spoken, products).product!.name, pieces: l.quantity! })) });
+}
+
 /** With no internet or no model, plain word rules still cover the common questions. */
 export function offlineCall(question: string): Call | null {
   const q = question.toLowerCase();
@@ -52,6 +64,8 @@ const EVERYONE = /(^|\s)(kis|kise|kisko|kiska|kiski|kisne|kaun|kul|sab|sabka|tot
 
 /** Answers common questions on the phone, with no waiting. It steps aside whenever a name is unclear. */
 export function reflex(question: string, shop: Shop): Call | null {
+  const sale = plainSale(question, shop.products);
+  if (sale) return sale;
   const { intent, sure } = readIntent(question);
   if (sure < SURE || intent === "other" || intent === "search_notes") return null;
   const item = question.split(/[\s,?।.!]+/).map((w) => (w.length > 2 ? matchProduct(w, shop.products).product : null)).find(Boolean)?.name ?? null;
