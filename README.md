@@ -25,7 +25,13 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 - Customers scan the counter QR and say what to pack. It becomes a sale only when you hand it over.
 - "Is hafte kya mangana hai?" gives an order list from the forecast.
 
-No login is needed. The shop, suppliers and bills are sample data.
+**One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" stops it.
+
+**Your own shop** (`/shuru`). Say the shop's name, then your items: "Surf 1 kilo, khareed 120, bikri 140, 20 packet". It asks only for what you left out. A photo of an old bill works too. Every other screen then runs on your items.
+
+**Dashboard** (`/dashboard`). Sales, profit, mistakes caught, supplier record and credit age, for 7, 30 or 90 days. It can read itself aloud and download a file for Excel.
+
+No login is needed. The opening shop, its suppliers and its bills are sample data. Your own shop stays on your phone.
 
 ## How it works
 
@@ -34,6 +40,8 @@ No login is needed. The shop, suppliers and bills are sample data.
 | Hearing and speaking | Sarvam. The phone itself cuts speech into sentences |
 | Common questions | A small text classifier trained on the phone. It answers only when it is sure |
 | Harder questions | Gemini chooses from fixed lookups over the shop's records, up to three rounds |
+| Setting up a shop | Plain rules on the phone, and Gemini for longer sentences. A figure nobody said is thrown away |
+| Shop help | Vector search over a small guide |
 | Searching complaints by meaning | Gemini embeddings plus spelling |
 | Reading the bill photo | Gemini, told never to guess |
 | What to order | Four forecasting models compete on past weeks, on the phone |
@@ -55,6 +63,6 @@ cp .env.example .env.local   # add your own keys
 npm run dev
 ```
 
-`npm test` needs no keys. Phone calls need [extra setup](docs/PHONE-SETUP.md).
+`npm test` needs no keys. [Connecting Supabase, ElevenLabs and a phone number](docs/PHONE-SETUP.md) is optional.
 
 An AI coding assistant was used, as the event allows.

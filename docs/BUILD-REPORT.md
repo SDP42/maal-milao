@@ -29,6 +29,9 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 | `/aaj` | **Munshi**, a voice that stays open: questions, sales, credit, shelf counts, undo | Owner |
 | `/aaj` | Sales, customer credit, supplier dues, shelf and forecast, order list, cash tally, supplier call | Owner |
 | `/aaj` | **Profit** per piece and per day, **expiry** dates with an estimate of what will be left, **customer orders**, **day report** read aloud | Owner |
+| `/aaj` | **Six spoken jobs**: morning start, make the order, credit reminders, save old stock, prepare for a delivery, close the shop. Each step is shown and read out | Owner |
+| `/shuru` | **Set up your own shop by talking**, or from a photo of an old bill | Any shopkeeper |
+| `/dashboard` | **Sales, profit, mistakes caught, supplier record and credit age** for 7, 30 or 90 days, with an Excel file | Owner |
 | `/bahi` | Every bill with its proof, supplier record, customer comments, QR code | Owner |
 | `/gino` | Count only. No rates and no bill are shown | Helper |
 | `/bolo` | Order goods by voice, with a name to call out. Or say what was missing or spoiled, with no name. Never a number, address or payment | Customer |
@@ -42,14 +45,35 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 
 **Customer orders:** an order becomes a sale only when the owner hands over the goods and presses cash, UPI or credit. The shop's price is used, and an item without a price is marked for the owner to add.
 
+**Spoken jobs:** one sentence starts a list of steps, such as "dukaan band karo". Steps that only read run by themselves. Steps that write ask first. "Nahi" skips one, "ruko" stops the job, and a finished job lists what was really done. WhatsApp messages are prepared, but the owner sends them.
+
+**Joining your own shop:** the owner says a name, then items, prices and stock. Clear sentences are read by plain rules on the phone, so they work offline when typed. Longer ones go to Gemini, and our code removes any figure that was not said. It asks for each missing number once, and "pata nahi" leaves it blank. New items on a later bill join the list by themselves. The sample shop stays separate.
+
+**Dashboard:** every figure is added up from written records, on the phone. An item with no purchase bill shows "?" instead of a profit. Each chart has a table.
+
 ## 4. The assistant
 
 1. **Ears.** The phone listens for loudness and cuts out one sentence at a time. Speaking over the assistant stops it.
 2. **Was it meant for me?** After an answer it stays in conversation for 20 seconds. After that it needs its name, "Munshi". Other talk is ignored.
 3. **On the phone first.** A softmax classifier over letter groups handles common questions. If it is under 62% sure, or a name is unknown, it passes the question on.
-4. **Lookups.** Gemini may pick from 24 fixed tools for up to three rounds. It never sees the whole book, only what a tool returned.
+4. **Lookups.** Gemini may pick from a fixed list of tools for up to three rounds. It never sees the whole book, only what a tool returned.
 5. **Check.** Every number in the answer must appear in a tool result or in the question. If not, the tool's own sentence is used.
 6. **Write.** Sales, credit and shelf changes are repeated back and wait for "haan". "Haan" and "nahi" are read by fixed rules, not a model.
+
+**Help questions** are answered from a small written guide, found by vector search. If nothing is close enough, it says it does not know. Embedding models on 30 unseen questions, right first and right in the top three:
+
+| Model | First | Top three |
+|---|---|---|
+| **Gemini embedding (used, free tier)** | 29 | 30 |
+| EmbeddingGemma 300M (open, 309 MB) | 28 | 29 |
+| multilingual-e5-small (open) | 23 | not kept |
+| multilingual MiniLM (open) | 16 | not kept |
+
+EmbeddingGemma is the best open choice, but 309 MB is too much for a cheap phone.
+
+**ElevenLabs agent:** the code, tools, knowledge base and setup script are written. The requests match ElevenLabs' published format, but no key is connected, so it has never run. Sarvam is the voice today.
+
+**When the voice service fails**, the phone's own voice reads the line after 7 seconds, if the phone has that language.
 
 **With no internet**, typed questions still work through plain rules. Speech does not.
 
@@ -105,13 +129,23 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 9. Left to do
 
-Live link on Vercel, Supabase, phone number, native-speaker check, tests on real phones, owner visits, video.
+**Live link (required to submit)**, Supabase, ElevenLabs key, phone number, native-speaker check, tests on real phones, owner visits, video.
 
 ## 10. Test results
 
-**Automatic tests:** 139 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 193 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
+
+**Latest run, 44 questions, 24 December, after 12 noon:** 38 right, median about 1.2 s, slowest 9.3 s. Three misses were the free quota, used up by translations at the same time. The other three were right when asked again.
+
+**Own shop, by computer voice at phone size:** the shop name was understood and kept after the browser closed. Two items with prices and stock were read from one sentence. "Tees packet" answered the one missing number. The shop then sold two Surf, gave the right stock, profit and dues, and said "not in my book" for an item it did not have. A sample bill of ₹3,196 was cut to ₹2,946, and two new items joined the list.
+
+**Speed seen in these tests:** plain setup answers under 1 s, sentences needing Gemini about 5 s. The slowest took 14 s, while the connection to Sarvam was dropping. Bill reading takes about 4 s.
+
+**Cost:** the AI services ran on free tiers and sign-up credit so far. We have not measured the cost per shop. To keep it low, common questions, sums, forecasts and clear setup sentences use no paid model.
+
+**Supabase:** the three migrations ran in a throwaway Postgres, where the search worked and the public role was refused. No real project is connected.
 
 **On-phone classifier:** it answered 17 of 38 unseen questions itself and got none wrong. The rest went to the larger model.
 
@@ -145,7 +179,10 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | Munshi, sales, credit, cash, order list, profit, day report | Real |
 | Expiry risk | Real sums, on a forecast from made-up sales |
 | 3D shop and scale | Real, drawn from the book. Not a live camera |
-| Forecast models | Real, but trained on made-up sales |
+| Forecast models | Real, but trained on made-up sales. An own shop gets no forecast for 7 days, then an average of its own sales |
+| Own shop setup | Real, saved in this phone's browser |
+| Dashboard | Real sums. The sample shop's past is made up |
+| ElevenLabs agent, Supabase | Code written, not connected |
 | Shop, supplier, items, past bills, comments | Sample data |
 | Saving | Real, but only in this phone's browser |
 | Helper counts, customer comments, supplier answers | Work, but are lost when the server restarts, until Supabase is connected |
@@ -161,6 +198,10 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | 24 Dec, 10:20 AM | The seven-feature limit was lifted to cover the whole shop | The team wants one complete tool. The delivery check stays first in the demo |
 | 24 Dec, about 11 AM | Translate fixed patterns ahead of time, not live | Live translation timed out, and could change an amount |
 | 24 Dec, 9:40 AM | 3D must show real delivery data | Decoration alone would slow cheap phones |
+| 24 Dec, 11:15 AM | Added profit, expiry, customer orders and a day report before going live | The team chose more features first. Each one reads the same book as the delivery check |
+| 24 Dec, 11:20 AM | Review translations in batches of 45 with two models | One model given 300 lines at once rejected 281 correct Hindi lines |
+| 24 Dec, about noon | Own shop setup and a dashboard | The team asked for both. The problem statement does not ask for either, but judges can now test with their own items |
+| 24 Dec, about noon | Keep Gemini embeddings | Best result, free, and nothing to download on a weak phone |
 
 ## 14. Commit rules
 
@@ -168,5 +209,17 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 - Real times only. Never backdate or change a commit time.
 - No AI co-author line, as the team prefers. The event allows AI coding assistants. If a judge asks, say openly that one was used.
 - No code copied from Galla.
-| 24 Dec, 11:15 AM | Added profit, expiry, customer orders and a day report before going live | The team chose more features first. Each one reads the same book as the delivery check |
-| 24 Dec, 11:20 AM | Review translations in batches of 45 with two models | One model given 300 lines at once rejected 281 correct Hindi lines |
+
+## 15. Round 2 checklist
+
+| Requirement | State |
+|---|---|
+| Problem sentence at the top of the README | Done |
+| Live demo link | **Missing** |
+| Public repository with run steps, real against mocked, and technology | Done |
+| AI at the core | Done: hearing, bill reading, choosing lookups |
+| An Indian language, plus voice, weak connection or cheap phone | Done in code. Not tried on a cheap phone |
+| Honest AI: sources, "not sure", nothing invented | Done, with tests |
+| Written within the 24 hours | Yes, with real commit times |
+| Two-minute video (recommended) | **Missing** |
+| Sample data, no login | Done |

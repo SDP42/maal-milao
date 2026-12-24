@@ -1,12 +1,31 @@
-# Connecting the phone
+# Connecting Supabase, ElevenLabs and a phone
+
+The app runs without any of these. Each one switches on when its values are in `.env.local`. Restart the server afterwards. Never paste a key into a chat, a commit or a screenshot.
+
+## Supabase
+
+Without it, customer comments, helper counts and supplier answers are lost when the server restarts.
+
+1. Create a project and copy its URL, publishable key and secret key into `.env.local`.
+2. In the SQL editor, run the three files in `supabase/migrations`, in order.
+3. Run `node --env-file=.env.local scripts/build-knowledge.mjs`. It fills the vector table with the guide.
+
+## ElevenLabs voice agent
+
+1. Put `ELEVENLABS_API_KEY` in `.env.local`, and choose any `CALL_PIN`.
+2. Run `node --env-file=.env.local scripts/setup-elevenlabs.mjs`. It creates the knowledge base, the tools, the shop agent and the supplier-call agent, and saves both agent ids.
+
+The agent only listens and speaks. Its tools call our own code, so it cannot write anything without "haan".
+
+## Phone number
 
 Until these steps are done, the "Supplier ko phone" panel runs as a rehearsal: it reads the script aloud and places no call.
 
-1. In ElevenLabs, create an agent and choose Hindi as its language.
-2. Import the phone number. ElevenLabs connects directly to Exotel, which gives Indian numbers. It asks for a label, the number, Account SID, API key, API token, region and the Voicebot Applet ID.
-3. Paste the first message and the prompt below.
-4. Fill in the `ELEVENLABS_` and `CALL_` values in `.env.local`. See `.env.example`.
-5. Call one team phone and check that the transcript appears.
+1. Import the number in ElevenLabs. It connects directly to Exotel, which gives Indian numbers. It asks for a label, the number, Account SID, API key, API token, region and the Voicebot Applet ID.
+2. Fill in `ELEVENLABS_PHONE_ID` and `CALL_NUMBERS`. See `.env.example`.
+3. Call one team phone and check that the transcript appears.
+
+The setup script already uses the words below. They are here to read or change.
 
 **First message**
 
