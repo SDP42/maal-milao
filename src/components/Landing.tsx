@@ -18,7 +18,7 @@ const COUNTED = [18, 40, 24];
 const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
 const SEATS = [
-  { id: "malik", hi: "मालिक", name: "Owner", shot: "scale", text: "Hears the morning brief, checks deliveries, asks the book who is owed what.", go: "Open the shop", href: "/aaj" },
+  { id: "malik", hi: "मालिक", name: "Owner", shot: "scale", text: "Talks to Munshi with both hands busy: sales, credit, stock, orders and dues, one tap and then only voice.", go: "Open the shop", href: "/aaj" },
   { id: "helper", hi: "हेल्पर", name: "Helper", shot: "count", text: "Counts by voice on their own phone. Prices and bills never appear there.", go: "Count as a helper", href: "/gino/" },
   { id: "supplier", hi: "सप्लायर", name: "Supplier", shot: "tempo", text: "Opens a slip showing one difference, and answers with one tap.", go: "Open a slip", href: "/parchi/" },
   { id: "grahak", hi: "ग्राहक", name: "Customer", shot: "door", text: "Scans the code on the counter and says what was torn, stale or missing.", go: "Speak as a customer", href: "/bolo/" },
@@ -59,7 +59,7 @@ export default function Landing() {
 
   return (
     <main className="land" ref={root} data-at={at}>
-      <header className="land-bar"><span className="brand" lang="hi">माल मिलाओ</span><Link className="btn light small" href="/dukaan">Check a delivery</Link></header>
+      <header className="land-bar"><span className="brand" lang="hi">माल मिलाओ</span><Link className="btn light small" href="/aaj">Open the shop</Link></header>
 
       <section data-part className="scene hero">
         <div>
@@ -96,7 +96,7 @@ export default function Landing() {
             <div><h3>Hears</h3><p>Sarvam turns Hindi and Hinglish speech into words. Say “Surf 18 nahi, 20” and the count changes.</p></div>
             <div><h3>Reads</h3><p>Gemini copies the lines off the bill photo. If a number is smudged it leaves a blank, and the total waits for you.</p></div>
             <div><h3>Works it out</h3><p>Plain code compares count, bill and last rate, down to the paisa. The same input always gives the same answer.</p></div>
-            <div><h3>Remembers</h3><p>Ask the red book “Shree Traders ko kitna dena hai?” It answers with the bill it used, or says there is no record.</p></div>
+            <div><h3>Remembers</h3><p>Ask Munshi “Shree Traders ko kitna dena hai?” She answers with the bill she used, or says there is no record.</p></div>
           </div>
           <p className="limit">It can mishear in a noisy lane. That is why every number can be corrected by hand, and nothing is written until the owner says “haan”.</p>
         </div>
@@ -105,7 +105,7 @@ export default function Landing() {
       <section data-part className="scene end"><div>
         <h2>Shutter down, book settled.</h2>
         <p>No sign-up. Use the sample delivery, or your own voice.</p>
-        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/bahi">Ask the book</Link></div>
+        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/aaj">Open the shop</Link></div>
         <small>Built for Hack4Hack Code Clash 2026. The shop, suppliers, prices and complaints shown are samples.</small>
       </div></section>
     </main>

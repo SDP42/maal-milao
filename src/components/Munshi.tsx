@@ -23,7 +23,7 @@ import type { Line } from "@/lib/speech/lines";
 
 type Open = Panel | "helper";
 const NONE: never[] = [];
-const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", orders: "shelves", customers: "door", call: "tempo", cash: "count", sales: "count", helper: "tempo" };
+const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
 const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
 const LOOKED: Record<Tool, string> = { dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak" };
