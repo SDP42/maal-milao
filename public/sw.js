@@ -2,16 +2,28 @@
 const CACHE = "maal-milao-v1";
 const PAGES = ["/", "/aaj", "/dukaan", "/bahi", "/dashboard", "/shuru"];
 
-async function savePage(cache, path) {
+/** Every script, style and font a file names, and the files those name in turn. Some screens load their code only when opened. */
+async function saveFiles(cache, text, seen) {
+  const names = [...text.matchAll(/(?:\/_next\/)?static\/(?:chunks|media|css)\/[\w.~()-]+\.(?:js|css|woff2)/g)].map((m) => (m[0].startsWith("/") ? m[0] : `/_next/${m[0]}`));
+  await Promise.all([...new Set(names)].map(async (name) => {
+    if (seen.has(name)) return;
+    seen.add(name);
+    try {
+      const reply = (await cache.match(name)) ?? (await fetch(name));
+      if (!reply.ok) return;
+      await cache.put(name, reply.clone());
+      if (name.endsWith(".js")) await saveFiles(cache, await reply.text(), seen);
+    } catch { /* kept the next time it is used */ }
+  }));
+}
+async function savePage(cache, path, seen) {
   const reply = await fetch(path, { cache: "reload" });
   if (!reply.ok) return;
   await cache.put(path, reply.clone());
-  // The page names its own scripts, styles and fonts.
-  const files = [...new Set((await reply.text()).match(/\/_next\/static\/[^"'\\\s)<>]+/g) ?? [])];
-  await Promise.all(files.map(async (f) => { if (!(await cache.match(f))) await cache.add(f).catch(() => {}); }));
+  await saveFiles(cache, await reply.text(), seen);
 }
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => Promise.all([...PAGES.map((p) => savePage(c, p)), c.add("/lane.jpg").catch(() => {})])).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => { const seen = new Set(); return Promise.all([...PAGES.map((p) => savePage(c, p, seen)), c.add("/lane.jpg").catch(() => {})]); }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
