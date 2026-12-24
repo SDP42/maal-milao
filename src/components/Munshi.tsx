@@ -12,10 +12,12 @@ import Halo from "@/components/munshi/Halo";
 import { CallPanel, CashPanel, CustomersPanel, DuesPanel, HelperPanel, KhataPanel, OrdersPanel, plan, rs, SalesPanel, StockPanel, type CallDraft } from "@/components/munshi/Panels";
 import { ExpiryPanel, ProfitPanel, ReportPanel, RequestsPanel } from "@/components/munshi/MorePanels";
 import { Beam, JobRow, JobsPanel, Work } from "@/components/munshi/Work";
+import Room from "@/components/munshi/Room";
 import { useModel, waitText } from "@/components/munshi/useModel";
 import { useMunshi, type Mode } from "@/components/munshi/useMunshi";
 import { useFeedback } from "@/components/useFeedback";
 import { useWorld, type Bay, type Shot } from "@/components/world/store";
+import type { Wish } from "@/lib/agent/contact";
 import { hindiName, outlook, type Shop } from "@/lib/agent/tools";
 import { JOBS } from "@/lib/agent/jobs";
 import { JOB_IDS, type JobId, type Panel, type Tool } from "@/lib/agent/types";
@@ -39,7 +41,7 @@ const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", expiry: "shelves"
 const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper", profit: "Munafa", expiry: "Expiry", requests: "Grahak ke order", report: "Aaj ka hisaab", jobs: "Munshi ke kaam" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
 const LOOKED: Record<Tool, string> = { dashboard: "dashboard", dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan", events: "tyohaar ka calendar", advice: "poori dukaan", money_ahead: "aage ka paisa", slow_stock: "shelf", claims: "claim" };
-const TRIES = ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha"];
+const TRIES = ["Gupta Agency ko phone karke order do", "Do Maggi aur ek Surf becha"];
 
 /** A side panel. It lights up when the conversation is about it, and opens on a tap. */
 function Side({ hot, title, onOpen, children }: { hot: boolean; title: string; onOpen: () => void; children: ReactNode }) {
@@ -57,6 +59,7 @@ export default function Munshi() {
   const { lang, t, show } = useLang();
   const [now, setNow] = useState<Date | null>(null);
   const [open, setOpen] = useState<Open | null>(null);
+  const [room, setRoom] = useState<{ wish: Wish | null } | null>(null);
   const [draft, setDraft] = useState<CallDraft | null>(null);
   const [typed, setTyped] = useState("");
   const [eleven, setEleven] = useState<"no" | "ready" | "on">("no");
@@ -66,8 +69,9 @@ export default function Munshi() {
 
   const shop: Shop = useMemo(() => ({ book, feedback, products: withPrices(book, goods), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, goods, feedback, model, now, inbox.counts.length, inbox.orders]);
   const greeting = useMemo(() => (now ? brief(book, feedback, inbox.counts.length, goods, now) : null), [book, goods, feedback, inbox.counts.length, now]);
-  const onOpen = useCallback((panel: Panel | "delivery" | "dashboard") => { if (panel === "delivery") router.push("/dukaan"); else if (panel === "dashboard") router.push("/dashboard"); else { setDraft(null); setOpen(panel === "suppliers" ? "dues" : panel); } }, [router]);
-  const m = useMunshi({ shop, greeting, onOpen });
+  const onOpen = useCallback((panel: Panel | "delivery" | "dashboard") => { if (panel === "delivery") router.push("/dukaan"); else if (panel === "dashboard") router.push("/dashboard"); else if (panel === "call") { setOpen(null); setRoom({ wish: null }); } else { setDraft(null); setOpen(panel === "suppliers" ? "dues" : panel); } }, [router]);
+  const onContact = useCallback((wish: Wish | null) => { setOpen(null); setRoom({ wish }); }, []);
+  const m = useMunshi({ shop, greeting, onOpen, onContact });
 
   const run = (id: JobId) => { setOpen(null); void m.runJob(JOBS[id](null)); };
   // "Do it" on the Aage page lands here and starts the job once the forecast is ready.
@@ -76,7 +80,9 @@ export default function Munshi() {
   useEffect(() => { startJob.current = run; });
   useEffect(() => {
     if (!ready) return;
-    const id = new URLSearchParams(location.search).get("job");
+    const asked = new URLSearchParams(location.search);
+    if (asked.has("baat")) { history.replaceState(null, "", "/aaj"); const wait = setTimeout(() => setRoom({ wish: null }), 0); return () => clearTimeout(wait); }
+    const id = asked.get("job");
     if (!id || !(JOB_IDS as readonly string[]).includes(id)) return;
     history.replaceState(null, "", "/aaj");
     const wait = setTimeout(() => startJob.current(id as JobId), 0);
@@ -115,7 +121,7 @@ export default function Munshi() {
     { id: "delivery", name: "Nayi delivery", now: t("Gino, bill milao, phir paise") },
     { id: "sales", name: "Bikri likho", now: d?.sales ? `${d.sales} ${t("bikri aaj")}` : t("Abhi khaali") },
     { id: "orders", name: "Order banao", now: model ? `${items} ${t("cheezein kam")}` : t(waitText(book)) },
-    { id: "call", name: "Supplier ko phone", now: inbox.replies.length ? `${inbox.replies.length} ${t("jawab aaye")}` : t("AI baat karegi") },
+    { id: "call", name: "Munshi phone kare", now: inbox.replies.length ? `${inbox.replies.length} ${t("jawab aaye")}` : t("Supplier aur grahak se baat") },
     { id: "customers", name: "Grahak ki awaaz", now: `${feedback.length} ${t("baatein")}` },
     { id: "helper", name: "Helper", now: inbox.counts.length ? `${inbox.counts.length} ${t("ginti ruki hai")}` : t("Apne phone se ginega") },
     { id: "cash", name: "Cash milao", now: book.cash?.[0] && now && dayOf(book.cash[0].at) === dayOf(now) ? t("Aaj ho gaya") : t("Dukaan band karte waqt") },
@@ -131,7 +137,7 @@ export default function Munshi() {
   const send = () => { const q = typed.trim(); if (q) { setTyped(""); void m.hear(q); } };
 
   return (
-    <main className="app munshi" data-big={big || undefined} data-open={open || undefined} data-mode={m.mode} data-work={m.live ? (going ? "on" : "over") : undefined} lang={lang === "hinglish" ? "hi-Latn" : lang}>
+    <main className="app munshi" data-big={big || undefined} data-open={open || (room ? "room" : undefined)} data-mode={m.mode} data-work={m.live ? (going ? "on" : "over") : undefined} lang={lang === "hinglish" ? "hi-Latn" : lang}>
       <Bar tab="/aaj" />
       <Beam target={open ? null : going || m.mode === "speaking" ? hot && `${hot}-${at}` : null} />
       <div className="left">
@@ -154,8 +160,8 @@ export default function Munshi() {
         {m.talk && !m.pending && (m.talk.reply.trail.length > 0 || m.canUndo) && <p className="seen">{m.talk.reply.trail.length > 0 && <>{t("Dekha")}: {[...new Set(m.talk.reply.trail)].map((x) => t(LOOKED[x])).join(" → ")}</>}{m.talk.reply.sources.length > 0 && <span>{m.talk.reply.sources.slice(0, 3).map((s) => s.label).join(", ")}</span>}{m.canUndo && <button type="button" className="link" onClick={() => m.revert(t("Wapas lo"))}>{t("Wapas lo")}</button>}</p>}
         {m.live && <Work live={m.live} onStop={m.halt} onClose={m.clearLive} />}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} aria-label={t("Likhkar poochhiye")} placeholder={t("Likhkar poochhiye")} /><button className="btn light small" disabled={!typed.trim() || m.mode === "thinking"}>{t("Poochho")}</button></form>
-        {!m.live && !m.pending && <JobRow onRun={run} waiting={todo} />}
-        {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? TRIES.slice(0, 1) : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}
+        {!m.live && !m.pending && <JobRow onRun={run} waiting={todo} onCall={() => onContact(null)} />}
+        {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? ["Munshi, aaj ki bikri kitni hui?"] : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}
         {eleven === "ready" && !going && LIVE_LANGS[lang] && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
         {eleven === "on" && LIVE_LANGS[lang] && <Live key={lang} m={m} shop={shop} onOver={() => setEleven("ready")} />}
         {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.")}</p>}
@@ -174,6 +180,7 @@ export default function Munshi() {
 
       <nav className="tiles" aria-label={t("Dukaan ke kaam")}>{tiles.map((x) => <button type="button" key={x.id} aria-expanded={x.id === "delivery" ? undefined : open === x.id} data-hot={hot === x.id || undefined} onClick={() => (open === x.id ? setOpen(null) : x.id === "helper" ? setOpen("helper") : onOpen(x.id))}><b>{t(x.name)}</b><span>{x.now}</span></button>)}</nav>
 
+      {room && <Room key={JSON.stringify(room.wish)} m={m} shop={shop} wish={room.wish} onClose={() => setRoom(null)} onNumber={() => { setRoom(null); setDraft(null); setOpen("call"); }} />}
       {open && <div className="sheet-over" ref={sheet} tabIndex={-1} role="region" aria-label={t(TITLES[open])} key={open}>
         <div className="sheet-top"><h2>{t(TITLES[open])}</h2><button type="button" className="btn quiet small" onClick={() => setOpen(null)}>{t("Band karo")}</button></div>
         {open === "sales" && <SalesPanel shop={shop} />}

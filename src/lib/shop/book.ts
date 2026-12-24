@@ -41,9 +41,11 @@ export interface CashCount { id: string; at: string; expected: number; counted: 
 export interface Lot { id: string; productId: string; date: string; pieces: number | null; sample?: boolean }
 /** An automation that ran, with what each step really did. */
 export interface Run { id: string; at: string; job: string; name: string; state: "done" | "stopped"; lines: { name: string; state: "done" | "left" | "failed"; result: string }[] }
+/** What someone outside the shop said when Munshi spoke to them on a real call. */
+export interface Talk { id: string; at: string; kind: string; to: string; about: string; result: "yes" | "no" | "later" | "unclear" | "stop"; by: string | null; amount: number | null; words: string; done?: boolean }
 /** A real shop, set up by its owner. Without it the book is the sample shop. */
 export interface Own { name: string; products: Product[]; since: string }
-export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[]; plan?: Plan; claims?: Claim[]; upiOk?: string[]; gaps?: Gap[]; packs?: Pack[]; papers?: Paper[] }
+export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[]; plan?: Plan; claims?: Claim[]; upiOk?: string[]; gaps?: Gap[]; packs?: Pack[]; papers?: Paper[]; talks?: Talk[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [

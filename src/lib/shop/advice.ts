@@ -1,6 +1,7 @@
 import { hindiName, type Shop } from "@/lib/agent/tools";
 import type { JobId } from "@/lib/agent/types";
-import { T } from "@/lib/i18n/say";
+import { promises } from "@/lib/agent/contact";
+import { D, T } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
 import { ahead, cashAhead, creditCheck, eventPlans, slow } from "./ahead";
 import { away, canClaim, losses, openClaims, papersDue, shrunk, todaySoFar, unconfirmed } from "./care";
@@ -10,7 +11,7 @@ import { margins } from "./profit";
 import { dayOf, saleTotal } from "./till";
 
 export type Part = "do" | "events" | "money" | "goods" | "people" | "papers";
-export interface Advice { id: string; /** What happened, what may happen, or what to do. */ kind: "seen" | "likely"; say: Line; /** Rupees at stake, only when they can be worked out. */ rupees: number | null; go: { part: Part } | { job: JobId }; urgent: number }
+export interface Advice { id: string; /** What happened, what may happen, or what to do. */ kind: "seen" | "likely"; say: Line; /** Rupees at stake, only when they can be worked out. */ rupees: number | null; go: { part: Part } | { job: JobId } | { talk: string }; urgent: number }
 const rs = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 
 /** Everything worth doing now, the most pressing first. Each one comes from a rule that can be read here. */
@@ -41,6 +42,7 @@ export function advise(shop: Shop): Advice[] {
   const m = margins(shop.book, shop.products).filter((x) => x.lost > 0);
   if (m.length) { const top = m[0]; put("margin", "seen", 58, null, { hi: T`${name(top.productId)} का रेट बढ़ा है। अब एक पर ${top.margin} रुपये ही बचते हैं।`, show: `${top.item} ka rate badha hai. Ab ek par ${rs(top.margin)} hi bachte hain.` }, { part: "goods" }); }
   for (const s of shrunk(shop).slice(0, 1)) put("pack", "seen", 56, null, { hi: T`${name(s.productId)} का पैकेट छोटा हुआ है। हर ग्राम ${s.dearer} प्रतिशत महंगा है।`, show: `${s.item} ka packet chhota hua hai. Har gram ${s.dearer}% mehenga hai.` }, { part: "goods" });
+  for (const x of promises(shop.book, shop.now).slice(0, 2)) put(`talk-${x.id}`, "seen", 78, null, { hi: T`${x.to} ने ${D(x.by!)} कहा था। हो गया या दोबारा पूछें?`, show: `${x.to} ne ${new Date(`${x.by}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" })} kaha tha. Ho gaya ya dobara poochhein?` }, { talk: x.id });
   const late = creditCheck(shop).filter((c) => c.flag !== "ok");
   if (late.length) put("credit", "seen", late.some((c) => c.flag === "stop") ? 72 : 62, late.reduce((n, c) => n + c.amount, 0), { hi: T`${late[0].customer} का उधार ${late[0].days} दिन पुराना है। नया उधार देने से पहले पूछिए।`, show: `${late[0].customer} ka udhaar ${late[0].days} din purana hai. Naya udhaar dene se pehle poochhiye.` }, { job: "reminders" });
   const gone = away(shop)[0];

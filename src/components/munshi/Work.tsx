@@ -26,10 +26,10 @@ export function Work({ live, onStop, onClose }: { live: Live; onStop: () => void
 
 const PLANS = JOB_IDS.map((id) => JOBS[id](null));
 /** The ones used most days. All of them are on the Aage page and in the list of jobs. */
-const HOME: JobId[] = ["open_day", "restock", "festival_prep", "money_plan", "close_day"];
-export function JobRow({ onRun, waiting }: { onRun: (id: JobId) => void; waiting: number }) {
+const HOME: JobId[] = ["open_day", "restock", "festival_prep", "close_day"];
+export function JobRow({ onRun, waiting, onCall }: { onRun: (id: JobId) => void; waiting: number; onCall: () => void }) {
   const { t } = useLang();
-  return <ul className="job-row" aria-label={t("Ek baar boliye, poora kaam")}><li><Link href="/aage">{t("Aaj kya karein")}{waiting > 0 && ` (${waiting})`}</Link></li>{PLANS.filter((j) => HOME.includes(j.id as JobId)).map((j) => <li key={j.id}><button type="button" onClick={() => onRun(j.id as JobId)}>{t(j.name)}</button></li>)}</ul>;
+  return <ul className="job-row" aria-label={t("Ek baar boliye, poora kaam")}><li><Link href="/aage">{t("Aaj kya karein")}{waiting > 0 && ` (${waiting})`}</Link></li><li><button type="button" className="dial" onClick={onCall}>{t("Munshi phone kare")}</button></li>{PLANS.filter((j) => HOME.includes(j.id as JobId)).map((j) => <li key={j.id}><button type="button" onClick={() => onRun(j.id as JobId)}>{t(j.name)}</button></li>)}</ul>;
 }
 
 export function JobsPanel({ runs, onRun }: { runs: Run[]; onRun: (id: JobId) => void }) {
