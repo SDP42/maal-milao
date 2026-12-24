@@ -1,0 +1,50 @@
+# Test report
+
+What we checked, how, and what we have not checked. Last run: 24 December 2026.
+
+## Automatic tests
+
+`npm test` runs 522 tests in 23 files. All pass. They need no keys and call no AI.
+
+| Area | What must hold |
+|---|---|
+| Counting and matching | Spoken Hindi and English numbers, item names, boxes and packets |
+| Bill against count | Missing goods, extra goods, rate changes, free packs, totals |
+| The book | Sales, stock, credit, dues, profit, expiry, undo |
+| Forecast | Never uses the days it is tested on |
+| Munshi | Never states a figure that no lookup returned. Asks before writing |
+| "Haan" and "nahi" | Read by fixed rules |
+| Languages | Same figures in every language, right letters, and when to change language |
+| Speech cutting | One sentence at a time, long speech in parts |
+
+The code also passes the TypeScript and ESLint checks with no errors.
+
+## By hand, in a browser
+
+| What | Result |
+|---|---|
+| Whole delivery check by voice: count, "ginti poori", photo, result | Worked. The voice was computer-made and the camera saw our sample bill |
+| One sale by voice, then the forecast read aloud | Worked |
+| Tamil question, Tamil answer, back to Hinglish | Worked |
+| App with the server switched off | Screens opened, and the hearing model loaded in 0.8 seconds |
+| Laptop, tablet and phone sizes | Checked in the browser only |
+| Supabase without the right key | Refused |
+| ElevenLabs agent, 14 saved tests | 13 passed |
+
+## Faults found by testing, and fixed
+
+| Fault | Fix |
+|---|---|
+| The hearing model was refused when a device could not store it | It is used anyway, and stored after it has fully arrived |
+| The answer to a Tamil question came in Hinglish | The AI must give the owner's language. Otherwise our own translated line is used |
+| "Aaj ki kul bikri" went to the larger AI three times | The phone now knows it |
+| Two screens were missing without internet | They are now stored on the first visit |
+| Translation reversed who owed whom | Fixed patterns, checked one by one |
+
+## Not tested
+
+- A real person's voice, or a noisy shop
+- A creased, dim or handwritten bill
+- Any real phone or tablet
+- A real phone call to a supplier
+- Use by a real shopkeeper
