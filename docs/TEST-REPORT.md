@@ -29,7 +29,7 @@ The code also passes the TypeScript and ESLint checks with no errors.
 | One sale by voice, then the forecast read aloud | Worked |
 | Tamil question, Tamil answer, back to Hinglish | Worked |
 | Questions typed in 11 languages | Several were answered in Hinglish. Fixed, see [LANGUAGES.md](LANGUAGES.md) |
-| **Speaking with the server switched off**, two computer voices | "Ek Maggi" was written, "wapas lo" undid it. Both voices did a whole delivery check, from the count to "haan", with the saved sample bill. "Aaj ki bikri kitni hui?" was unclear from one voice, which was asked to repeat |
+| **Speaking with the server switched off**, two computer voices | "Ek Maggi" was written, "wapas lo" undid it. Both voices did a whole delivery check, from the count to "haan", with the saved sample bill. "Forecast dikhao" opened the page and read it aloud. "Aaj ki bikri kitni hui?" was unclear at first, and was answered after a fix |
 | Our hearing model in the built app, 8 test clips | Same words as in our own tests, about 0.4 seconds each |
 | Laptop, tablet and phone sizes | Checked in the browser only |
 | Supabase without the right key | Refused |
@@ -44,6 +44,7 @@ The code also passes the TypeScript and ESLint checks with no errors.
 | "Aaj ki kul bikri" went to the larger AI three times | The phone now knows it |
 | Two screens were missing without internet | They are now stored on the first visit |
 | "पारलेजी" as one word was not matched to "पारले जी" | Names are now compared without spaces too |
+| Without internet, opening another screen by voice restarted the app and switched the microphone off | Each screen's data is now kept on the phone too |
 | Without internet, a well-heard count was refused as not clear enough | It is now read back, and waits for "haan" |
 | Translation reversed who owed whom | Fixed patterns, checked one by one |
 

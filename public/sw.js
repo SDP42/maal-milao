@@ -18,7 +18,16 @@ async function saveFiles(cache, text, seen) {
     } catch { /* kept the next time it is used */ }
   }));
 }
+/** Moving between screens asks for a screen's data, not its page. Without a kept copy the app starts again and the microphone goes off. */
+const dataKey = (path, part) => `${path}?kept=${encodeURIComponent(part ?? "all")}`;
+async function saveData(cache, path) {
+  await Promise.all([null, "/_tree"].map(async (part) => {
+    const reply = await fetch(path, { cache: "reload", headers: { RSC: "1", ...(part && { "Next-Router-Prefetch": "1", "Next-Router-Segment-Prefetch": part }) } });
+    if (reply.ok) await cache.put(dataKey(path, part), reply);
+  })).catch(() => {});
+}
 async function savePage(cache, path, seen) {
+  await saveData(cache, path);
   const reply = await fetch(path, { cache: "reload" });
   if (!reply.ok) return;
   await cache.put(path, reply.clone());
@@ -31,6 +40,34 @@ self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== CACHE && k !== EARS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
+const scripts = (text) => [...new Set(text.match(/static\/chunks\/[\w.~()-]+\.js/g))].sort().join();
+/** The page itself. When it belongs to a newer version of the app, every screen is kept again, so all of them match. */
+async function page(event, path) {
+  const cache = await caches.open(CACHE), old = await cache.match(path);
+  const reply = await fresh(event.request, path);
+  if (old && reply.url && reply.ok) {
+    const now = reply.clone();
+    event.waitUntil((async () => {
+      if (scripts(await now.text()) === scripts(await old.text())) return;
+      const seen = new Set();
+      await Promise.all(PAGES.map((p) => savePage(cache, p, seen)));
+    })().catch(() => {}));
+  }
+  return reply;
+}
+async function data(request, path) {
+  const cache = await caches.open(CACHE), part = request.headers.get("Next-Router-Segment-Prefetch");
+  try {
+    const reply = await fetch(request);
+    // A whole answer can leave out what the screen before it already had, so only the parts are kept from here.
+    if (reply.ok && part) cache.put(dataKey(path, part), reply.clone()).catch(() => {});
+    return reply;
+  } catch (error) {
+    const kept = await cache.match(dataKey(path, part));
+    if (kept) return kept;
+    throw error;
+  }
+}
 /** New from the internet when there is one, otherwise the copy kept here. */
 async function fresh(request, key) {
   const cache = await caches.open(CACHE);
@@ -71,6 +108,7 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith("/_next/static/")) return e.respondWith(keptFirst(e.request));
   if (url.pathname.startsWith("/ears/")) return e.respondWith(keptWhole(e));
   // Only the owner's own screens. Links with a private code are never kept.
-  if (e.request.mode === "navigate") { if (PAGES.includes(url.pathname)) e.respondWith(fresh(e.request, url.pathname)); return; }
+  if (e.request.mode === "navigate") { if (PAGES.includes(url.pathname)) e.respondWith(page(e, url.pathname)); return; }
+  if (e.request.headers.get("RSC")) { if (PAGES.includes(url.pathname)) e.respondWith(data(e.request, url.pathname)); return; }
   if (/^\/(lang|samples|icons)\/|^\/lane(-tall)?\.webp$/.test(url.pathname)) e.respondWith(fresh(e.request, url.pathname));
 });
