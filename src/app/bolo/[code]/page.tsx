@@ -11,5 +11,5 @@ async function Shop({ params }: { params: Promise<{ code: string }> }) {
   return <Bolo code={code} />;
 }
 export default function Page({ params }: { params: Promise<{ code: string }> }) {
-  return <Suspense fallback={<main className="bolo" />}><Shop params={params} /></Suspense>;
+  return <Suspense fallback={<main className="app guest" />}><Shop params={params} /></Suspense>;
 }

@@ -1,0 +1,63 @@
+"use client";
+
+import { useMemo, useState } from "react";
+import { Guest } from "@/components/app/Frame";
+import type { Stack } from "@/components/scene/packs";
+import { listen } from "@/components/voice/listen";
+import Orb from "@/components/voice/Orb";
+import { useRecorder } from "@/components/voice/useRecorder";
+import { useWorld } from "@/components/world/store";
+import { parseCount } from "@/lib/engine/count";
+import { matchProduct, normalise } from "@/lib/engine/match";
+import type { CountLine } from "@/lib/engine/types";
+import { PRODUCTS } from "@/lib/shop/sample";
+
+const nameOf = (l: CountLine) => matchProduct(l.spoken, PRODUCTS).product?.name ?? l.spoken;
+const idOf = (l: CountLine) => matchProduct(l.spoken, PRODUCTS).product?.id ?? normalise(l.spoken);
+
+/** The helper's screen. It has no prices and no bill anywhere. */
+export default function Gino({ code }: { code: string }) {
+  const [lines, setLines] = useState<CountLine[]>([]);
+  const [name, setName] = useState("");
+  const [typed, setTyped] = useState("");
+  const [note, setNote] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [sent, setSent] = useState(false);
+  const stacks = useMemo<Stack[]>(() => lines.slice(0, 6).map((l) => { const p = matchProduct(l.spoken, PRODUCTS).product; return { id: idOf(l), label: nameOf(l).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? "#3a6ea5", counted: (l.quantity ?? 0) * (l.unit === "case" ? p?.packSize ?? 1 : 1), billed: 0 }; }), [lines]);
+  useWorld({ shot: "count", free: "left", stacks, hasBill: false });
+
+  const hear = (text: string) => {
+    const fresh = parseCount(text);
+    if (!fresh.length) return setNote("Samajh nahi aaya. Aise boliye: Surf 18, Maggi 40.");
+    setNote("");
+    setLines((old) => { const next = [...old]; for (const l of fresh) { const at = next.findIndex((c) => idOf(c) === idOf(l)); if (at >= 0) next[at] = l; else next.push(l); } return next; });
+  };
+  const { recording, start, stop, level } = useRecorder(async (clip) => {
+    setBusy(true);
+    try { hear(await listen(clip)); } catch (e) { setNote((e as Error).message); }
+    setBusy(false);
+  }, setNote);
+  const send = async () => {
+    setBusy(true);
+    try {
+      const r = await fetch("/api/inbox", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "count", code, body: { name: name.trim(), lines } }) });
+      if (r.ok) setSent(true); else setNote((await r.json()).error);
+    } catch { setNote("Internet nahi mila. Ginti yahin hai, phir se bhejiye."); }
+    setBusy(false);
+  };
+
+  if (sent) return <Guest who="Helper"><div className="done-big"><h1>Ginti malik ke paas pahunch gayi.</h1><p>Ab bill se milaan malik karenge.</p><button type="button" className="btn main" onClick={() => { setSent(false); setLines([]); }}>Doosri ginti</button></div></Guest>;
+  return (
+    <Guest who="Helper">
+      <h1>Jo saamne hai, bas woh gino.</h1>
+      <Orb state={recording ? "listening" : busy ? "thinking" : "idle"} level={level} onPress={() => (recording ? stop() : void start())} label="Dabaiye aur giniye" />
+      <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { hear(typed); setTyped(""); } }}><input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Ya likho: Surf 18, Maggi 40" aria-label="Type the count" /><button className="btn quiet">Likho</button></form>
+      {note && <p className="note" role="alert">{note}</p>}
+      {lines.length > 0 && <>
+        <ul className="count-list">{lines.map((l, i) => <li key={idOf(l)}><span>{nameOf(l)}{l.unit === "case" && <small>box</small>}</span>
+          <span className="step"><button type="button" aria-label={`One less ${nameOf(l)}`} onClick={() => setLines((x) => x.map((y, k) => (k === i ? { ...y, quantity: Math.max(0, (y.quantity ?? 0) - 1) } : y)))}>−</button><b>{l.quantity ?? "?"}</b><button type="button" aria-label={`One more ${nameOf(l)}`} onClick={() => setLines((x) => x.map((y, k) => (k === i ? { ...y, quantity: (y.quantity ?? 0) + 1 } : y)))}>+</button></span></li>)}</ul>
+        <label className="field">Aapka naam<input value={name} maxLength={40} autoComplete="off" onChange={(e) => setName(e.target.value)} /></label>
+        <button type="button" className="btn main wide" disabled={busy || !name.trim()} onClick={send}>Malik ko bhejo</button></>}
+    </Guest>
+  );
+}

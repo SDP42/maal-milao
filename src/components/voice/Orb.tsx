@@ -6,7 +6,7 @@ export type OrbState = "idle" | "listening" | "thinking" | "speaking";
 
 const NAMES: Record<OrbState, string> = { idle: "Dabaiye aur boliye", listening: "Sun rahi hoon. Ho jaye toh dabaiye", thinking: "Samajh rahi hoon", speaking: "Bol rahi hoon" };
 
-/** The voice, drawn as a hand-painted sign roundel whose petals follow loudness. */
+/** The voice. Its rings swell with real loudness. */
 export default function Orb({ state, level, onPress, label }: { state: OrbState; level: RefObject<number>; onPress: () => void; label?: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
@@ -29,7 +29,7 @@ export default function Orb({ state, level, onPress, label }: { state: OrbState;
       g.clearRect(0, 0, size, size);
       g.save();
       g.translate(size / 2, size / 2);
-      const rings: [number, number, string][] = [[24, 70, "#e6286a"], [18, 60, "#ffc21a"], [12, 50, "#fff8e7"]];
+      const rings: [number, number, string][] = [[9, 66, "#cfe3db"], [7, 58, "#7fb8a6"], [5, 50, "#ffb81c"]];
       rings.forEach(([petals, radius, colour], ring) => {
         g.save();
         g.rotate(turn * (ring % 2 ? -1 : 1));
@@ -39,15 +39,15 @@ export default function Orb({ state, level, onPress, label }: { state: OrbState;
           const a = (i / 240) * Math.PI * 2;
           const wave = 0.5 + 0.5 * Math.cos(a * petals);
           const voice = 0.65 + 0.35 * Math.sin(a * 3 + t * 5 + ring);
-          const r = radius + wave * (5 + soft * 42 * voice);
+          const r = radius + wave * (2 + soft * 46 * voice);
           g.lineTo(Math.cos(a) * r, Math.sin(a) * r);
         }
         g.fill();
         g.restore();
       });
-      g.fillStyle = "#1b1420";
+      g.fillStyle = "#0f4f43";
       g.beginPath(); g.arc(0, 0, 43, 0, 7); g.fill();
-      g.strokeStyle = g.fillStyle = "#fff8e7";
+      g.strokeStyle = g.fillStyle = "#fff";
       g.lineWidth = 5; g.lineCap = "round";
       if (state === "listening") { g.beginPath(); g.roundRect(-12, -12, 24, 24, 5); g.fill(); }
       else if (state === "idle") {
