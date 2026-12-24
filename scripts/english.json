@@ -1523,5 +1523,230 @@
  },
  "कौन सा काम करूं, चुनिए।": {
   "en": "Choose which job I should do."
+ },
+ "Tareekh nahi likhi": {
+  "en": "No dates written yet"
+ },
+ "Saamaan jodo": {
+  "en": "Add items"
+ },
+ "Apni dukaan jodo": {
+  "en": "Set up your own shop"
+ },
+ "Kaun si dukaan?": {
+  "en": "Which shop?"
+ },
+ "Namoona dukaan": {
+  "en": "Sample shop"
+ },
+ "Apni dukaan kholo": {
+  "en": "Open your own shop"
+ },
+ "Kitne din?": {
+  "en": "How many days?"
+ },
+ "Excel ke liye utaaro": {
+  "en": "Download for Excel"
+ },
+ "Yeh namoona dukaan hai. Purani bikri aur bill banaye hue hain.": {
+  "en": "This is a sample shop. Its past sales and bills are made up."
+ },
+ "Sunao": {
+  "en": "Read it aloud"
+ },
+ "Bill milane se pakda gaya farak": {
+  "en": "Mistakes caught by checking bills"
+ },
+ "bill mein se": {
+  "en": "bills checked, and in"
+ },
+ "mein farak mila": {
+  "en": "of them a mistake was found"
+ },
+ "bikri likhi": {
+  "en": "sales written"
+ },
+ "pichhle utne hi dinon se": {
+  "en": "compared with the same number of days before"
+ },
+ "Maal par munafa": {
+  "en": "Profit on goods"
+ },
+ "Khareed bill nahi": {
+  "en": "No purchase bill"
+ },
+ "Kiraya aur bijli alag": {
+  "en": "Rent and electricity not included"
+ },
+ "abhi": {
+  "en": "right now"
+ },
+ "In dinon ki koi bikri nahi likhi hai. Munshi se boliye: Do Maggi becha.": {
+  "en": "No sales are written for these days. Tell the munshi: sold two Maggi."
+ },
+ "Har hafte ki bikri": {
+  "en": "Sales each week"
+ },
+ "Har din ki bikri": {
+  "en": "Sales each day"
+ },
+ "Isse pehle ka hisaab nahi hai": {
+  "en": "There are no records before this date"
+ },
+ "Kis maal se kitna aaya": {
+  "en": "How much each item brought in"
+ },
+ "Saamaan": {
+  "en": "Items"
+ },
+ "? matlab khareed bill nahi hai, isliye munafa nahi bataya.": {
+  "en": "? means there is no purchase bill, so the profit is not shown."
+ },
+ "Kis waqt zyada bikta hai": {
+  "en": "Which hours sell the most"
+ },
+ "Supplier": {
+  "en": "Supplier"
+ },
+ "Maal kam": {
+  "en": "Goods missing"
+ },
+ "Rate badha": {
+  "en": "Rate went up"
+ },
+ "In dinon koi bill nahi mila.": {
+  "en": "No bills were found for these days."
+ },
+ "Sirf aapki bahi ka record. Kam maal galti se bhi aa sakta hai.": {
+  "en": "Only from your own book. Goods can also be short by mistake."
+ },
+ "Udhaar kitna purana hai": {
+  "en": "How old the credit is"
+ },
+ "Kab se": {
+  "en": "Since when"
+ },
+ "Rupaye": {
+  "en": "Rupees"
+ },
+ "Sab kuch aapke likhe hisaab se joda gaya hai. Koi andaaza nahi hai.": {
+  "en": "Everything is added up from your own records. Nothing is estimated."
+ },
+ "Table mein dekho": {
+  "en": "See it as a table"
+ },
+ "Kul": {
+  "en": "Total"
+ },
+ "Aapki apni bikri ka ausat, itne din ka": {
+  "en": "Average of your own sales, over this many days"
+ },
+ "Theek": {
+  "en": "OK"
+ },
+ "Sawaal phir se suno": {
+  "en": "Hear the question again"
+ },
+ "Purane bill ki photo se jodo": {
+  "en": "Add items from a photo of an old bill"
+ },
+ "Aapki dukaan": {
+  "en": "Your shop"
+ },
+ "saamaan": {
+  "en": "items"
+ },
+ "Naam": {
+  "en": "Name"
+ },
+ "Bikri ka daam khareed se kam hai. Sahi hai?": {
+  "en": "The selling price is lower than the buying price. Is that right?"
+ },
+ "Grahak se lena": {
+  "en": "A customer owes you"
+ },
+ "Dukaan mein jodo": {
+  "en": "Add to the shop"
+ },
+ "Meri dukaan kholo": {
+  "en": "Open my shop"
+ },
+ "Sab kuch isi phone mein rehta hai. Phone number, Aadhaar ya bank details mat boliye.": {
+  "en": "Everything stays on this phone. Do not say phone numbers, Aadhaar numbers or bank details."
+ },
+ "Jo daam aapne nahi bola, woh khaali rehta hai.": {
+  "en": "A price you did not say stays blank."
+ },
+ "dashboard": {
+  "en": "dashboard"
+ },
+ "Dashboard": {
+  "en": "Dashboard"
+ },
+ "{0} सामान तैयार हैं। दुकान खोल दूं?": {
+  "en": "{0} items are ready. Shall I open the shop?"
+ },
+ "{0} कितने में बेचते हैं?": {
+  "en": "What price do you sell {0} at?"
+ },
+ "{0} कितने में खरीदते हैं?": {
+  "en": "What price do you buy {0} at?"
+ },
+ "{0} के कितने पैकेट रखे हैं?": {
+  "en": "How many packets of {0} do you have?"
+ },
+ "आपकी दुकान का नाम क्या है?": {
+  "en": "What is your shop's name?"
+ },
+ "अब सामान बोलिए। जैसे, सर्फ़ एक किलो, खरीद एक सौ बीस, बिक्री एक सौ चालीस, बीस पैकेट।": {
+  "en": "Now say your items. For example: Surf one kilo, buying price one hundred twenty, selling price one hundred forty, twenty packets."
+ },
+ "किसी सप्लायर को देना है, या किसी ग्राहक से लेना है? नाम और रुपये बोलिए, नहीं तो नहीं बोलिए।": {
+  "en": "Do you owe a supplier, or does a customer owe you? Say the name and the rupees, or say no."
+ },
+ "{0} में {1} रुपये की बिक्री लिखी है।": {
+  "en": "In {0}, sales of {1} rupees are written."
+ },
+ "पहले से {0} प्रतिशत ज़्यादा।": {
+  "en": "{0} percent more than before."
+ },
+ "पहले से {0} प्रतिशत कम।": {
+  "en": "{0} percent less than before."
+ },
+ "सबसे ज़्यादा कमाई {0} से।": {
+  "en": "The most profit came from {0}."
+ },
+ "बिल मिलाने से {0} रुपये का फ़र्क पकड़ा गया।": {
+  "en": "Checking bills caught a difference of {0} rupees."
+ },
+ "सात दिन": {
+  "en": "seven days"
+ },
+ "तीस दिन": {
+  "en": "thirty days"
+ },
+ "नब्बे दिन": {
+  "en": "ninety days"
+ },
+ "इन दिनों की कोई बिक्री नहीं लिखी है।": {
+  "en": "No sales are written for these days."
+ },
+ "अंदाज़े के लिए सात दिन की बिक्री चाहिए। तब तक नहीं बता सकती।": {
+  "en": "I need seven days of sales to make a forecast. Until then I cannot say."
+ },
+ "यह रहा डैशबोर्ड।": {
+  "en": "Here is the dashboard."
+ },
+ "7 din tak": {
+  "en": "Up to 7 days"
+ },
+ "8 se 30 din": {
+  "en": "8 to 30 days"
+ },
+ "30 din se purana": {
+  "en": "Older than 30 days"
+ },
+ "7 din ki bikri ke baad andaaza aayega": {
+  "en": "The forecast comes after 7 days of sales"
  }
 }

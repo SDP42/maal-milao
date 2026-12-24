@@ -19,7 +19,7 @@ function templates(src) {
   }
   return out;
 }
-const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
+const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/shop/setup.ts", "src/lib/shop/insights.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
 const speech = new Set(lib.flatMap((f) => { const s = readFileSync(f, "utf8"); return [...templates(s), ...[...s.matchAll(/(?:hi: |\? |: |\[|plain\()"([^"\n]*[\u0900-\u097F][^"\n]*)"/g)].map((m) => m[1].trim())]; }).filter((x) => x.length > 3));
 const ui = new Set();
 for (const f of walk("src/components")) {
@@ -34,7 +34,7 @@ for (const x of ["Saamaan mangao", "Baat batao", "Udhaar wapas aaya", "Supplier 
 const jobs = readFileSync("src/lib/agent/jobs.ts", "utf8");
 for (const m of jobs.matchAll(/(?:name: |about: |look\(|result: |: |\? )"([A-Z][A-Za-z,' ]+)"/g)) ui.add(m[1]);
 for (const m of readFileSync("src/components/munshi/Work.tsx", "utf8").matchAll(/const SAID[^\n]*/g)) for (const q of m[0].matchAll(/: "([^"]+)"/g)) ui.add(q[1]);
-ui.add("Andaaza nahi hai");
+for (const x of ["Andaaza nahi hai", "7 din tak", "8 se 30 din", "30 din se purana", "7 din ki bikri ke baad andaaza aayega"]) ui.add(x);
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));
