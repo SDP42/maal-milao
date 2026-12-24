@@ -4,7 +4,7 @@ What we checked, how, and what we have not checked. Last run: 24 December 2026.
 
 ## Automatic tests
 
-`npm test` runs 522 tests in 23 files. All pass. They need no keys and call no AI.
+`npm test` runs 523 tests in 24 files. All pass. They need no keys and call no AI.
 
 | Area | What must hold |
 |---|---|
@@ -15,6 +15,8 @@ What we checked, how, and what we have not checked. Last run: 24 December 2026.
 | Munshi | Never states a figure that no lookup returned. Asks before writing |
 | "Haan" and "nahi" | Read by fixed rules |
 | Languages | Same figures in every language, right letters, and when to change language |
+| Story mode | Spoken figures match the engine, every line has a voice, and the owner's book is not touched |
+| Copy and erase | A copy comes back exactly. Erasing one shop leaves the others |
 | Speech cutting | One sentence at a time, long speech in parts |
 
 The code also passes the TypeScript and ESLint checks with no errors.

@@ -202,17 +202,18 @@ The ledger (`/bahi`) and the supplier's slip (`/parchi`) are translated into 15 
 - Audio is not kept after it becomes text.
 
 - While the microphone is open, each spoken sentence goes to Sarvam to become text, including talk between customers. The screen says so. The microphone closes after four quiet minutes.
-- Customer comments have phone numbers removed.
+- Customer comments have phone numbers removed. Messages from others are deleted after 90 days.
+- The owner can save a copy of the shop, bring it back, or erase everything (`src/lib/shop/backup.ts`). A plain page at `/niji` says where data goes.
 
 ## 9. Left to do
 
-Sarvam credits, a voice test by a real person, phone number, native-speaker check, tests on real phones, owner visits, video.
+Sarvam credits, a voice test by a real person, phone number, native-speaker check, tests on real phones, owner visits, a video filmed on a real phone. A strict list is in [SELF-REVIEW.md](SELF-REVIEW.md).
 
 ## 10. Test results
 
 **Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. The tiles and automatic sales were tried in the browser with typed words only. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
 
-**Automatic tests:** 522 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 523 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 

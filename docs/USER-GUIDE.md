@@ -2,6 +2,10 @@
 
 Open https://maal-milao.vercel.app. A sample shop is ready, with no sign-up.
 
+## Watch it first (`/kahani`)
+
+Six short chapters show the whole day on the real app, in English or Hindi. Or say "kahani sunao".
+
 ## Check a delivery (`/dukaan`)
 
 1. Press the microphone and count: "Surf 18, Maggi 40, Parle-G 24".
@@ -33,6 +37,14 @@ Press the microphone once and keep talking. Speak any language you like, and she
 ## Add your own shop (`/shuru`)
 
 Say its name, then each item: "Surf 1 kilo, khareed 120, bikri 140, 20 packet". She asks for anything you left out.
+
+## Keep your book safe
+
+Your book is only on this phone. Open **Awaaz** at the top:
+
+- **Copy rakho** saves the whole shop to a file. Do this every week. The file holds customer names, credit and your private key, so do not send it to anyone.
+- **Copy wapas lao** brings it back, on this phone or a new one.
+- **Is phone se sab mitao** erases everything here, and the messages others sent you. It cannot be undone.
 
 ## Other people
 

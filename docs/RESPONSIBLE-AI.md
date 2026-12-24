@@ -8,7 +8,7 @@ How the app follows the seven principles ("sutras") in the India AI Governance G
 | 2. People First | The owner confirms with "haan", can undo, and can switch automatic sales off | |
 | 3. Innovation over Restraint | A small shop gets tools that used to need a clerk | |
 | 4. Fairness and Equity | Voice first, big letters, 22 Indian languages. Answers in the language spoken | Accents and older voices are not tested. Eight languages have more gaps |
-| 5. Accountability | This folder records what we did, and what failed | No complaint contact in the app yet |
+| 5. Accountability | This folder records what we did, and what failed | The complaint link is a public page |
 | 6. Understandable by Design | Says when it is not sure, and names what is missing instead of guessing | |
 | 7. Safety, Resilience and Sustainability | Backups for each service. Small models run on the phone | Not tested on a cheap phone |
 

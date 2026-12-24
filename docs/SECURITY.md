@@ -31,6 +31,7 @@ What protects the app, checked against the OWASP list of risks for AI apps (2026
 ## Known weak points
 
 - The book is not locked inside the browser. Anyone who can unlock the phone can read it.
+- A saved copy of the shop is a plain file. Whoever has it can read the book and the shop's messages.
 - There are no user accounts, so two phones cannot safely share one shop.
 - The request limits start again when a server restarts.
 

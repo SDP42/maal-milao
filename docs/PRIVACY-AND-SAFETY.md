@@ -7,10 +7,10 @@ What the app does with people's data today, set beside India's data rules. This 
 | Data | Where it goes | Kept by us |
 |---|---|---|
 | Speech | Sarvam or Google Gemini, to become words | No |
-| Bill photo | Google Gemini | The photo, no. The lines read from it stay on the phone |
+| Bill photo | Google Gemini | No. A small copy and the lines read from it stay on the phone |
 | Questions to Munshi | Words and lookup results go to Gemini when the phone cannot answer | No |
 | The shop's book, with customer names and credit | The phone's browser | On the phone only |
-| Customer comments and orders, helper counts, supplier answers | Supabase, in Mumbai | Yes, with no end date yet |
+| Customer comments and orders, helper counts, supplier answers | Supabase, in Mumbai | Yes, for 90 days |
 | Talks with the ElevenLabs agent | ElevenLabs. Recording is switched off | The written talk is deleted after 7 days |
 
 The free tier of an AI service may use what is sent to improve its products. A real shop should use a paid plan with terms that forbid this.
@@ -21,13 +21,13 @@ India's data protection rules were notified in November 2025. The main duties st
 
 | Asked for | In the app | Gap |
 |---|---|---|
-| Clear notice of what is collected and why | The microphone text says where speech goes | No separate notice page yet |
+| Clear notice of what is collected and why | The microphone text says where speech goes | The notice page (`/niji`) is in Hindi and English only |
 | Consent | The microphone and camera open only after the person allows them | Other people near the counter do not give consent |
 | Collect only what is needed | No sign-up, phone number, address or payment detail. Long numbers are removed from comments | Customer names are kept for credit |
-| Keep it only as long as needed | Speech and photos are not saved by us | Shared messages have no end date |
-| Correct and erase | The owner can undo an entry. Clearing the site's data removes the book | No button to erase shared messages |
+| Keep it only as long as needed | Speech and photos are not saved by us | A copy the owner saves is theirs to guard |
+| Correct and erase | The owner can undo an entry. "Is phone se sab mitao" erases the book here and the messages on our server | A customer cannot erase their own comment |
 | Keep it safe | See [SECURITY.md](SECURITY.md) | The book on the phone has no lock of its own |
-| A contact for complaints | None in the app | Needed before real use |
+| A contact for complaints | A link to the team's public GitHub page | A private contact is needed before real use |
 
 ## Limits we chose
 
