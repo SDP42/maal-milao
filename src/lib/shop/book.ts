@@ -1,5 +1,7 @@
 import { normalise } from "@/lib/engine/match";
 import type { Bill, CheckResult, FindingKind, PastRate, Product } from "@/lib/engine/types";
+import type { Claim, Gap, Pack, Paper } from "./care";
+import type { Plan } from "./events";
 import { PAST_BILLS, PAST_PAID, pastSales } from "./history";
 import { PRODUCTS } from "./sample";
 
@@ -41,7 +43,7 @@ export interface Lot { id: string; productId: string; date: string; pieces: numb
 export interface Run { id: string; at: string; job: string; name: string; state: "done" | "stopped"; lines: { name: string; state: "done" | "left" | "failed"; result: string }[] }
 /** A real shop, set up by its owner. Without it the book is the sample shop. */
 export interface Own { name: string; products: Product[]; since: string }
-export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[] }
+export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[]; plan?: Plan; claims?: Claim[]; upiOk?: string[]; gaps?: Gap[]; packs?: Pack[]; papers?: Paper[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [
@@ -68,8 +70,10 @@ export const SAMPLE_BOOK: Book = {
   expiry: [{ id: "sample-e1", productId: "parle", date: "2026-12-29", pieces: null, sample: true }, { id: "sample-e2", productId: "lifebuoy", date: "2027-09-30", pieces: null, sample: true }],
 };
 
+/** A made-up regular who always paid back and has not come lately. His balance is zero. */
+const IMRAN: Credit[] = ["2026-11-20", "2026-11-24", "2026-11-28", "2026-12-02", "2026-12-06", "2026-12-10"].flatMap((d, i) => [{ id: `past-i${i}a`, at: `${d}T12:00:00.000Z`, customer: "Imran", amount: 120, saleId: null, sample: true }, { id: `past-i${i}b`, at: `${d}T12:30:00.000Z`, customer: "Imran", amount: -120, saleId: null, sample: true }]);
 /** What the sample shop opens with: the small book above plus six made-up weeks. */
-export const DEMO_BOOK: Book = { ...SAMPLE_BOOK, deliveries: [...SAMPLE_BOOK.deliveries, ...PAST_BILLS], payments: [...SAMPLE_BOOK.payments, ...PAST_PAID], sales: pastSales() };
+export const DEMO_BOOK: Book = { ...SAMPLE_BOOK, deliveries: [...SAMPLE_BOOK.deliveries, ...PAST_BILLS], payments: [...SAMPLE_BOOK.payments, ...PAST_PAID], sales: pastSales(), credits: [...IMRAN, ...SAMPLE_BOOK.credits!], plan: { cash: 1500, spend: 600 } };
 /** Rates the owner told us, when no bill or supplier was named. */
 export const TOLD = "Shuruaati hisaab";
 export const catalogue = (book: Book): Product[] => book.own?.products ?? PRODUCTS;

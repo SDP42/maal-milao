@@ -1,6 +1,6 @@
 import { normalise } from "@/lib/engine/match";
 import type { Product } from "@/lib/engine/types";
-import { change, type Book, type Credit, type Pay, type Sale, type SaleLine } from "./book";
+import { catalogue, change, type Book, type Credit, type Pay, type Sale, type SaleLine } from "./book";
 
 const paise = (n: number) => Math.round(n * 100);
 /** The calendar day in India. */
@@ -54,5 +54,10 @@ export function addCredit(customer: string, amount: number): string | null {
 }
 /** Takes back one sale or one credit entry, with anything it created. */
 export const undo = (id: string) => change((b) => ({ ...b, sales: (b.sales ?? []).filter((s) => s.id !== id), credits: (b.credits ?? []).filter((c) => c.id !== id && c.saleId !== id) }));
-export const setShelf = (productId: string, pieces: number) => change((b) => ({ ...b, shelf: [...(b.shelf ?? []).filter((s) => s.productId !== productId), { productId, pieces, at: new Date().toISOString() }] }));
+/** A count that differs from the book is kept as a gap, so missing goods can be seen later. */
+export const setShelf = (productId: string, pieces: number, wasFinished = false) => change((b) => ({ ...b, gaps: gapFrom(b, productId, pieces, wasFinished), shelf: [...(b.shelf ?? []).filter((s) => s.productId !== productId), { productId, pieces, at: new Date().toISOString() }] }));
+function gapFrom(b: Book, productId: string, counted: number, wasFinished: boolean) {
+  const before = stock(b, catalogue(b)).find((s) => s.productId === productId);
+  return wasFinished || !before || before.pieces === counted ? b.gaps : [...(b.gaps ?? []), { at: new Date().toISOString(), productId, expected: before.pieces, counted }].slice(-300);
+}
 export const closeCash = (expected: number, counted: number) => change((b) => ({ ...b, cash: [{ id: crypto.randomUUID(), at: new Date().toISOString(), expected, counted }, ...(b.cash ?? [])] }));
