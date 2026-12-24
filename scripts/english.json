@@ -1,0 +1,975 @@
+{
+ "Gino, bill milao, phir paise": {
+  "en": "Count, match the bill, then pay"
+ },
+ "bikri aaj": {
+  "en": "sales today"
+ },
+ "Abhi khaali": {
+  "en": "Nothing yet"
+ },
+ "cheezein kam": {
+  "en": "items running low"
+ },
+ "Andaaza ban raha hai": {
+  "en": "Working out the forecast"
+ },
+ "jawab aaye": {
+  "en": "replies came"
+ },
+ "AI baat karegi": {
+  "en": "The AI will talk for you"
+ },
+ "baatein": {
+  "en": "comments"
+ },
+ "ginti ruki hai": {
+  "en": "counts waiting"
+ },
+ "Apne phone se ginega": {
+  "en": "Counts on their own phone"
+ },
+ "Aaj ho gaya": {
+  "en": "Done for today"
+ },
+ "Dukaan band karte waqt": {
+  "en": "At closing time"
+ },
+ "Aaj ki bikri": {
+  "en": "Today's sales"
+ },
+ "Grahakon se lena hai": {
+  "en": "Customers owe you"
+ },
+ "Mic band karo": {
+  "en": "Turn off the mic"
+ },
+ "Munshi ko jagao": {
+  "en": "Wake Munshi"
+ },
+ "Suna, par mujhse nahi kaha": {
+  "en": "Heard, but it was not for me"
+ },
+ "Haan": {
+  "en": "Yes"
+ },
+ "Haan, likh do": {
+  "en": "Yes, write it"
+ },
+ "Nahi": {
+  "en": "No"
+ },
+ "Dekha": {
+  "en": "Looked at"
+ },
+ "Wapas lo": {
+  "en": "Undo"
+ },
+ "Likhkar poochhiye": {
+  "en": "Type your question"
+ },
+ "Poochho": {
+  "en": "Ask"
+ },
+ "Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.": {
+  "en": "The mic is open. Every sentence goes to Sarvam AI to be written down. We do not save your voice."
+ },
+ "Pehle kya khatam hoga": {
+  "en": "What runs out first"
+ },
+ "Khatam": {
+  "en": "Finished"
+ },
+ "Aaj tak": {
+  "en": "Until today"
+ },
+ "din": {
+  "en": "days"
+ },
+ "Supplier ko dena": {
+  "en": "You owe suppliers"
+ },
+ "Tareekh nikal gayi": {
+  "en": "Due date has passed"
+ },
+ "Aaj": {
+  "en": "Today"
+ },
+ "din mein": {
+  "en": "days left"
+ },
+ "Dukaan ke kaam": {
+  "en": "Shop work"
+ },
+ "Band karo": {
+  "en": "Close"
+ },
+ "Kya bika?": {
+  "en": "What was sold?"
+ },
+ "Kaise diya?": {
+  "en": "How did they pay?"
+ },
+ "Grahak ka naam": {
+  "en": "Customer's name"
+ },
+ "Likh do": {
+  "en": "Write it"
+ },
+ "Aaj likhi hui bikri": {
+  "en": "Sales written today"
+ },
+ "UPI": {
+  "en": "UPI"
+ },
+ "Cash": {
+  "en": "Cash"
+ },
+ "Hatao": {
+  "en": "Remove"
+ },
+ "Kisi par udhaar nahi hai.": {
+  "en": "No one owes you anything."
+ },
+ "Kitna wapas diya?": {
+  "en": "How much was paid back?"
+ },
+ "WhatsApp par yaad dilao": {
+  "en": "Remind on WhatsApp"
+ },
+ "Do hafte se zyada chalega": {
+  "en": "Will last more than two weeks"
+ },
+ "Aaj khatam ho sakta hai": {
+  "en": "May finish today"
+ },
+ "din chalega": {
+  "en": "days of stock left"
+ },
+ "Shelf ki ginti": {
+  "en": "Count on the shelf"
+ },
+ "Sahi karo": {
+  "en": "Correct it"
+ },
+ "Agle 14 din ki bikri ka andaaza": {
+  "en": "Sales forecast for the next 14 days"
+ },
+ "Seekh rahi hoon": {
+  "en": "Learning"
+ },
+ "Phone par hi seekha gaya model": {
+  "en": "Model trained on this phone"
+ },
+ "Aakhri 21 din chhupakar jaancha: hafte ke andaaze mein galti": {
+  "en": "Tested on the last 21 days, which it had not seen: error in weekly forecast"
+ },
+ "Bikri ka itihaas namoona hai, asli dukaan ka nahi.": {
+  "en": "The sales history is a sample, not from a real shop."
+ },
+ "Kisi supplier ko dena baaki nahi hai.": {
+  "en": "You owe nothing to any supplier."
+ },
+ "tak": {
+  "en": "due date"
+ },
+ "De diya": {
+  "en": "Paid"
+ },
+ "Likh diya.": {
+  "en": "Written down."
+ },
+ "App paise nahi bhejta. Aap dete hain, yahan sirf likha jata hai.": {
+  "en": "The app does not send money. You pay, and it is only written here."
+ },
+ "Supplier ka record": {
+  "en": "Supplier's record"
+ },
+ "mein maal kam": {
+  "en": "with goods short"
+ },
+ "Poori bahi kholo": {
+  "en": "Open the full account book"
+ },
+ "Is hafte ka maal kaafi hai.": {
+  "en": "There is enough stock for this week."
+ },
+ "Supplier abhi tay nahi": {
+  "en": "Supplier not decided yet"
+ },
+ "WhatsApp par bhejo": {
+  "en": "Send on WhatsApp"
+ },
+ "Phone lagao": {
+  "en": "Make a phone call"
+ },
+ "Ginti = hafte ki bikri ka upari andaaza, minus shelf ka maal. Namoona bikri par bana hai, bhejne se pehle dekh lijiye.": {
+  "en": "Quantity = upper estimate of the week's sales, minus stock on the shelf. It is based on sample sales, so check it before sending."
+ },
+ "namoona": {
+  "en": "sample"
+ },
+ "Grahak ki awaaz": {
+  "en": "What customers say"
+ },
+ "Grahak counter ka QR scan karke bolta hai. Naam ya number nahi maanga jata.": {
+  "en": "The customer scans the QR at the counter and speaks. No name or number is asked."
+ },
+ "Grahak ka page dekho": {
+  "en": "See the customer's page"
+ },
+ "QR dikhao": {
+  "en": "Show the QR"
+ },
+ "Notes ginkar likhiye": {
+  "en": "Count the notes and type them in"
+ },
+ "Sikke ₹": {
+  "en": "Coins ₹"
+ },
+ "Subah galle mein kitna tha?": {
+  "en": "How much was in the cash box this morning?"
+ },
+ "Hisaab se": {
+  "en": "As per records"
+ },
+ "Gina": {
+  "en": "Counted"
+ },
+ "Farak": {
+  "en": "Difference"
+ },
+ "Aaj ka cash band karo": {
+  "en": "Close today's cash"
+ },
+ "Hisaab mein sirf likhi hui bikri aur wapas aaya udhaar hai. Farak ka matlab chori nahi, shayad koi bikri likhna reh gaya.": {
+  "en": "Only written sales and credit paid back are counted. A difference does not mean theft; perhaps a sale was not written down."
+ },
+ "Helper ki ginti": {
+  "en": "Helper's count"
+ },
+ "Abhi koi ginti nahi aayi.": {
+  "en": "No count has come yet."
+ },
+ "Kholo": {
+  "en": "Open"
+ },
+ "Supplier ka jawab": {
+  "en": "Supplier's reply"
+ },
+ "Helper apne phone par ginta hai. Use na rate dikhta hai, na bill.": {
+  "en": "The helper counts on their own phone. They see neither the rates nor the bill."
+ },
+ "Helper ka page dekho": {
+  "en": "See the helper's page"
+ },
+ "Copy ho gaya": {
+  "en": "Copied"
+ },
+ "Link copy karo": {
+  "en": "Copy the link"
+ },
+ "Kise?": {
+  "en": "Whom?"
+ },
+ "Kya kehna hai?": {
+  "en": "What should be said?"
+ },
+ "Rehearsal": {
+  "en": "Rehearsal"
+ },
+ "Phone number abhi juda nahi hai, isliye koi call nahi jayega. Munshi kya bolegi, yeh sun lijiye.": {
+  "en": "No phone number is connected yet, so no call will be made. Listen to what Munshi would say."
+ },
+ "Rehearsal suno": {
+  "en": "Play the rehearsal"
+ },
+ "Team ka phone": {
+  "en": "Team's phone"
+ },
+ "Haan, call karo": {
+  "en": "Yes, call"
+ },
+ "Demo mein call sirf team ke phone par jata hai.": {
+  "en": "In the demo, calls go only to the team's phones."
+ },
+ "Call chal raha hai": {
+  "en": "The call is on"
+ },
+ "Call poora hua": {
+  "en": "Call finished"
+ },
+ "Call nahi laga": {
+  "en": "The call did not connect"
+ },
+ "Naya call": {
+  "en": "New call"
+ },
+ "Bikri": {
+  "en": "Sales"
+ },
+ "Udhaar khata": {
+  "en": "Customer credit book"
+ },
+ "Shelf aur andaaza": {
+  "en": "Shelf and forecast"
+ },
+ "Kya mangana hai": {
+  "en": "What to order"
+ },
+ "Cash milao": {
+  "en": "Tally the cash"
+ },
+ "Supplier ko phone": {
+  "en": "Phone a supplier"
+ },
+ "Helper": {
+  "en": "Helper"
+ },
+ "Dabaiye, phir bolte rahiye": {
+  "en": "Tap once, then keep talking"
+ },
+ "Sun rahi hoon. “Munshi” bolkar poochhiye": {
+  "en": "Listening. Say “Munshi” and ask"
+ },
+ "Haan, boliye": {
+  "en": "Yes, go ahead"
+ },
+ "Dekh rahi hoon": {
+  "en": "Looking it up"
+ },
+ "Bol rahi hoon. Beech mein tok sakte hain": {
+  "en": "Speaking. You can interrupt me"
+ },
+ "supplier ka hisaab": {
+  "en": "supplier accounts"
+ },
+ "purane bill": {
+  "en": "old bills"
+ },
+ "delivery": {
+  "en": "delivery"
+ },
+ "bill ke farak": {
+  "en": "bill differences"
+ },
+ "shelf": {
+  "en": "shelf"
+ },
+ "bikri ka andaaza": {
+  "en": "sales forecast"
+ },
+ "order ka andaaza": {
+  "en": "order estimate"
+ },
+ "aaj ki bikri": {
+  "en": "today's sales"
+ },
+ "udhaar khata": {
+  "en": "customer credit"
+ },
+ "grahak ki baatein": {
+  "en": "customer comments"
+ },
+ "poori dukaan": {
+  "en": "the whole shop"
+ },
+ "daam": {
+  "en": "prices"
+ },
+ "galla": {
+  "en": "cash box"
+ },
+ "supplier": {
+  "en": "supplier"
+ },
+ "grahak": {
+  "en": "customers"
+ },
+ "Munshi": {
+  "en": "Munshi"
+ },
+ "Delivery": {
+  "en": "Delivery"
+ },
+ "Bahi": {
+  "en": "Account book"
+ },
+ "Nayi delivery": {
+  "en": "New delivery"
+ },
+ "Bikri likho": {
+  "en": "Write a sale"
+ },
+ "Order banao": {
+  "en": "Make an order"
+ },
+ "Udhaar": {
+  "en": "Credit"
+ },
+ "Kharab ya phata": {
+  "en": "Spoiled or torn"
+ },
+ "Purana maal": {
+  "en": "Old stock"
+ },
+ "Nahi mila": {
+  "en": "Not found"
+ },
+ "Daam ki baat": {
+  "en": "About the price"
+ },
+ "Tareef": {
+  "en": "Praise"
+ },
+ "Aur baat": {
+  "en": "Something else"
+ },
+ "Bill theek kar denge": {
+  "en": "We will correct the bill"
+ },
+ "Baaki maal bhej denge": {
+  "en": "We will send the remaining goods"
+ },
+ "Phone par baat karni hai": {
+  "en": "We need to talk on the phone"
+ },
+ "Kiske khaate mein?": {
+  "en": "In whose account?"
+ },
+ "Phone mein jagah nahi hai.": {
+  "en": "There is no space on the phone."
+ },
+ "Mic ki permission chahiye. Ya neeche likhiye.": {
+  "en": "Mic permission is needed. Or type below."
+ },
+ "Awaaz nahi aayi. Phir se boliye.": {
+  "en": "I could not hear you. Please say it again."
+ },
+ "Internet nahi mila. Neeche type kijiye.": {
+  "en": "No internet. Please type below."
+ },
+ "बिल में {0} {1} है, आपने {2} गिने।": {
+  "en": "The bill says {0} {1}, you counted {2}.",
+  "note": "0=product, 1=quantity on bill, 2=quantity counted"
+ },
+ "{0} {1} ज़्यादा आए हैं।": {
+  "en": "{0}: {1} extra have come.",
+  "note": "0=product, 1=quantity"
+ },
+ "{0} बिल में नहीं है।": {
+  "en": "{0} is not on the bill.",
+  "note": "0=product"
+ },
+ "{0} बिल में है, पर आपने गिना नहीं।": {
+  "en": "{0} is on the bill, but you did not count it.",
+  "note": "0=product"
+ },
+ "{0} का रेट {1} से {2} हो गया।": {
+  "en": "The rate of {0} went from {1} to {2}.",
+  "note": "0=product, 1=old rate, 2=new rate"
+ },
+ "{0} का हिसाब {1} होना चाहिए, बिल में {2} है।": {
+  "en": "{0} should come to {1}, the bill says {2}.",
+  "note": "0=product, 1=correct amount, 2=printed amount"
+ },
+ "बिल का जोड़ {0} आता है, लिखा {1} है।": {
+  "en": "The bill adds up to {0}, but {1} is written.",
+  "note": "0=correct total, 1=printed total"
+ },
+ "{0} कितने हैं?": {
+  "en": "How many {0}?",
+  "note": "0=product"
+ },
+ "{0} के एक डब्बे में कितने पीस हैं?": {
+  "en": "How many pieces are in one box of {0}?",
+  "note": "0=product"
+ },
+ "{0} कौन सा है?": {
+  "en": "Which {0} is it?",
+  "note": "0=product"
+ },
+ "{0} का रेट साफ़ नहीं दिखा।": {
+  "en": "The rate of {0} was not clear.",
+  "note": "0=product"
+ },
+ "सब सही है। {0} रुपये।": {
+  "en": "Everything matches. {0} rupees.",
+  "note": "0=amount"
+ },
+ "और {0} बात देखिए।": {
+  "en": "See {0} more points.",
+  "note": "0=number"
+ },
+ "जो माल आया, उसका {0} रुपये बनता है। ठीक लगे तो हाँ बोलिए।": {
+  "en": "The goods that came are worth {0} rupees. If that looks right, say yes.",
+  "note": "0=amount"
+ },
+ "रुकिए। {0}{1}{2}": {
+  "en": "Please wait. {0}{1}{2}",
+  "note": "0, 1, 2=whole sentences"
+ },
+ "भैया, {0} {1} कम हैं। {2} पैकेट दे दीजिए{3}।": {
+  "en": "Brother, {1} {0} are short. Please give {2} packets{3}.",
+  "note": "0=product, 1=quantity, 2=quantity, 3=empty or the words \"or make the bill X\"; spoken politely to the supplier's delivery man"
+ },
+ ", या बिल {0} का कर दीजिए": {
+  "en": ", or make the bill {0}",
+  "note": "0=amount; joins on after \"please give 2 packets\""
+ },
+ "भैया, {0} पिछली बार {1} का था। रेट क्यों बढ़ा?": {
+  "en": "Brother, {0} was {1} last time. Why has the rate gone up?",
+  "note": "0=product, 1=old rate; spoken politely to the supplier's delivery man"
+ },
+ "भैया, बिल का जोड़ एक बार फिर देख लीजिए।": {
+  "en": "Brother, please check the bill total once more."
+ },
+ "{0} का कुछ बाकी नहीं है।": {
+  "en": "Nothing is due to {0}.",
+  "note": "0=supplier"
+ },
+ "{0} को {1} रुपये देने हैं{2}।": {
+  "en": "You have to pay {0} {1} rupees{2}.",
+  "note": "0=supplier who receives the money, 1=amount, 2=empty or the words \"by DATE\""
+ },
+ ", {0} तक": {
+  "en": ", by {0}",
+  "note": "0=date; joins on after an amount"
+ },
+ "कुल {0} रुपये देने हैं। सबसे पहले {1}, {2} रुपये।": {
+  "en": "You have to pay {0} rupees in all. First {1}, {2} rupees.",
+  "note": "0=total amount, 1=supplier, 2=amount"
+ },
+ "उससे पहले {0} था।": {
+  "en": "Before that it was {0}.",
+  "note": "0=old rate"
+ },
+ "{0} पिछली बार {1} रुपये में आया, {2} से।{3}": {
+  "en": "{0} last came at {1} rupees, from {2}.{3}",
+  "note": "0=product, 1=rate, 2=supplier, 3=empty or another sentence"
+ },
+ "{0} {1} को आया, {2} पीस, {3} से।": {
+  "en": "{0} came on {1}, {2} pieces, from {3}.",
+  "note": "0=product, 1=date, 2=quantity, 3=supplier"
+ },
+ "{0} का माल {1} को आया।": {
+  "en": "Goods from {0} came on {1}.",
+  "note": "0=supplier, 1=date"
+ },
+ "{0} की {1} डिलीवरी में माल कम नहीं निकला।": {
+  "en": "In {1} deliveries from {0}, nothing was short.",
+  "note": "0=supplier, 1=number"
+ },
+ "{0} की {1} डिलीवरी में से {2} में माल कम निकला।": {
+  "en": "Out of {1} deliveries from {0}, {2} had goods short.",
+  "note": "0=supplier, 1=number, 2=number"
+ },
+ "मंगाना है: {0}।": {
+  "en": "To order: {0}.",
+  "note": "0=product names"
+ },
+ "मेरे पास इसका हिसाब नहीं है।": {
+  "en": "I have no record of this."
+ },
+ "किसी का कुछ बाकी नहीं है।": {
+  "en": "Nothing is due to anyone."
+ },
+ "सब सप्लायर": {
+  "en": "All suppliers"
+ },
+ "आपने किसी माल को ख़त्म नहीं लिखा है।": {
+  "en": "You have not marked any item as finished."
+ },
+ "{0} गिनती आपकी मंज़ूरी के लिए रुकी है।": {
+  "en": "{0} counts are waiting for your approval.",
+  "note": "0=number"
+ },
+ "तारीख़ {0} दिन पहले निकल गई": {
+  "en": "the due date passed {0} days ago",
+  "note": "0=number"
+ },
+ "{0} दिन में देने हैं": {
+  "en": "must be paid within {0} days",
+  "note": "0=number"
+ },
+ "{0} के {1} रुपये, {2}।": {
+  "en": "{1} rupees to {0}, {2}.",
+  "note": "0=supplier who must be paid, 1=amount, 2=a phrase such as \"must be paid today\""
+ },
+ "{0} मंगाना है।": {
+  "en": "{0} must be ordered.",
+  "note": "0=product names"
+ },
+ "इस हफ़्ते {0} ग्राहक ने ख़राब माल बताया।": {
+  "en": "This week {0} customers reported bad goods.",
+  "note": "0=number"
+ },
+ "नमस्ते। {0}": {
+  "en": "Namaste. {0}",
+  "note": "0=whole sentences"
+ },
+ "आज देने हैं": {
+  "en": "must be paid today"
+ },
+ "कल तक देने हैं": {
+  "en": "must be paid by tomorrow"
+ },
+ "नमस्ते। आज कोई काम बाकी नहीं है।": {
+  "en": "Namaste. Nothing is pending today."
+ },
+ "भैया, एक ग्राहक ने {0} पुराना बताया है। तारीख़ देखकर दीजिए।": {
+  "en": "Brother, a customer said the {0} was old stock. Please check the date before giving.",
+  "note": "0=product; spoken politely to the supplier's delivery man"
+ },
+ "भैया, एक ग्राहक ने {0} के पैकेट ख़राब बताए हैं। अच्छे पैकेट दीजिए।": {
+  "en": "Brother, a customer said the {0} packets were damaged. Please give good packets.",
+  "note": "0=product; spoken politely to the supplier's delivery man"
+ },
+ "{0} मेरी बही में नहीं मिला।": {
+  "en": "I did not find {0} in my book.",
+  "note": "0=a name"
+ },
+ "{0} की गिनती अभी नहीं हुई है।": {
+  "en": "{0} has not been counted yet.",
+  "note": "0=product"
+ },
+ "हिसाब से {0} {1} बचे हैं।": {
+  "en": "As per records, {1} {0} are left.",
+  "note": "0=product, 1=quantity"
+ },
+ "सबसे कम: {0}।": {
+  "en": "Lowest stock: {0}.",
+  "note": "0=product names with quantities"
+ },
+ "करीब {0} दिन चलेगा": {
+  "en": "will last about {0} days",
+  "note": "0=number; follows a product name"
+ },
+ "{0} मंगा लीजिए।": {
+  "en": "Order {0}.",
+  "note": "0=quantity"
+ },
+ "अंदाज़ा है, {0} {1}।{2}": {
+  "en": "My estimate: {0} {1}.{2}",
+  "note": "0=product, 1=a phrase such as \"will last about 3 days\", 2=empty or another sentence"
+ },
+ "पहले यह मंगाइए: {0}।": {
+  "en": "Order these first: {0}.",
+  "note": "0=product names with quantities"
+ },
+ "{0} कोई बिक्री नहीं लिखी गई।": {
+  "en": "{0}, no sale was written.",
+  "note": "0=today, yesterday or in seven days"
+ },
+ "{0} {1} {2} बिके।": {
+  "en": "{0}, {2} {1} were sold.",
+  "note": "0=today, yesterday or in seven days, 1=product, 2=quantity"
+ },
+ "{0} {1} रुपये की बिक्री लिखी है।{2}": {
+  "en": "{0}, sales of {1} rupees are written.{2}",
+  "note": "0=today, yesterday or in seven days, 1=amount, 2=empty or another sentence"
+ },
+ "नकद {0}, यूपीआई {1}, उधार {2}।": {
+  "en": "Cash {0}, UPI {1}, credit {2}.",
+  "note": "0, 1, 2=amounts"
+ },
+ "{0} का कोई उधार नहीं लिखा है।": {
+  "en": "No credit is written for {0}.",
+  "note": "0=customer"
+ },
+ "{0} पर {1} रुपये बाकी हैं।": {
+  "en": "{0} owes you {1} rupees.",
+  "note": "0=customer who must pay the shop, 1=amount"
+ },
+ "कुल {0} रुपये उधार है। सबसे ज़्यादा {1}, {2} रुपये।": {
+  "en": "Customers owe you {0} rupees in all. The most is {1}, {2} rupees.",
+  "note": "0=total amount, 1=customer, 2=amount"
+ },
+ "{0} बात मिली। {1}": {
+  "en": "Found {0}. {1}",
+  "note": "0=number of comments, 1=the first comment"
+ },
+ "{0} कितने?": {
+  "en": "How many {0}?",
+  "note": "0=product"
+ },
+ "{0} के खाते में": {
+  "en": "in {0}'s credit account",
+  "note": "0=customer"
+ },
+ "{0}। {1} रुपये, {2}। लिख दूं?": {
+  "en": "{0}. {1} rupees, {2}. Shall I write it?",
+  "note": "0=products with quantities, 1=amount, 2=cash, UPI, or \"in NAME's credit account\""
+ },
+ "{0} ने {1} रुपये लौटाए। लिख दूं?": {
+  "en": "{0} paid back {1} rupees. Shall I write it?",
+  "note": "0=customer, 1=amount"
+ },
+ "{0} के खाते में {1} रुपये उधार। लिख दूं?": {
+  "en": "{1} rupees of credit in {0}'s account. Shall I write it?",
+  "note": "0=customer who is taking the credit, 1=amount"
+ },
+ "{0} ख़त्म लिख दूं?": {
+  "en": "Shall I mark {0} as finished?",
+  "note": "0=product"
+ },
+ "शेल्फ पर {0} {1}। लिख दूं?": {
+  "en": "{1} {0} on the shelf. Shall I write it?",
+  "note": "0=product, 1=quantity"
+ },
+ "अभी सब माल दस से ऊपर है।": {
+  "en": "Every item has more than ten left."
+ },
+ "दो हफ़्ते चल जाएगा": {
+  "en": "will last two weeks"
+ },
+ "आज ख़त्म हो सकता है": {
+  "en": "may finish today"
+ },
+ "इस हफ़्ते का माल काफ़ी है।": {
+  "en": "There is enough stock for this week."
+ },
+ "सात दिन में": {
+  "en": "In seven days"
+ },
+ "किसी ग्राहक पर उधार नहीं है।": {
+  "en": "No customer owes you anything."
+ },
+ "क्या बिका और कितना?": {
+  "en": "What was sold, and how many?"
+ },
+ "किसके खाते में लिखूं?": {
+  "en": "In whose account should I write it?"
+ },
+ "यूपीआई": {
+  "en": "UPI"
+ },
+ "किस ग्राहक का?": {
+  "en": "Which customer?"
+ },
+ "कितने रुपये? लिए या दिए?": {
+  "en": "How many rupees? Taken, or paid back?"
+ },
+ "क्या ख़त्म हुआ?": {
+  "en": "What has finished?"
+ },
+ "कौन सा माल, और कितने?": {
+  "en": "Which item, and how many?"
+ },
+ "ठीक है, माल गिनते हैं।": {
+  "en": "All right, let us count the goods."
+ },
+ "नकद गिनकर बताइए।": {
+  "en": "Count the cash and tell me."
+ },
+ "किस सप्लायर को फ़ोन करना है, चुनिए।": {
+  "en": "Choose which supplier to phone."
+ },
+ "ग्राहकों की बातें यह रहीं।": {
+  "en": "Here is what customers said."
+ },
+ "यह मुझे नहीं पता। मेरे पास इसका हिसाब नहीं है।": {
+  "en": "I do not know that. I have no record of it."
+ },
+ "लिख दिया।": {
+  "en": "Written."
+ },
+ "ठीक है, नहीं लिखा।": {
+  "en": "All right, not written."
+ },
+ "वापस ले लिया।": {
+  "en": "Taken back."
+ },
+ "वापस लेने को कुछ नहीं है।": {
+  "en": "There is nothing to take back."
+ },
+ "फ़ोन में जगह नहीं है, नहीं लिखा।": {
+  "en": "There is no space on the phone, so it was not written."
+ },
+ "नकद": {
+  "en": "Cash"
+ },
+ "कल": {
+  "en": "Yesterday"
+ },
+ "आज": {
+  "en": "Today"
+ },
+ "Aapne gina": {
+  "en": "You counted"
+ },
+ "Bill mein likha": {
+  "en": "On the bill"
+ },
+ "Ab bill dikhaiye.": {
+  "en": "Now show the bill."
+ },
+ "Kya kya aaya? Bolkar giniye.": {
+  "en": "What came? Count it aloud."
+ },
+ "“Haan” boliye, ya ginti theek kijiye": {
+  "en": "Say “yes”, or correct the count"
+ },
+ "Dabaiye aur giniye": {
+  "en": "Press and count"
+ },
+ "Likho": {
+  "en": "Write"
+ },
+ "Yahi ginti lo": {
+  "en": "Use this count"
+ },
+ "Pehli baar?": {
+  "en": "First time?"
+ },
+ "Sample maal se poora kaam dekhiye.": {
+  "en": "See the whole thing with sample goods."
+ },
+ "Sample ginti": {
+  "en": "Sample count"
+ },
+ "Aapki ginti": {
+  "en": "Your count"
+ },
+ "Ginti poori": {
+  "en": "Counting done"
+ },
+ "Aur ginna hai": {
+  "en": "Count more"
+ },
+ "Bill padh rahi hoon": {
+  "en": "Reading the bill"
+ },
+ "Bill ki photo lijiye": {
+  "en": "Take a photo of the bill"
+ },
+ "Sample bill lagaiye": {
+  "en": "Use the sample bill"
+ },
+ "Maal": {
+  "en": "Item"
+ },
+ "Jo maal aaya": {
+  "en": "For what came"
+ },
+ "Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.": {
+  "en": "Please answer the question above first. I will not give an amount until then."
+ },
+ "Yeh bill pehle se bahi mein hai. Do baar nahi likhungi.": {
+  "en": "This bill is already in the book. I will not write it twice."
+ },
+ "Bahi mein dekho": {
+  "en": "See it in the book"
+ },
+ "Bolkar sunao": {
+  "en": "Say it aloud"
+ },
+ "Parchi dekho": {
+  "en": "See the slip"
+ },
+ "Grahak ne kaha tha": {
+  "en": "Customers had said"
+ },
+ "Supplier ko sunao": {
+  "en": "Play it to the supplier"
+ },
+ "Bill ki photo": {
+  "en": "Photo of the bill"
+ },
+ "Shuru se": {
+  "en": "Start again"
+ },
+ "Sample dukaan. Galti ho sakti hai, paise dene se pehle khud dekhiye. Aadhaar, bank details ya OTP na daalein.": {
+  "en": "Sample shop. Mistakes can happen, so check for yourself before paying. Do not enter Aadhaar, bank details or OTPs."
+ },
+ "Ginti samajh nahi aayi. Aise boliye: Surf 18, Maggi 40.": {
+  "en": "I did not understand the count. Say it like this: Surf 18, Maggi 40."
+ },
+ "Bill padh liya. Pehle ginti poori kijiye, phir bill ke number dikhenge.": {
+  "en": "The bill is read. Finish counting first, then you will see the bill's numbers."
+ },
+ "Is phone par save nahi hua.": {
+  "en": "It was not saved on this phone."
+ },
+ "Shukriya. Dukaandar tak baat pahunch gayi.": {
+  "en": "Thank you. The shopkeeper has your message."
+ },
+ "Aur kuch kehna hai": {
+  "en": "Say something else"
+ },
+ "Kya nahi mila? Kya kharab nikla?": {
+  "en": "What did you not find? What was bad?"
+ },
+ "Dabaiye aur boliye": {
+  "en": "Press and speak"
+ },
+ "Yeh kis baare mein hai?": {
+  "en": "What is this about?"
+ },
+ "Bhej do": {
+  "en": "Send"
+ },
+ "Aage badho": {
+  "en": "Next"
+ },
+ "Aapka naam nahi poocha jaata. Phone number, Aadhaar ya bank details na likhein.": {
+  "en": "We do not ask your name. Do not write a phone number, Aadhaar or bank details."
+ },
+ "Pehle boliye ya likhiye.": {
+  "en": "Please speak or type first."
+ },
+ "Internet nahi mila. Phir se bhejiye.": {
+  "en": "No internet. Please send it again."
+ },
+ "Ginti malik ke paas pahunch gayi.": {
+  "en": "The owner has the count."
+ },
+ "Ab bill se milaan malik karenge.": {
+  "en": "The owner will now match it with the bill."
+ },
+ "Doosri ginti": {
+  "en": "Another count"
+ },
+ "Jo saamne hai, bas woh gino.": {
+  "en": "Count only what is in front of you."
+ },
+ "Malik ko bhejo": {
+  "en": "Send to the owner"
+ },
+ "Samajh nahi aaya. Aise boliye: Surf 18, Maggi 40.": {
+  "en": "I did not understand. Say it like this: Surf 18, Maggi 40."
+ },
+ "Internet nahi mila. Ginti yahin hai, phir se bhejiye.": {
+  "en": "No internet. The count is still here, please send it again."
+ },
+ "Count": {
+  "en": "Count"
+ },
+ "Bill": {
+  "en": "Bill"
+ },
+ "Rukiye": {
+  "en": "Wait"
+ },
+ "Sab sahi": {
+  "en": "All correct"
+ },
+ "Rate": {
+  "en": "Rate"
+ },
+ "Ek dabbe mein kitne?": {
+  "en": "How many in one box?"
+ },
+ "Ya likhiye": {
+  "en": "Or type"
+ },
+ "Kaun sa saamaan?": {
+  "en": "Which item?"
+ },
+ "Aapka naam": {
+  "en": "Your name"
+ },
+ "Grahak": {
+  "en": "Customer"
+ }
+}

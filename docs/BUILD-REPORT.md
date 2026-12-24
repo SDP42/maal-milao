@@ -21,102 +21,70 @@ This flow must work before anything else is added.
 
 ## 3. Features
 
-The list is fixed at seven, so each one can be finished and tested. No feature is added unless one is removed.
+The delivery check is the core. Everything else uses or feeds the same shop book.
 
-| # | Feature | What it does | Order |
-|---|---|---|---|
-| 1 | Spoken count | Turns "Surf 18, Maggi 40" into a list, in Hindi or Hinglish | First |
-| 2 | Bill photo | Reads items, quantity, rate and total from a photo | First |
-| 3 | Three-way check and polite line | Compares the count, this bill and the last bill, then gives one sentence to say | First |
-| 4 | Taraazu twin | A 3D balance scale. Goods on one side, the bill's claim on the other. Missing packs appear as empty outlines | Second |
-| 5 | Box and free-pack checks | Turns boxes into pieces, checks "10 + 1 free", and asks when unsure | Second |
-| 6 | Ask your bills | Answers "HUL ko kitna dena hai?" and shows the bill used | Third |
-| 7 | Supplier phone call | After "haan", an AI voice asks the supplier for the missing packs | Third |
-
-Part of the design, not extra features: the landing page, personas, typing in place of voice, and a flat view for cheap phones.
-
-**Dropped:** the call-in line and supplier patterns. The second needs months of real data to be honest.
-
-### Personas
-
-The persona changes how the app speaks. It never changes the numbers.
-
-| Persona | Behaviour |
-|---|---|
-| Busy owner | Problems only, one short sentence |
-| New user | Explains each step |
-| Helper | Can count, but cannot approve payment |
-| Silent counter | Shows amounts and does not speak them |
-
-## 4. Where each technology is used
-
-Every item has a job. Anything without a job is left out.
-
-| Technology | Job | Notes |
+| Screen | Feature | Who uses it |
 |---|---|---|
-| Sarvam speech to text | Hindi and Hinglish counting | Clips up to 30 seconds; shop items sent as hints |
-| Sarvam text to speech | Changing sentences with names and numbers | |
-| ElevenLabs | Fixed lines, and the phone agent | Free plan is non-commercial and needs attribution |
-| Vision model | Reads the bill photo | Chosen by a test on our own 10 bills |
-| Embeddings and fuzzy match | Links "Surf" to "SURF EXL 1KG" | Low confidence becomes a question |
-| Statistics (median and spread) | Finds an unusual rate from past bills | Needs several earlier bills; otherwise says so |
-| Agentic RAG | A model picks from a few fixed tools: find bills, find dues, find rate history, find offers | Every answer shows its source. No record means no answer |
-| Three.js | The delivery twin and the voice orb | |
-| Supabase | Database, file storage, vector search, live updates | Row-level security on every table |
+| `/dukaan` | Spoken count, bill photo, check against the bill and the last rate, box and free-pack checks, polite line for the supplier | Owner |
+| `/aaj` | **Munshi**, a voice that stays open: questions, sales, credit, shelf counts, undo | Owner |
+| `/aaj` | Sales, customer credit, supplier dues, shelf and forecast, order list, cash tally, supplier call | Owner |
+| `/bahi` | Every bill with its proof, supplier record, customer comments, QR code | Owner |
+| `/gino` | Count only. No rates and no bill are shown | Helper |
+| `/bolo` | Say what was missing or spoiled. No name or number is asked | Customer |
+| `/parchi` | See the mismatch and answer it | Supplier |
 
-**We do not train a deep-learning model.** We use pre-trained ones, and will say so if a judge asks.
+**How the parts connect:** a customer's complaint about torn packets is shown when that supplier next delivers. A helper's count waits for the owner's approval. A forecast becomes an order, and the order becomes a WhatsApp message or a call.
 
-**Rule for money:** AI understands speech and photos. Ordinary tested code does every sum and comparison.
+## 4. The assistant
 
-## 5. Interface
+1. **Ears.** The phone listens for loudness and cuts out one sentence at a time. Speaking over the assistant stops it.
+2. **Was it meant for me?** After an answer it stays in conversation for 20 seconds. After that it needs its name, "Munshi". Other talk is ignored.
+3. **On the phone first.** A softmax classifier over letter groups handles common questions. If it is under 62% sure, or a name is unknown, it passes the question on.
+4. **Lookups.** Gemini may pick from 19 fixed tools for up to three rounds. It never sees the whole book, only what a tool returned.
+5. **Check.** Every number in the answer must appear in a tool result or in the question. If not, the tool's own sentence is used.
+6. **Write.** Sales, credit and shelf changes are repeated back and wait for "haan". "Haan" and "nahi" are read by fixed rules, not a model.
 
-**Idea:** a hand-painted Indian shop. The landing page is a steel shutter that rises as you scroll. Behind it is a brass taraazu (balance scale).
+**With no internet**, typed questions still work through plain rules. Speech does not.
 
-- **Left tray:** goods counted by the owner. **Right tray:** the same goods as paper packs, because that is only what the bill claims.
-- The number of packs drawn is the real number, up to 60 for each item. The scale tilts when the two sides differ. The tilt shows direction, not exact weight.
-- **Missing packs** float above the gap as pink outlines.
-- **The voice** is a painted roundel whose petals follow the real microphone level.
-- Results drop in as a hanging signboard, in text as well as speech.
-- **Weak phones, data saver and reduced motion** get a flat drawing instead of 3D.
+## 5. The forecast
 
-The twin shows the *recorded* delivery. It is not a live camera view.
+Four models are trained on the phone in about 0.2 seconds: last week repeated, weekday average, ridge regression, and a small neural network. They compete on three earlier fortnights. The winner is then scored on 21 later days it never saw.
 
-## 6. Architecture
+**Result on 20 simulated shops that were not used while building it:**
 
-| Part | Choice | Why |
-|---|---|---|
-| App | Next.js with TypeScript | One codebase for screens and server |
-| 3D | Three.js with React Three Fiber | Works inside the same app |
-| Data | Supabase Postgres, Storage, pgvector | Database, photos and search together |
-| Hosting | Vercel | Quick public link |
-| Phone | ElevenLabs agent connected to a bought number | Calls our server for facts |
-
-**Path of a delivery:** microphone and camera, then our server (which holds the keys), then speech and vision models, then checks in code, then the owner's "haan", then Supabase.
-
-**If a service fails:** speech falls back to typing, the bill falls back to manual entry, and 3D falls back to 2D.
-
-### Data stored
-
-| Table | Holds |
+| Method | Error in weekly sales |
 |---|---|
-| shops | Shop, language, persona |
-| suppliers | Name and phone |
-| products, aliases | Items, pack sizes and the names people use |
-| deliveries | One delivery, its status and totals |
-| count_lines | What was counted, with the words spoken |
-| bill_lines | What the bill says, with reading confidence |
-| findings | Each mismatch, its amount and its evidence |
-| ledger | Amounts owed and paid; added to, never edited |
-| calls | Purpose, consent, outcome |
+| Last week repeated (simple baseline) | 16.5% |
+| **Our automatic choice** | **14.4%** |
+| Weekday average, always | 14.2% |
+| Ridge regression, always | 14.4% |
+| Neural network, always | 15.1% |
 
-## 7. Phone calls
+- The gain over the baseline is about two points. The neural network does not beat a simple average, so it is rarely chosen.
+- The error for a single day is 27%. The order list uses an upper estimate, which covered real sales 88.8% of the time.
+- **The sales history is made up.** These scores show the method works on that data. They say nothing yet about a real shop.
 
-- The team buys the number. Search results say Twilio calls to Indian phones can come only from non-Indian numbers, so check this before paying.
-- **Ask ElevenLabs or Twilio first:** will this exact number ring an Indian mobile, and are any documents needed?
-- The AI says it is an AI at the start of each call.
-- A supplier call happens only after the owner says "haan". It states the mismatch politely and never accuses.
-- In the demo, call only team members' phones.
-- Limit calls per visitor, so the public link cannot be misused.
+## 6. Languages
+
+| Part | Languages |
+|---|---|
+| Hears (as Sarvam states; we tested Hindi only) | Hindi, Hinglish, English and the other 21 scheduled languages |
+| Speaks | 11: Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu |
+| Shows on screen | All of the above, on the Munshi, delivery, customer and helper screens |
+
+Hindi sentences come from fixed patterns such as "{supplier} को {amount} रुपये देने हैं". Each pattern is translated ahead of time from an English meaning written by hand. Names and amounts are filled in afterwards, so translation never touches a number.
+
+A line is dropped if it loses a blank, uses the wrong script or adds a figure. A second model then reads each line for reversed meaning. The app shows Hinglish where a line was dropped. **No native speaker has read them yet.** The first attempt was thrown away because it reversed who owed whom.
+
+`/bahi`, `/parchi` and the landing page are not translated.
+
+## 7. Design, structure and phone calls
+
+**Design:** one 3D lane with one shop, which stays alive between pages. Each page is a different place to stand. On the Munshi screen it is dusk, and the camera moves to the shelf being discussed. The ring round the microphone is a clock of recent sound. Green means matched, marigold is the voice, and red is only a mismatch. Weak phones get a still picture.
+
+**Structure:** Next.js and TypeScript, Three.js, tested code for all sums in `src/lib`, and server routes that hold the keys. The shop's book is saved in the browser. Customer comments, helper counts and supplier answers go through the server, ready for Supabase.
+
+**Phone calls:** built for an ElevenLabs agent with an Exotel or Twilio number. No number is connected, so the screen runs a rehearsal and says so. See [the setup steps](PHONE-SETUP.md).
 
 ## 8. Privacy and safety
 
@@ -125,39 +93,35 @@ The twin shows the *recorded* delivery. It is not a live camera view.
 - Keys stay on the server and in ignored environment files.
 - Audio is not kept after it becomes text.
 
-## 9. Build order
+- While the microphone is open, each spoken sentence goes to Sarvam to become text, including talk between customers. The screen says so. The microphone closes after four quiet minutes.
+- Customer comments have phone numbers removed.
 
-| Time | Goal | Done when |
-|---|---|---|
-| 10-11 AM | Repository, empty app, live link | Opens on a phone |
-| 11 AM-2 PM | Spoken count, matching code with tests | A spoken count becomes a correct list |
-| 2-6 PM | Bill photo, three-way match | Both lists work on the live link |
-| 6-9 PM | Orb and delivery twin | Missing packs show as outlines |
-| 9-11 PM | Supabase, ask your bills | Answers show their source |
-| 11 PM-2 AM | Phone call | Rings a team phone |
-| 2-5 AM | Tests, cheap phone, weak internet | Results written in section 10 |
-| 5-8 AM | Video, README, freeze | Both ready |
-| 9 AM | Submit | Links open in a private window |
+## 9. Left to do
 
-**If late, cut in this order:** 7, then 6. Never cut features 1 to 4.
+Live link on Vercel, Supabase, phone number, native-speaker check, tests on real phones, owner visits, video.
 
 ## 10. Test results
 
-**Automatic tests:** 30 pass (`npm test`). They cover number words, spoken counts, name matching, missing packs, rate rises, boxes, free packs, wrong sums and unreadable values.
+**Automatic tests:** 103 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, the forecast, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
-**First real calls, 24 December.** One try each, so these are not accuracy figures.
+**Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
-| Step | Service | Result | Time |
-|---|---|---|---|
-| Bill photo | Gemini 3.5 Flash-Lite | All 3 lines and the total correct | 3.8 s |
-| Speech to text | Sarvam Saaras v4 | "Surf 18, Maggi 40, Parle-G 24" exact | 0.6 s |
-| Text to speech | Sarvam Bulbul v3 | Played in the browser | 1.7 s |
+**On-phone classifier:** it answered 12 of 30 unseen questions itself and got none wrong. The rest went to the larger model.
 
-The bill was our clean printed sample. The speech was a computer voice, not a person in a shop. Gemini 3.8 Flash timed out in our tests, so it is only the backup.
+**Hands-free conversation**, in the browser with a computer voice, one try each:
 
-**Full flow in the browser:** sample count, real bill reading, result, a missing number asked for, a correction ("18 nahi 20"), and "haan" to save. All worked.
+| Said | Result | Time after speaking |
+|---|---|---|
+| "Munshi, aaj ki bikri kitni hui?" | Correct, while interrupting its own greeting | 1.3 s |
+| "Do Maggi aur ek Surf becha" | ₹168 repeated back, not yet written | 2.6 s |
+| "Haan, likh do" | Written | 1.2 s |
+| Talk about a birthday | Ignored | |
 
-**Not tested yet:** a real person's voice through the microphone, shop noise, a photographed paper bill, a cheap Android phone, an iPhone.
+**Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s.
+
+**Not tested:** a real person's voice, shop noise, a photographed paper bill, a cheap Android phone, an iPhone, a real phone call.
+
+**Known limit:** the free Gemini quota can run out. The assistant then uses its word rules, and bill reading fails with a message.
 
 ## 11. Owner proof
 
@@ -169,11 +133,13 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 |---|---|
 | Spoken count, bill reading, spoken result | Real |
 | Matching, sums, rate comparison | Real, in tested code |
-| 3D scale | Real, drawn from the delivery's data |
-| Shop, supplier, items, past bills, sample bill | Sample data |
+| Munshi, sales, credit, cash, order list | Real |
+| 3D shop and scale | Real, drawn from the book. Not a live camera |
+| Forecast models | Real, but trained on made-up sales |
+| Shop, supplier, items, past bills, comments | Sample data |
 | Saving | Real, but only in this phone's browser |
-| Ask your bills, supplier phone call, incoming stock, customer feedback | Not built |
-| Supabase | Not connected |
+| Helper counts, customer comments, supplier answers | Work, but are lost when the server restarts, until Supabase is connected |
+| Supplier phone call | Code written, never run. Rehearsal only |
 
 ## 13. Decisions
 
@@ -182,6 +148,8 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | 24 Dec, morning | Lead with count against bill | Khata apps are crowded and overlap with our earlier project, Galla |
 | 24 Dec, 9:36 AM | No code before 10:00 AM, including uncommitted code | Event rule 6 and the "not allowed" list; disqualification is final |
 | 24 Dec, 10:15 AM | Next: incoming stock, bill dues and customer feedback, all linked to a checked delivery | The team wants a complete loop. They must feed the main flow, not become separate apps |
+| 24 Dec, 10:20 AM | The seven-feature limit was lifted to cover the whole shop | The team wants one complete tool. The delivery check stays first in the demo |
+| 24 Dec, about 11 AM | Translate fixed patterns ahead of time, not live | Live translation timed out, and could change an amount |
 | 24 Dec, 9:40 AM | 3D must show real delivery data | Decoration alone would slow cheap phones |
 
 ## 14. Commit rules
