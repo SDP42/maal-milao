@@ -135,7 +135,7 @@ export default function Munshi() {
         {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? ["Munshi, aaj ki bikri kitni hui?"] : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}
         {eleven === "ready" && !going && LIVE_LANGS[lang] && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
         {eleven === "on" && LIVE_LANGS[lang] && <Live key={lang} m={m} shop={shop} onOver={() => setEleven("ready")} />}
-        {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.")}</p>}
+        {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam ya Google Gemini ko jata hai. Hum awaaz save nahi karte.")}</p>}
       </div>
 
       <div className="right" data-depth>
