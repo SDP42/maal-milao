@@ -149,7 +149,7 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
 }
 @media (min-width: 56.25rem) and (max-height: 50rem) { .halo canvas { width: 190px; height: 190px; } .tiles button { min-height: 64px; } .reply { font-size: 1.4rem; } .fig-big { font-size: 2.1rem; } }
 @media (min-width: 56.25rem) and (max-width: 84rem) { .bar { gap: .5rem; } .app:not(.munshi) .bar nav a { padding-inline: .7rem; } .app:not(.munshi) .lang { max-width: 6.6rem; } }
-@media (max-width: 56.24rem) { .munshi .centre { margin-inline: -1rem; padding-inline: 1rem; padding-bottom: .8rem; background: linear-gradient(transparent 24svh, rgb(14 23 20 / .94) 50svh); } .munshi .bar::before, .guest .bar::before { background: #101a17; bottom: 0; } .munshi .tries-row li:nth-child(n+3) { display: none; } }
+@media (max-width: 56.24rem) { .munshi .centre { margin-inline: -1rem; padding-inline: 1rem; padding-bottom: .8rem; background: linear-gradient(transparent 24svh, rgb(14 23 20 / .94) 50svh); } .bar::before { background: #101a17; bottom: 0; } .munshi .tries-row li:nth-child(n+3) { display: none; } }
 @media (max-width: 40rem) { .bar { flex-wrap: wrap; } .bar nav { order: 5; width: 100%; } .bar nav a { flex: 1; justify-content: center; } .lang { margin-left: auto; max-width: 7.5rem; } .munshi { padding-top: 7.4rem; } }
 @media (max-width: 26rem) { .bar { gap: .3rem; padding-inline: .7rem; } .bar .brand { font-size: 1.1rem; } .bar nav a { padding-inline: .6rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

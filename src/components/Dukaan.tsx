@@ -20,7 +20,7 @@ import { useSpeaker } from "@/components/voice/useSpeaker";
 import { useWorld } from "@/components/world/store";
 import { useFeedback } from "@/components/useFeedback";
 import { addDelivery, alreadySaved, getBook, getServerBook, makeDelivery, pastRates, subscribe } from "@/lib/shop/book";
-import { addExpiry } from "@/lib/shop/expiry";
+import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { margins, withPrices } from "@/lib/shop/profit";
 import { aboutBill, feedbackLine } from "@/lib/shop/feedback";
 import { PRODUCTS, SAMPLE_COUNT } from "@/lib/shop/sample";
@@ -75,6 +75,15 @@ export default function Dukaan() {
 
   const eaten = useMemo(() => (result && saved === null ? margins(book, withPrices(book, products), result.lines.filter((l) => l.product && l.rate !== null && l.lastRate && l.rate > l.lastRate.rate).map((l) => ({ productId: l.product!.id, rate: l.rate! }))).filter((m) => m.lost > 0 && result.lines.some((l) => l.product?.id === m.productId)) : []), [result, saved, book, products]);
   const [dates, setDates] = useState<Record<string, string>>({});
+  const [lots, setLots] = useState<Record<string, string>>({});
+  // Correcting a date replaces the lot written a moment ago.
+  const setDate = (item: string, productId: string, pieces: number | null, date: string) => {
+    setDates((d) => ({ ...d, [item]: date }));
+    if (date && !/^20\d\d-/.test(date)) return;
+    if (lots[item]) removeExpiry(lots[item]);
+    const id = date ? addExpiry(productId, date, pieces) : null;
+    setLots((x) => ({ ...x, [item]: id ?? "" }));
+  };
   const repeat = saved === null && !!bill && alreadySaved(book, bill);
   const complaints = useMemo(() => (ready ? aboutBill(feedback, bill!, products) : []), [ready, feedback, bill, products]);
 
@@ -138,7 +147,7 @@ export default function Dukaan() {
   };
 
   const finishCount = () => { setCountDone(true); if (bill) announce(counts, bill); };
-  const reset = () => { quiet(); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setProducts(PRODUCTS); };
+  const reset = () => { quiet(); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setProducts(PRODUCTS); };
   const setCount = (i: number, quantity: number | null) => { setSaved(null); setCounts((c) => c.map((l, k) => (k === i ? { ...l, quantity, unit: l.unit === "unknown" ? "piece" : l.unit } : l))); };
   const setLine = (i: number, change: Partial<BillLine>) => { setSaved(null); setBill((b) => b && { ...b, lines: b.lines.map((l, k) => (k === i ? { ...l, ...change } : l)) }); };
 
@@ -229,7 +238,7 @@ export default function Dukaan() {
           {result.payable === null && <p className="note">{t("Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.")}</p>}
           {repeat && <p className="note">{t("Yeh bill pehle se bahi mein hai. Do baar nahi likhungi.")}</p>}
           {saved === null ? <button type="button" className="btn main wide" disabled={result.payable === null || repeat} onClick={save}>{t("Haan, likh do")}: {rupee(result.payable)}</button> : <p className="saved">{t("Likh diya.")} {rupee(saved)} <Link href="/bahi">{t("Bahi mein dekho")}</Link></p>}
-          {saved !== null && <div className="block"><h2>{t("Packet ki tareekh likho")}</h2><ul className="count-list">{result.lines.filter((l) => l.product && l.counted).map((l) => <li key={l.item}><span>{l.item}</span><input type="date" aria-label={`${l.item}: ${t("Expiry ki tareekh")}`} value={dates[l.item] ?? ""} onChange={(e) => { const v = e.target.value; setDates((d) => ({ ...d, [l.item]: v })); if (/^20\d\d-/.test(v)) addExpiry(l.product!.id, v, l.counted); }} /></li>)}</ul></div>}
+          {saved !== null && <div className="block"><h2>{t("Packet ki tareekh likho")}</h2><ul className="count-list">{result.lines.filter((l) => l.product && l.counted).map((l) => <li key={l.item}><span>{l.item}</span><input type="date" aria-label={`${l.item}: ${t("Expiry ki tareekh")}`} value={dates[l.item] ?? ""} onChange={(e) => setDate(l.item, l.product!.id, l.counted, e.target.value)} /></li>)}</ul></div>}
           {polite && <blockquote><p>“{show(polite)}”</p><div className="acts"><button type="button" className="btn quiet" onClick={() => void say(polite)} disabled={persona === "silent"}>{t("Bolkar sunao")}</button>{slipLink && <><Link className="btn quiet" href={slipLink} target="_blank">{t("Parchi dekho")}</Link><button type="button" className="btn quiet" onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${polite.show}\n${location.origin}${slipLink}`)}`, "_blank", "noopener")}>{t("WhatsApp par bhejo")}</button></>}</div></blockquote>}
           {complaints.length > 0 && <div className="heard-from"><h3>{t("Grahak ne kaha tha")}</h3>{complaints.map((f) => { const l = feedbackLine(f, products); return <div key={f.id}><p>“{f.text}”{f.sample && <small> sample</small>}</p><button type="button" className="link" disabled={persona === "silent"} onClick={() => void say(l)}>{t("Supplier ko sunao")}</button></div>; })}</div>}
           {photo && <details><summary>{t("Bill ki photo")}</summary><Image src={photo} alt="The bill that was read" width={870} height={640} unoptimized /></details>}
