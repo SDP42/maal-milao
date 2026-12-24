@@ -4,6 +4,8 @@
 
 **Count it before you pay for it.** Count the goods aloud, photograph the bill, and hear what does not match. A voice assistant, Munshi, then keeps the rest of the shop's book.
 
+**Live app: https://maal-milao.vercel.app** (open [the delivery check](https://maal-milao.vercel.app/dukaan) or [Munshi](https://maal-milao.vercel.app/aaj); it starts with a sample shop, so no sign-up is needed)
+
 Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 ## Try it

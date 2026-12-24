@@ -167,7 +167,7 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 9. Left to do
 
-**Live link (required to submit)**, Sarvam credits, a voice test by a real person, phone number, native-speaker check, tests on real phones, owner visits, video.
+Sarvam credits, a voice test by a real person, phone number, native-speaker check, tests on real phones, owner visits, video.
 
 ## 10. Test results
 
@@ -269,7 +269,7 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | Requirement | State |
 |---|---|
 | Problem sentence at the top of the README | Done |
-| Live demo link | **Missing** |
+| Live demo link | https://maal-milao.vercel.app (Vercel, servers in Mumbai, updates on every push) |
 | Public repository with run steps, real against mocked, and technology | Done |
 | AI at the core | Done: hearing, bill reading, choosing lookups |
 | An Indian language, plus voice, weak connection or cheap phone | Done in code. Not tried on a cheap phone |
