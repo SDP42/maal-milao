@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
 import Twin from "@/components/scene/Twin";
 import type { Stack } from "@/components/scene/packs";
 import Orb, { type OrbState } from "@/components/voice/Orb";
@@ -11,24 +11,30 @@ import { checkDelivery } from "@/lib/engine/check";
 import { parseCount } from "@/lib/engine/count";
 import { matchProduct, normalise } from "@/lib/engine/match";
 import type { Bill, BillLine, CountLine } from "@/lib/engine/types";
-import { saveDelivery } from "@/lib/shop/book";
-import { HISTORY, PRODUCTS, SAMPLE_COUNT } from "@/lib/shop/sample";
-import { PERSONAS, politeLine, resultLine, type Line, type Persona } from "@/lib/speech/lines";
+import { listen } from "@/components/voice/listen";
+import { useSpeaker } from "@/components/voice/useSpeaker";
+import { useFeedback } from "@/components/useFeedback";
+import { addDelivery, alreadySaved, getBook, getServerBook, makeDelivery, pastRates, subscribe } from "@/lib/shop/book";
+import { aboutBill, feedbackLine } from "@/lib/shop/feedback";
+import { PRODUCTS, SAMPLE_COUNT } from "@/lib/shop/sample";
+import { PERSONAS, politeLine, resultLine, type Persona } from "@/lib/speech/lines";
 
 const rupee = (n: number | null) => (n === null ? "?" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const COLOURS = ["#2d7a5f", "#7a4bb0", "#b4552b", "#3a6ea5"];
 const YES = /(^|\s)(haan|han|haa|yes|theek|हां|हाँ|ठीक)(?=\s|$|[.,।!])/i;
 
-async function shrink(file: Blob): Promise<Blob> {
+async function shrink(file: Blob, longest = 1600, quality = 0.85): Promise<Blob> {
   const image = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, 1600 / Math.max(image.width, image.height));
+  const scale = Math.min(1, longest / Math.max(image.width, image.height));
   const canvas = document.createElement("canvas");
   canvas.width = Math.round(image.width * scale);
   canvas.height = Math.round(image.height * scale);
   canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
   image.close();
-  return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("photo"))), "image/jpeg", 0.85));
+  return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("photo"))), "image/jpeg", quality));
 }
+
+const asText = (b: Blob) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.onerror = fail; r.readAsDataURL(b); });
 
 function NumberBox({ value, label, onChange }: { value: number | null; label: string; onChange: (n: number | null) => void }) {
   return <input className="num" type="number" inputMode="decimal" min={0} aria-label={label} value={value ?? ""} placeholder="?" onChange={(e) => onChange(e.target.value === "" ? null : Math.max(0, Number(e.target.value)))} />;
@@ -43,52 +49,29 @@ export default function Dukaan() {
   const [heard, setHeard] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<"" | "voice" | "bill">("");
-  const [speaking, setSpeaking] = useState(false);
   const [persona, setPersona] = useState<Persona>("busy");
   const [typed, setTyped] = useState("");
   const [saved, setSaved] = useState<number | null>(null);
-  const audio = useRef<HTMLAudioElement | null>(null);
-  const turn = useRef(0);
+  const [proof, setProof] = useState<string | null>(null);
+  const book = useSyncExternalStore(subscribe, getBook, getServerBook);
+  const { list: feedback } = useFeedback();
+  const { speaking, say, quiet } = useSpeaker(persona === "silent");
 
   const ready = countDone && !!bill;
-  const result = useMemo(() => (ready ? checkDelivery(counts, bill!, products, HISTORY) : null), [ready, counts, bill, products]);
+  const result = useMemo(() => (ready ? checkDelivery(counts, bill!, products, pastRates(book)) : null), [ready, counts, bill, products, book]);
   const line = useMemo(() => (result ? resultLine(result, products, persona) : null), [result, products, persona]);
   const polite = useMemo(() => (result ? politeLine(result, products) : null), [result, products]);
 
-  const quiet = useCallback(() => {
-    turn.current++;
-    audio.current?.pause();
-    audio.current = null;
-    setSpeaking(false);
-  }, []);
-  useEffect(() => () => { turn.current++; audio.current?.pause(); }, []);
-
-  const say = useCallback(async (what: Line) => {
-    if (persona === "silent") return;
-    quiet();
-    const mine = turn.current;
-    setSpeaking(true);
-    try {
-      const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text: what.hi }) });
-      if (!reply.ok) throw new Error();
-      const url = URL.createObjectURL(await reply.blob());
-      if (mine !== turn.current) return URL.revokeObjectURL(url);
-      const player = new Audio(url);
-      audio.current = player;
-      player.onended = player.onerror = () => { URL.revokeObjectURL(url); if (mine === turn.current) setSpeaking(false); };
-      await player.play();
-    } catch {
-      if (mine === turn.current) setSpeaking(false);
-    }
-  }, [persona, quiet]);
+  const repeat = saved === null && !!bill && alreadySaved(book, bill);
+  const complaints = useMemo(() => (ready ? aboutBill(feedback, bill!, products) : []), [ready, feedback, bill, products]);
 
   const announce = useCallback((nextCounts: CountLine[], nextBill: Bill) => {
-    void say(resultLine(checkDelivery(nextCounts, nextBill, products, HISTORY), products, persona));
+    void say(resultLine(checkDelivery(nextCounts, nextBill, products, pastRates(getBook())), products, persona));
   }, [persona, products, say]);
 
   const save = () => {
-    if (!result || !bill || result.payable === null || persona === "helper") return;
-    if (!saveDelivery(bill, result, result.payable)) return setNote("Is phone par save nahi hua.");
+    if (!result || !bill || result.payable === null || persona === "helper" || repeat || saved !== null) return;
+    if (!addDelivery(makeDelivery(bill, result, proof))) return setNote("Is phone par save nahi hua.");
     setSaved(result.payable);
     void say({ hi: `लिख लिया। ${result.payable} रुपये।`, show: "" });
   };
@@ -114,14 +97,9 @@ export default function Dukaan() {
   const { recording, start, stop, level } = useRecorder(async (clip) => {
     setBusy("voice");
     try {
-      const form = new FormData();
-      form.append("audio", clip);
-      const reply = await fetch("/api/listen", { method: "POST", body: form });
-      const body = await reply.json();
-      if (!reply.ok) throw new Error(body.error);
-      if (body.text) hear(body.text); else setNote("Awaaz nahi aayi. Phir se boliye.");
+      hear(await listen(clip));
     } catch (e) {
-      setNote(e instanceof Error && e.message !== "Failed to fetch" ? e.message : "Internet nahi mila. Neeche type kijiye.");
+      setNote(e instanceof Error ? e.message : "Phir se boliye.");
     } finally { setBusy(""); }
   }, setNote);
 
@@ -131,6 +109,7 @@ export default function Dukaan() {
     try {
       const small = await shrink(file);
       setPhoto((old) => { if (old) URL.revokeObjectURL(old); return URL.createObjectURL(small); });
+      setProof(await asText(await shrink(small, 700, 0.6)));
       const form = new FormData();
       form.append("photo", new File([small], "bill.jpg", { type: "image/jpeg" }));
       const reply = await fetch("/api/bill", { method: "POST", body: form });
@@ -146,7 +125,7 @@ export default function Dukaan() {
   };
 
   const finishCount = () => { setCountDone(true); if (bill) announce(counts, bill); };
-  const reset = () => { quiet(); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setHeard(""); setNote(""); setSaved(null); setProducts(PRODUCTS); };
+  const reset = () => { quiet(); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setProducts(PRODUCTS); };
   const setCount = (i: number, quantity: number | null) => { setSaved(null); setCounts((c) => c.map((l, k) => (k === i ? { ...l, quantity, unit: l.unit === "unknown" ? "piece" : l.unit } : l))); };
   const setLine = (i: number, change: Partial<BillLine>) => { setSaved(null); setBill((b) => b && { ...b, lines: b.lines.map((l, k) => (k === i ? { ...l, ...change } : l)) }); };
 
@@ -175,7 +154,7 @@ export default function Dukaan() {
       <section className="stage">
         <Twin stacks={stacks} hasBill={ready} focus={ready ? "all" : countDone ? "bill" : "count"} />
         <header className="shop-top">
-          <Link href="/" className="mark">माल मिलाओ</Link>
+          <Link href="/" className="mark">माल मिलाओ</Link><Link href="/bahi" className="to-bahi">Bahi</Link>
           <label className="persona"><span>Kaun hai?</span>
             <select value={persona} onChange={(e) => { quiet(); setPersona(e.target.value as Persona); }}>
               {Object.entries(PERSONAS).map(([id, p]) => <option key={id} value={id}>{p.name}</option>)}
@@ -240,8 +219,10 @@ export default function Dukaan() {
             <dl className="sum"><div><dt>Bill</dt><dd>{rupee(result.billTotal)}</dd></div><div className="big"><dt>Jo maal aaya</dt><dd>{rupee(result.payable)}</dd></div></dl>
             {result.payable === null && <p className="note">Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.</p>}
             {polite && <blockquote><p>“{polite.show}”</p><button type="button" className="soft" onClick={() => void say(polite)} disabled={persona === "silent"}>Bolkar sunao</button></blockquote>}
+            {complaints.length > 0 && <div className="said"><h3>Grahak ne kaha</h3>{complaints.map((f) => { const l = feedbackLine(f, products); return <div key={f.id}><p>“{f.text}”{f.sample && <small> sample</small>}</p><p>{l.show}</p><button type="button" className="soft" disabled={persona === "silent"} onClick={() => void say(l)}>Bolkar sunao</button></div>; })}</div>}
             {photo && <details><summary>Bill ki photo dekhiye</summary><Image src={photo} alt="The bill that was read" width={870} height={640} unoptimized /></details>}
-            {saved === null ? (persona === "helper" ? <p className="note">Malik ki manzoori chahiye. Unhe phone dikhaiye.</p> : <button type="button" className="go" disabled={result.payable === null} onClick={save}>Haan, {rupee(result.payable)} likho</button>) : <p className="done">Likh liya: {rupee(saved)}. Is phone mein save hai.</p>}
+            {repeat && <p className="note">Yeh bill pehle se bahi mein hai. Do baar nahi likhungi.</p>}
+            {saved === null ? (persona === "helper" ? <p className="note">Malik ki manzoori chahiye. Unhe phone dikhaiye.</p> : <button type="button" className="go" disabled={result.payable === null || repeat} onClick={save}>Haan, {rupee(result.payable)} likho</button>) : <p className="done">Likh liya: {rupee(saved)}. Maal aur hisaab <Link href="/bahi">bahi</Link> mein hai.</p>}
             <button type="button" className="soft" onClick={reset}>Nayi delivery</button>
           </div>
         )}
