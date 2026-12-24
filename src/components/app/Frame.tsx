@@ -6,6 +6,7 @@ import { getBook, getServerBook, hasOwn, subscribe, switchShop, type Which } fro
 import { PERSONAS, type Persona } from "@/lib/speech/lines";
 import { isLang, LANGS } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
+import { InstallButton } from "./Install";
 import { setPrefs, usePrefs } from "./prefs";
 
 const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"], ["/dashboard", "Dashboard"]] as const;
@@ -33,6 +34,7 @@ function Settings() {
         </fieldset>
         <Shops />
         <label className="switch"><input type="checkbox" checked={prefs.big} onChange={(e) => setPrefs({ big: e.target.checked })} /><span>Bade akshar</span></label>
+        <InstallButton />
       </div>
     </details>
   );

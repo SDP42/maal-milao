@@ -78,6 +78,18 @@ export default function Munshi() {
   useEffect(() => { if (open) sheet.current?.focus(); }, [open]);
   useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
 
+  // On a laptop the space bar is the microphone, unless someone is typing or on a button.
+  const { toggle } = m;
+  useEffect(() => {
+    const space = (e: KeyboardEvent) => {
+      if (e.code !== "Space" || e.repeat || (e.target as HTMLElement).closest("input, textarea, select, button, a, summary, [role=button]")) return;
+      e.preventDefault();
+      void toggle();
+    };
+    addEventListener("keydown", space);
+    return () => removeEventListener("keydown", space);
+  }, [toggle]);
+
   const d = now ? today(book, dayOf(now)) : null;
   const khata = accounts(book);
   const soon = useMemo(() => outlook(shop).slice(0, 4), [shop]);
@@ -120,7 +132,7 @@ export default function Munshi() {
 
       <div className="centre" dir={RTL.has(lang) ? "rtl" : undefined}>
         <Halo steps={m.live?.steps.map((s) => s.state) ?? null} mode={going && m.mode === "asleep" ? "thinking" : m.mode} level={m.level} onPress={() => void m.toggle()} label={t(m.on ? "Mic band karo" : "Munshi ko jagao")} />
-        <p className="state" role="status">{m.message ? t(m.message) : m.passed && m.mode === "waiting" ? t("Suna, par mujhse nahi kaha") : going && at >= 0 ? `${at + 1} / ${m.live!.steps.length}: ${t(m.live!.steps[at].name)}` : t(SAYS[m.mode])}</p>
+        <p className="state" role="status">{m.message ? t(m.message) : m.passed && m.mode === "waiting" ? t("Suna, par mujhse nahi kaha") : going && at >= 0 ? `${at + 1} / ${m.live!.steps.length}: ${t(m.live!.steps[at].name)}` : t(SAYS[m.mode])}{!m.on && !m.message && <kbd>Space</kbd>}</p>
         {m.talk?.q && <p className="you" key={m.talk.q}>“{m.talk.q}”</p>}
         <p className="reply" aria-live="polite" key={line?.hi}>{show(line) || "\u00a0"}</p>
         {m.pending && <div className="acts"><button type="button" className="btn main" onClick={() => m.settle(true, t("Haan"))}>{t("Haan, likh do")}</button><button type="button" className="btn light" onClick={() => m.settle(false, t("Nahi"))}>{t("Nahi")}</button></div>}

@@ -154,14 +154,14 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
   .card { top: auto; bottom: 1rem; width: 100%; } .scene:is(.play, .seats) { padding-top: 48svh; min-height: 0; padding-bottom: 14svh; } .play .card, .seats .card { position: relative; bottom: 0; }
   .land::before { background: linear-gradient(to top, rgb(15 22 18 / .9), rgb(15 22 18 / .55) 38%, transparent 64%); }
 }
-@media (min-width: 56.25rem) and (max-height: 50rem) { .halo canvas { width: 190px; height: 190px; } .tiles button { min-height: 64px; } .reply { font-size: 1.4rem; } .fig-big { font-size: 2.1rem; } }
+@media (min-width: 56.25rem) and (max-height: 60rem) { .halo canvas { width: 190px; height: 190px; } .tiles button { min-height: 64px; } .reply { font-size: 1.4rem; } .fig-big { font-size: 2.1rem; } }
 @media (min-width: 56.25rem) and (max-width: 84rem) { .bar { gap: .5rem; } .app:not(.munshi) .bar nav a { padding-inline: .7rem; } .app:not(.munshi) .lang { max-width: 6.6rem; } }
 @media (max-width: 56.24rem) { .munshi .centre { margin-inline: -1rem; padding-inline: 1rem; padding-bottom: .8rem; background: linear-gradient(transparent 24svh, rgb(14 23 20 / .94) 50svh); } .bar::before { background: #101a17; bottom: 0; } .munshi .tries-row li:nth-child(2):not(:last-child) { display: none; } }
 @media (max-width: 40rem) { .bar { flex-wrap: wrap; } .bar nav { order: 5; width: 100%; } .bar nav a { flex: 1; justify-content: center; } .lang { margin-left: auto; max-width: 7.5rem; } .munshi { padding-top: 7.4rem; } }
 @media (max-width: 26rem) { .bar { gap: .3rem; padding-inline: .7rem; } .bar .brand { font-size: 1.1rem; } .bar nav a { padding-inline: .6rem; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 @media (min-width: 56.25rem) { .munshi[data-work] .halo { margin-bottom: .2rem; } .munshi[data-work] .halo canvas { width: 210px; height: 210px; } .munshi[data-work] .reply { font-size: 1.35rem; min-height: 1.3em; } .munshi[data-work] .mic-note, .munshi[data-work] .ask { display: none; } .work { overflow-y: auto; } }
-@media (min-width: 56.25rem) and (max-height: 50rem) { .munshi[data-work] .halo canvas { width: 150px; height: 150px; } .work ol > li { min-height: 1.85rem; } .munshi:not([data-work]) .tries-row { display: none; } }
+@media (min-width: 56.25rem) and (max-height: 60rem) { .munshi[data-work] .halo canvas { width: 150px; height: 150px; } .work ol > li { min-height: 1.85rem; } .munshi:not([data-work]) .tries-row { display: none; } }
 @media (max-width: 56.24rem) { .munshi[data-work] .centre { padding-top: 12svh; } }
 .munshi::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .8s; background: radial-gradient(24rem 25rem at 50% 32%, rgb(8 14 13 / .9) 30%, rgb(8 14 13 / .55) 62%, transparent); }
 .munshi:is([data-work], :not([data-mode="asleep"])):not([data-open])::after { opacity: 1; }
@@ -195,3 +195,25 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
 .rows th i[style*="width: 0%"] { display: none; } .rise { margin-top: .5rem; }
 @media (max-width: 40rem) { .told { flex-direction: column; align-items: stretch; } .kpis { grid-template-columns: 1fr 1fr; } .board .bar { position: relative; } .bar nav a { padding-inline: .3rem; } }
 @media (prefers-reduced-motion: reduce) { .stack, .setup-items li { animation: none; } }
+
+/* Laptop: the space bar opens the microphone */
+.state kbd { display: none; margin-left: .7rem; font: inherit; font-size: .95rem; border: 1px solid var(--line); border-bottom-width: 3px; border-radius: 7px; padding: .1rem .7rem 0; color: var(--dim); } @media (min-width: 56.25rem) and (hover: hover) and (pointer: fine) { .state kbd { display: inline-block; } }
+.installer { border-top: 1px solid var(--rule); margin-top: .4rem; padding-top: .8rem; } .installer p { font-size: 1rem; line-height: 1.35; margin-top: .5rem; }
+
+/* Tablet held upright: the voice and the tools fit one screen, the figures sit in pairs below */
+@media (min-width: 40rem) and (max-width: 56.24rem) {
+  .munshi { display: grid; grid-template: "centre centre" auto "tiles tiles" auto "left right" auto / 1fr 1fr; align-content: start; gap: 1.1rem; padding: 4.8rem 1.6rem 1.6rem; }
+  .munshi .centre { grid-area: centre; padding-top: 17svh; margin-inline: -1.6rem; } .munshi .left { grid-area: left; } .munshi .right { grid-area: right; } .munshi .left, .munshi .right { align-content: start; }
+  .munshi .tiles { grid-area: tiles; grid-template-columns: repeat(5, 1fr); } .munshi .tiles button { min-height: 104px; } .munshi .tiles button:first-child { min-height: 76px; } .munshi .tiles button:first-child b { font-size: 1.5rem; }
+  .app:not(.munshi, .board) .view { height: 38svh; } .app .sheet { padding: 1.8rem clamp(1.6rem, 6vw, 4rem) 2.4rem; } .sheet h1 { font-size: 2.2rem; }
+  .sheet-over { left: 1.2rem; right: 1.2rem; bottom: 1.2rem; border-radius: 22px; padding-inline: 1.8rem; } .split { grid-template-columns: 1fr 1fr; }
+}
+/* Tablet on its side: slimmer figures, so the voice keeps the middle */
+@media (min-width: 56.25rem) and (max-width: 76rem) { .munshi { grid-template-columns: minmax(13.5rem, 15rem) 1fr minmax(13.5rem, 15rem); padding-inline: 1.1rem; gap: .8rem 1rem; } .munshi .three { grid-template-columns: 1fr; gap: .1rem; } .munshi .three > div { display: flex; justify-content: space-between; } .tiles button:first-child b { font-size: 1.35rem; } }
+
+/* Phone: the four screens sit under the thumb, like any app */
+@media (max-width: 39.99rem) {
+  .bar { flex-wrap: nowrap; } .bar nav { position: fixed; inset: auto 0 0; z-index: 7; width: auto; margin: 0; border-radius: 0; background: #101a16; border-top: 1px solid rgb(255 255 255 / .14); padding: 5px 6px calc(5px + env(safe-area-inset-bottom)); } .bar nav a { flex: 1; justify-content: center; min-height: 48px; padding-inline: .2rem; }
+  .app:not(.guest) { padding-bottom: calc(60px + env(safe-area-inset-bottom)); } .munshi { padding-top: 4.4rem; } .app.board .bar { position: sticky; }
+}
+.centre > * { flex-shrink: 0; } .munshi[data-work] .work { flex-shrink: 1; }
