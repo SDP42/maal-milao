@@ -48,7 +48,7 @@ export const SAMPLE_BOOK: Book = {
   ],
   payments: [{ id: "sample-pay-1", deliveryId: "sample-ga-1182", at: "2026-12-16T09:00:00.000Z", amount: 1992 }],
   finished: [{ item: "Colgate 100g", productId: "colgate", at: "2026-12-23T14:00:00.000Z" }],
-  shelf: ([["surf", 9], ["maggi", 31], ["parle", 22], ["tata-salt", 14], ["colgate", 0], ["lifebuoy", 17], ["oil", 6]] as const).map(([productId, pieces]) => ({ productId, pieces, at: "2026-12-23T15:30:00.000Z" })),
+  shelf: ([["surf", 21], ["maggi", 168], ["parle", 130], ["tata-salt", 52], ["colgate", 0], ["lifebuoy", 64], ["oil", 10]] as const).map(([productId, pieces]) => ({ productId, pieces, at: "2026-12-23T15:30:00.000Z" })),
   credits: [
     { id: "sample-k1", at: "2026-12-12T07:00:00.000Z", customer: "Ramesh", amount: 340, saleId: null, sample: true },
     { id: "sample-k2", at: "2026-12-20T11:00:00.000Z", customer: "Ramesh", amount: -100, saleId: null, sample: true },
@@ -120,7 +120,7 @@ export function makeDelivery(bill: Bill, result: CheckResult, photo: string | nu
 }
 
 /* Browser storage. One small store, so every open screen stays in step. */
-const KEY = "maal-milao-book-v2";
+const KEY = "maal-milao-book-v3";
 let cache: Book | null = null;
 const listeners = new Set<() => void>();
 

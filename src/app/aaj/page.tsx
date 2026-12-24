@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
-import Aaj from "@/components/Aaj";
+import Munshi from "@/components/Munshi";
 
-export const metadata: Metadata = { title: "Aaj | Maal Milao" };
+export const metadata: Metadata = { title: "Munshi | Maal Milao" };
 
 export default function Page() {
-  return <Aaj />;
+  return <Munshi />;
 }

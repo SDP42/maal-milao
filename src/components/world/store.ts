@@ -4,9 +4,9 @@ import { useEffect, useSyncExternalStore } from "react";
 import type { Stack } from "@/components/scene/packs";
 
 /** Places the camera can stand. */
-export type Shot = "lane" | "tempo" | "count" | "bill" | "scale" | "shelves" | "door" | "night";
+export type Shot = "lane" | "tempo" | "count" | "bill" | "scale" | "shelves" | "door" | "night" | "desk";
 /** The part of the screen that text and panels leave free. */
-export type Free = "right" | "left" | "all" | "top";
+export type Free = "right" | "left" | "all" | "top" | "middle";
 /** One shelf bay. `pieces` is the last arrival, never a claim about what is left. */
 export interface Bay { id: string; label: string; color: string; pieces: number; finished: boolean }
 

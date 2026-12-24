@@ -3,9 +3,11 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import { PERSONAS, type Persona } from "@/lib/speech/lines";
+import { isLang, LANGS } from "@/lib/i18n/langs";
+import { useLang } from "@/lib/i18n/local";
 import { setPrefs, usePrefs } from "./prefs";
 
-const TABS = [["/aaj", "Aaj"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"]] as const;
+const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"]] as const;
 
 function Settings() {
   const prefs = usePrefs();
@@ -22,16 +24,29 @@ function Settings() {
   );
 }
 
+function Language() {
+  const { lang } = usePrefs();
+  return <select className="lang" aria-label="Language" value={lang} onChange={(e) => isLang(e.target.value) && setPrefs({ lang: e.target.value })}>{LANGS.map(([id, own, english]) => <option key={id} value={id}>{own === english ? own : `${own} · ${english}`}</option>)}</select>;
+}
+
+export function Bar({ tab }: { tab: (typeof TABS)[number][0] }) {
+  const { t } = useLang();
+  return (
+    <header className="bar">
+      <Link href="/" className="brand" lang="hi">माल मिलाओ</Link>
+      <nav aria-label="Owner screens">{TABS.map(([href, name]) => <Link key={href} href={href} aria-current={tab === href ? "page" : undefined}>{t(name)}</Link>)}</nav>
+      <Language />
+      <Settings />
+    </header>
+  );
+}
+
 /** The owner's screens: the shop stays in view, and the work happens on the sheet beside it. */
 export default function Frame({ tab, over, children }: { tab: (typeof TABS)[number][0]; over?: ReactNode; children: ReactNode }) {
   const { big } = usePrefs();
   return (
     <main className="app" data-big={big || undefined}>
-      <header className="bar">
-        <Link href="/" className="brand" lang="hi">माल मिलाओ</Link>
-        <nav aria-label="Owner screens">{TABS.map(([href, name]) => <Link key={href} href={href} aria-current={tab === href ? "page" : undefined}>{name}</Link>)}</nav>
-        <Settings />
-      </header>
+      <Bar tab={tab} />
       <div className="view">{over}</div>
       <section className="sheet">{children}</section>
     </main>

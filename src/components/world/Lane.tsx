@@ -22,6 +22,7 @@ const SHOTS: Record<Shot, { look: [number, number, number]; from: [number, numbe
   shelves: { look: [0, 1.72, -2.6], from: [0.16, 0.06, 1], w: 2.5, h: 1.25, dusk: 0 },
   door: { look: [1.35, 1.14, -0.2], from: [0.42, 0.14, 1], w: 0.62, h: 0.5, dusk: 0 },
   night: { look: [0, 1.95, 0.2], from: [0.42, 0.02, 1], w: 3.9, h: 2.5, dusk: 1 },
+  desk: { look: [0, 1.95, -0.4], from: [-0.14, 0.02, 1], w: 2.5, h: 1.35, dusk: 0.72 },
 };
 
 const mood = { dusk: 0 };
@@ -36,7 +37,8 @@ function Rig({ shot, free }: { shot: Shot; free: Free }) {
     // The free part of the screen, in pixels.
     const panel = Math.min(560, size.width * 0.44);
     const box = phone
-      ? free === "top" || free === "left" ? { x: 0, y: 56, w: size.width, h: size.height * 0.42 - 56 } : { x: 0, y: 40, w: size.width, h: size.height * 0.58 }
+      ? free === "top" || free === "left" || free === "middle" ? { x: 0, y: 56, w: size.width, h: size.height * 0.42 - 56 } : { x: 0, y: 40, w: size.width, h: size.height * 0.58 }
+      : free === "middle" ? { x: size.width * 0.24, y: 64, w: size.width * 0.52, h: size.height * 0.46 }
       : free === "left" || free === "top" ? { x: 0, y: 60, w: size.width - panel, h: size.height - 90 }
       : free === "right" ? { x: size.width * 0.32, y: 40, w: size.width * 0.68, h: size.height - 80 }
       : { x: 0, y: 40, w: size.width, h: size.height - 80 };

@@ -14,12 +14,13 @@ const book: Book = {
   credits: [...SAMPLE_BOOK.credits!, { id: "b-k", at: "2026-12-24T06:00:00Z", customer: "ramesh", amount: 70, saleId: "b" }, { id: "r", at: "2026-12-24T07:00:00Z", customer: "Sunita", amount: -56, saleId: null }],
 };
 
+const shelf = SAMPLE_BOOK.shelf!.find((s) => s.productId === "maggi")!.pieces;
 describe("till", () => {
   it("splits today by how it was paid", () => expect(today(book, "2026-12-24")).toMatchObject({ total: 98, cash: 28, khata: 70, sales: 2, repaid: 56, expectedCash: 84 }));
-  it("takes only sales after the shelf count off the stock", () => expect(stock(book, PRODUCTS).find((s) => s.productId === "maggi")?.pieces).toBe(24));
+  it("takes only sales after the shelf count off the stock", () => expect(stock(book, PRODUCTS).find((s) => s.productId === "maggi")?.pieces).toBe(shelf - 7));
   it("adds a delivery that came after the shelf count", () => {
     const d = { ...SAMPLE_BOOK.deliveries[1], id: "new", at: "2026-12-24T06:00:00Z" };
-    expect(stock({ ...SAMPLE_BOOK, deliveries: [d, ...SAMPLE_BOOK.deliveries] }, PRODUCTS).find((s) => s.productId === "maggi")?.pieces).toBe(79);
+    expect(stock({ ...SAMPLE_BOOK, deliveries: [d, ...SAMPLE_BOOK.deliveries] }, PRODUCTS).find((s) => s.productId === "maggi")?.pieces).toBe(shelf + 48);
   });
   it("keeps one account per customer", () => expect(accounts(book).map((a) => [a.customer, a.amount])).toEqual([["Ramesh", 310], ["Sunita", 100]]));
 });
