@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { useHost } from "@/components/munshi/Host";
 import { HINTS } from "@/lib/agent/screens";
+import { TILE } from "@/lib/agent/tiles";
 import type { Mode } from "@/components/munshi/useMunshi";
 import { useLang } from "@/lib/i18n/local";
 
@@ -29,7 +30,7 @@ function Bars({ mode }: { mode: Mode }) {
 }
 
 /** Munshi on every screen: what she heard, what she says, and where she is in a reading. On her own page it shows only a reading. */
-export default function Dock({ path }: { path: string }) {
+export default function Dock({ path, inside }: { path: string; inside?: boolean }) {
   const { m, open } = useHost();
   const { t, show } = useLang();
   const [typed, setTyped] = useState<string | null>(null);
@@ -37,14 +38,16 @@ export default function Dock({ path }: { path: string }) {
   const home = screen === "aaj";
   const { tour, round, talk, pending, mode } = m;
   // Her own page and the delivery page already have a large microphone.
-  if ((home && !tour && !(open && (talk || pending))) || (screen === "dukaan" && !tour && !talk && !pending)) return null;
+  // An open tile carries its own bar.
+  if ((home && !inside && (!tour || open)) || (screen === "dukaan" && !tour && !talk && !pending)) return null;
   const say = tour ? tour.stops[tour.at].say : talk?.reply.say ?? null;
   return (
-    <aside className="dock" data-mode={mode} data-home={home || undefined} aria-label="Munshi">
+    <aside className="dock" data-mode={mode} data-inside={inside || undefined} aria-label="Munshi">
       <button type="button" className="dock-mic" onClick={() => void m.toggle()} aria-pressed={m.on} aria-label={t(m.on ? "Mic band karo" : "Munshi ko jagao")}><Bars mode={mode} /></button>
       <div className="dock-words">
         <small role="status">{m.message ? t(m.message) : m.passed && mode === "waiting" ? t("Suna, par mujhse nahi kaha") : t(SAYS[mode])}{talk?.q && !tour && <>. “{talk.q}”</>}</small>
-        {say ? <p aria-live="polite">{show(say)}</p> : <ul className="dock-try">{(HINTS[screen] ?? HINTS.aaj).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}</ul>}
+        {say && <p aria-live="polite">{show(say)}</p>}
+        {(!say || (inside && !pending && !tour)) && <ul className="dock-try">{((inside && open && TILE[open]?.try) || (HINTS[screen] ?? HINTS.aaj)).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}</ul>}
         {pending && <div className="acts"><button type="button" className="btn main small" onClick={() => m.settle(true, t("Haan"))}>{t("Haan, likh do")}</button><button type="button" className="btn light small" onClick={() => m.settle(false, t("Nahi"))}>{t("Nahi")}</button></div>}
         {!pending && !tour && m.canUndo && <button type="button" className="link" onClick={() => m.revert(t("Wapas lo"))}>{t("Wapas lo")}</button>}
         {tour && tour.stops.length > 1 && <div className="dock-tour"><ol aria-label={`${tour.at + 1} / ${tour.stops.length}`}>{tour.stops.map((_, i) => <li key={i} data-on={i <= tour.at || undefined} />)}</ol><button type="button" className="link" onClick={() => m.hop(-1)} disabled={!tour.at}>{t("Pichhla")}</button><button type="button" className="link" onClick={() => m.hop(1)}>{t("Agla")}</button><button type="button" className="link" onClick={m.endTour}>{t("Ruko")}</button></div>}
@@ -52,7 +55,7 @@ export default function Dock({ path }: { path: string }) {
       </div>
       {typed !== null && <form onSubmit={(e) => { e.preventDefault(); const q = typed.trim(); if (q && mode !== "thinking") { void m.hear(q); setTyped(""); } }}><input autoFocus value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} placeholder={t("Likhkar poochhiye")} aria-label={t("Likhkar poochhiye")} /><button className="btn light small">{t("Poochho")}</button></form>}
       {/* A noisy shop, or a phone with no microphone, can still do everything. */}
-      {screen !== "bahi" && screen !== "dukaan" && !home && <button type="button" className="dock-type" aria-expanded={typed !== null} aria-label={t("Likhkar poochhiye")} onClick={() => setTyped((x) => (x === null ? "" : null))}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8" /></svg></button>}
+      {screen !== "bahi" && screen !== "dukaan" && (!home || inside) && <button type="button" className="dock-type" aria-expanded={typed !== null} aria-label={t("Likhkar poochhiye")} onClick={() => setTyped((x) => (x === null ? "" : null))}><svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" aria-hidden><rect x="2.5" y="6" width="19" height="12" rx="2.5" /><path d="M6.5 10h.01M10 10h.01M14 10h.01M17.5 10h.01M8 14.5h8" /></svg></button>}
       {!tour && !pending && talk && <button type="button" className="dock-x" onClick={m.forget} aria-label={t("Band karo")}>×</button>}
     </aside>
   );

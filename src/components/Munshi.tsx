@@ -9,6 +9,7 @@ import { usePrefs } from "@/components/app/prefs";
 import Halo from "@/components/munshi/Halo";
 import { CallPanel, CashPanel, CustomersPanel, DuesPanel, HelperPanel, KhataPanel, OrdersPanel, plan, rs, SalesPanel, StockPanel } from "@/components/munshi/Panels";
 import { ExpiryPanel, ProfitPanel, ReportPanel, RequestsPanel } from "@/components/munshi/MorePanels";
+import Dock from "@/components/munshi/Dock";
 import { Beam, JobRow, JobsPanel, Work } from "@/components/munshi/Work";
 import { waitText } from "@/components/munshi/useModel";
 import { useHost, type Open } from "@/components/munshi/Host";
@@ -151,7 +152,8 @@ export default function Munshi() {
 
       {open && <div className="sheet-over" ref={sheet} tabIndex={-1} role="region" aria-label={t(TITLES[open])} key={open}>
         <div className="sheet-top"><h2>{t(TITLES[open])}</h2><button type="button" className="btn quiet small" onClick={() => setOpen(null)}>{t("Band karo")}</button></div>
-        {open === "sales" && <SalesPanel shop={shop} />}
+        <Dock path="/aaj" inside />
+        {open === "sales" && <SalesPanel shop={shop} key={m.wrote} />}
         {open === "khata" && <KhataPanel shop={shop} />}
         {open === "stock" && <StockPanel shop={shop} />}
         {(open === "dues" || open === "suppliers") && <DuesPanel shop={shop} />}

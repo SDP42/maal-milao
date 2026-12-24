@@ -9,12 +9,14 @@ import { perform, type Write } from "@/lib/agent/act";
 import { helpers } from "@/lib/agent/client";
 import { contactIn, type Wish } from "@/lib/agent/contact";
 import { custom, isStop, JOBS, runJob, type Job, type Out, type StepState } from "@/lib/agent/jobs";
-import { ask, quickCall, type Turn } from "@/lib/agent/run";
+import { ask, counterSale, plainSale, quickCall, type Turn } from "@/lib/agent/run";
 import { figures } from "@/lib/agent/said";
+import { isDrop } from "@/lib/agent/tiles";
 import { steerIn, type Steer } from "@/lib/agent/screens";
 import { isBye, isCalled, isUndo, withoutName, yesNo } from "@/lib/agent/talk";
-import { hindiName, type Shop } from "@/lib/agent/tools";
-import type { Action, Look, Reply, Stop } from "@/lib/agent/types";
+import { hindiName, runTool, type Shop } from "@/lib/agent/tools";
+import { stock } from "@/lib/shop/till";
+import type { Action, Call, Look, Reply, Stop } from "@/lib/agent/types";
 import { J, T } from "@/lib/i18n/say";
 import { change } from "@/lib/shop/book";
 import type { Line } from "@/lib/speech/lines";
@@ -28,7 +30,7 @@ export interface Tour { stops: Stop[]; at: number }
 export interface Round { list: Extract<Action, { do: "count_round" }>["list"]; at: number; got: number[] }
 export interface Live { id: string; name: string; steps: LiveStep[]; over: "done" | "stopped" | null }
 /** The words, what to show, and whether Munshi was called by name. */
-export type Ear = (text: string, heard: string, called: boolean) => boolean;
+export type Ear = (text: string, heard: string, called: boolean) => boolean | "pass";
 const pause = (ms: number) => new Promise<void>((r) => setTimeout(r, ms));
 /** After an answer it keeps listening this long without needing its name. */
 const OPEN_MS = 20_000;
@@ -41,8 +43,8 @@ const PAUSED: Line = { hi: "ठीक है।", show: "Theek hai." };
 const MISSED: Line = { hi: "कितने हैं? सिर्फ़ गिनती बोलिए।", show: "Kitne hain? Sirf ginti boliye." };
 const plain = (say: Line): Reply => ({ say, sources: [], panel: null, lit: null, action: null, trail: [], grounded: true });
 
-export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }: { shop: Shop; greeting: Line | null; /** Turns the app to a place, and is done once it can be seen. */ onLook: (look: Look | null) => Promise<void>; onSteer: (steer: Steer) => Line | null; onContact: (wish: Wish) => void; onOpen: (panel: Extract<Action, { do: "open" }>["panel"]) => void }) {
-  const { voice, lang } = usePrefs();
+export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, onSteer }: { shop: Shop; greeting: Line | null; /** True on the counter screen, where "1 Maggi" alone is a sale. */ counter: boolean; /** Turns the app to a place, and is done once it can be seen. */ onLook: (look: Look | null) => Promise<void>; onSteer: (steer: Steer) => Line | null; onContact: (wish: Wish) => void; onOpen: (panel: Extract<Action, { do: "open" }>["panel"]) => void }) {
+  const { voice, lang, auto } = usePrefs();
   const { speaking, say: ownVoice, quiet } = useSpeaker(voice === "silent");
   /** The automation on now: how to answer its question, and how to stop it. */
   const job = useRef<{ stopped: boolean; answer: ((yes: boolean) => void) | null } | null>(null);
@@ -75,8 +77,8 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
   const past = useRef<Turn[]>([]);
   const openUntil = useRef(0);
   const working = useRef(false);
-  const state = useRef({ shop, pending, takeBack, onOpen, onContact, onLook, onSteer, lang, talk, round });
-  useEffect(() => { state.current = { shop, pending, takeBack, onOpen, onContact, onLook, onSteer, lang, talk, round }; });
+  const state = useRef({ shop, pending, takeBack, onOpen, onContact, onLook, onSteer, lang, talk, round, auto, counter });
+  useEffect(() => { state.current = { shop, pending, takeBack, onOpen, onContact, onLook, onSteer, lang, talk, round, auto, counter }; });
 
   const endTour = useCallback(() => { const w = touring.current; if (w) { w.stopped = true; touring.current = null; } setTour(null); }, []);
   /** Goes from stop to stop: turns the screen first, then says what is there. A new sentence can jump, repeat or end it. */
@@ -178,6 +180,33 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
 
   /** A page answers for itself, in the same voice and the same place on screen. */
   const reply = useCallback((line: Line, q = "") => answer(q, plain(line)), [answer]);
+  /** A page asks before it writes, like everything else. */
+  const propose = useCallback((action: Write, line: Line, q = "") => { setLive(null); setPending(action); answer(q, plain(line)); }, [answer]);
+  /** Clear sales go straight into the book, and the shelf drops with them. "Wapas lo" takes one back. */
+  const saleIn = useCallback((question: string) => { const now = state.current; return now.auto ? plainSale(question, now.shop.products) ?? (now.counter ? counterSale(question, now.shop.products) : null) : null; }, []);
+  const sellNow = useCallback(async (call: Call, q: string) => {
+    const { shop: at } = state.current;
+    const f = await runTool(call, at);
+    const a = f.action;
+    if (a?.do !== "sell") return answer(q, { ...plain(f.say), panel: f.panel });
+    setLive(null);
+    const have = stock(at.book, at.products);
+    const left = a.lines.map((l) => { const s = have.find((x) => x.productId === l.productId); return s ? s.pieces - l.pieces : null; });
+    // More than the shelf holds is more likely misheard, so that one is asked.
+    if (left.some((n) => n !== null && n < 0)) { setPending(a); return answer(q, { ...plain(f.say), panel: "sales", trail: ["sell"] }); }
+    setPending(null);
+    const back = perform(a);
+    if (!back) return answer(q, plain(REFUSED));
+    setTakeBack(() => back);
+    setWrote((n) => n + 1);
+    const name = (id: string) => hindiName(at.products.find((p) => p.id === id)!);
+    const parts: Line[] = [{ hi: T`${J(a.lines.map((l) => T`${name(l.productId)} ${l.pieces}`))}। ${a.total} रुपये, लिख दिया।`, show: `${a.lines.map((l) => `${l.item} × ${l.pieces}`).join(", ")}. ₹${a.total.toLocaleString("en-IN")}, likh diya.` }];
+    const over = call.amount !== null && a.pay === "cash" ? Math.round((call.amount - a.total) * 100) / 100 : 0;
+    if (over > 0) parts.push({ hi: T`${over} वापस दीजिए।`, show: `₹${over} wapas dijiye.` });
+    if (over < 0) parts.push({ hi: T`${-over} रुपये और लीजिए।`, show: `₹${-over} aur lijiye.` });
+    if (left.length === 1 && left[0] !== null) parts.push({ hi: T`शेल्फ पर ${left[0]} बचे।`, show: `Shelf par ${left[0]} bache.` });
+    answer(q, { ...plain({ hi: J(parts.map((x) => x.hi), " "), show: parts.map((x) => x.show).join(" ") }), panel: "sales", lit: a.lines[0].productId, trail: ["sell"] });
+  }, [answer]);
   const askNext = useCallback((q: string, r: Round, before?: Line) => {
     const p = state.current.shop.products.find((x) => x.id === r.list[r.at].productId);
     const next: Line = { hi: T`${p ? hindiName(p) : r.list[r.at].item} कितने हैं?`, show: `${r.list[r.at].item} kitne hain?` };
@@ -208,8 +237,10 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
       if (choice) return settle(choice === "yes", heard);
       // While steps are running only "stop", "haan" and "nahi" count, so shop talk cannot derail them.
       if (job.current) { if (isStop(text) || isStop(heard)) halt(); else setPassed(true); return; }
-      if (isUndo(text) || isUndo(heard)) return revert(heard);
       const question = withoutName(text) || text;
+      // "Maggi hatao" on an open tile is about that item, not about the last entry.
+      if (page.current && isDrop(question) && question.trim().includes(" ") && page.current.ear(question, heard, isCalled(text, heard)) === true) return;
+      if (isUndo(text) || isUndo(heard)) return revert(heard);
       const steer = steerIn(question);
       const called = isCalled(text, heard);
       if (now.round) {
@@ -224,8 +255,10 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
       if (touring.current) {
         if (isStop(question)) { quiet(); endTour(); setTalk({ q: heard, reply: plain(PAUSED) }); return; }
         if (steer?.do === "next" || steer?.do === "back" || steer?.do === "again") return hop(steer.do === "next" ? 1 : steer.do === "back" ? -1 : 0);
+        // An open tile can be used while it is still being read out.
+        if (!steer && page.current?.ear(question, heard, called) === true) return endTour();
         // Shop talk does not end the reading. A name, or words the phone knows, does.
-        if (!steer && !called && !quickCall(question, now.shop) && !contactIn(question, now.shop)) { setPassed(true); return; }
+        if (!steer && !called && !saleIn(question) && !quickCall(question, now.shop) && !contactIn(question, now.shop)) { setPassed(true); return; }
         endTour();
       }
       if (isStop(question)) { quiet(); return; }
@@ -235,7 +268,14 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
         if (line) answer(heard, plain(line));
         return;
       }
-      if (page.current?.ear(question, heard, called)) return;
+      const took = page.current?.ear(question, heard, called);
+      if (took === true) return;
+      // "Haan" with nothing to confirm is not a question for the model.
+      if (!now.pending && yesNo(question) && question.trim().split(/\s+/).length <= 2) { setPassed(true); return; }
+      const sale = saleIn(question);
+      if (sale) return await sellNow(sale, heard);
+      // The microphone stays open for a page. Other people's talk is let pass and never sent on.
+      if (took === "pass" || (page.current?.always && !called && Date.now() >= openUntil.current && !quickCall(question, now.shop) && !contactIn(question, now.shop))) { setPassed(true); return; }
       const wish = contactIn(question, now.shop);
       if (wish) { setLive(null); setTalk(null); return now.onContact(wish); }
       const got = await ask(question, past.current, now.shop, helpers, now.lang);
@@ -254,7 +294,7 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
       answer(heard, got);
       if (action?.do === "open") now.onOpen(action.panel);
     } finally { working.current = false; setBusy(false); }
-  }, [answer, askNext, counted, endTour, hop, quiet, revert, say, settle, start_, halt, walkOn]);
+  }, [answer, askNext, counted, saleIn, sellNow, endTour, hop, quiet, revert, say, settle, start_, halt, walkOn]);
 
   const stopRef = useRef<() => void>(() => {});
   const onClip = useCallback(async (clip: Blob) => {
@@ -266,12 +306,12 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
       const { text, heard } = await listenFull(clip, state.current.lang);
       if (guest.current) { setMessage(null); return guest.current(text, heard); }
       if (isBye(text) || isBye(heard)) return stopRef.current();
-      if (!open && !isCalled(text, heard)) return setPassed(true);
+      if (!open && !isCalled(text, heard) && !saleIn(text)) return setPassed(true);
       setBusy(false);
       await hear(text, heard);
     } catch (e) { if (open) setMessage(e instanceof Error ? e.message : "Phir se boliye."); } finally {
       holdRef.current = false; if (!working.current) setBusy(false); }
-  }, [hear]);
+  }, [hear, saleIn]);
   // Talking over it always wins.
   const onTalk = useCallback(() => { holdRef.current = true; quiet(); setTalking(true); }, [quiet]);
   const { on, start, stop, level } = useEars({ onClip: (c) => void onClip(c), onTalk, onError: setMessage, loudOnly: speaking });
@@ -292,5 +332,5 @@ export function useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer }
   const speak = useCallback((line: Line) => void say(line), [say]);
 
   const mode: Mode = busy ? "thinking" : speaking ? "speaking" : !on ? "asleep" : talking ? "listening" : "waiting";
-  return { reply, wrote, mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, borrow, tell: say, hush: quiet, live, lend, setEar, tour, hop, endTour: () => { quiet(); endTour(); }, round, listen: start, forget: () => { quiet(); setTalk(null); setTakeBack(null); state.current.onLook(null); }, runJob: start_, halt, clearLive: () => setLive(null) };
+  return { reply, propose, wrote, mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, borrow, tell: say, hush: quiet, live, lend, setEar, tour, hop, endTour: () => { quiet(); endTour(); }, round, listen: start, forget: () => { quiet(); setTalk(null); setTakeBack(null); state.current.onLook(null); }, runJob: start_, halt, clearLive: () => setLive(null) };
 }

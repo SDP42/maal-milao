@@ -10,6 +10,12 @@ import type { CustomerOrder, Post } from "@/lib/shop/inbox";
 import { margins, profit, setPrice } from "@/lib/shop/profit";
 import { dayReport, reportText } from "@/lib/shop/report";
 import { addSale, dayOf, saleTotal } from "@/lib/shop/till";
+import { useTile, useWords } from "@/components/munshi/useTile";
+import { figures } from "@/lib/agent/said";
+import { dateIn, isDrop, isRead, isSend, itemIn, nameIn, packetsIn, payIn } from "@/lib/agent/tiles";
+import { hindiName } from "@/lib/agent/tools";
+import { D, J, T } from "@/lib/i18n/say";
+import { getBook } from "@/lib/shop/book";
 import { rs } from "./Panels";
 
 const day = (iso: string) => new Date(`${iso}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "short", year: "numeric" });
@@ -19,6 +25,17 @@ export function ProfitPanel({ shop }: { shop: Shop }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const list = margins(shop.book, shop.products);
   const now = profit(shop.book, [dayOf(shop.now)]);
+  const { m: munshi } = useTile();
+  useWords((text, heard) => {
+    // "16 karun toh?" is a question about the price, and Munshi answers it.
+    if (/bech|bik[ae]|\bto+h?\b|\?|बेच|बिक|तो/i.test(text)) return false;
+    const p = itemIn(text, shop.products);
+    const n = figures(text);
+    // "Ek Surf" is a sale or a count. A price is taken only when it is called one.
+    if (!p || n.length !== 1 || !(n[0] > 0) || !/daa?m|price|rate|bhaa?v|rupa|दाम|रेट|भाव|रुप/i.test(text)) return false;
+    munshi.propose({ do: "set_price", productId: p.id, item: p.name, price: n[0] }, { hi: T`${hindiName(p)} का दाम ${n[0]} रुपये। लिख दूं?`, show: `${p.name} ka daam ${rs(n[0])}. Likh doon?` }, heard);
+    return true;
+  });
   const none = shop.products.filter((p) => !list.some((m) => m.productId === p.id));
   return (
     <div className="split">
@@ -42,6 +59,31 @@ export function ExpiryPanel({ shop }: { shop: Shop }) {
   const [date, setDate] = useState("");
   const [pieces, setPieces] = useState("");
   const list = useMemo(() => expiring(shop.book, shop.products, shop.model, shop.now), [shop]);
+  const { m } = useTile();
+  useWords((text, heard) => {
+    const p = itemIn(text, shop.products);
+    if (p && isDrop(text)) {
+      const lot = list.find((e) => e.productId === p.id);
+      if (!lot) return false;
+      m.propose({ do: "page", run: () => { const old = getBook().expiry; return removeExpiry(lot.id) ? () => change((b) => ({ ...b, expiry: old })) : null; } }, { hi: T`${hindiName(p)}, ${D(lot.date)} वाली तारीख हटा दूं?`, show: `${p.name}, ${day(lot.date)} wali tareekh hata doon?` }, heard);
+      return true;
+    }
+    const when = dateIn(text, shop.now);
+    const packs = packetsIn(text);
+    if (p || when || packs) {
+      // Parts may come one at a time: the item, then its date.
+      const id = p?.id ?? item, on = when ?? date, many = packs ?? (pieces ? Number(pieces) : null);
+      const it = shop.products.find((x) => x.id === id)!;
+      if (p) setItem(id);
+      if (when) setDate(when);
+      if (packs) setPieces(String(packs));
+      if (!on) { m.reply({ hi: T`${hindiName(it)} की तारीख बोलिए। जैसे, बारह मार्च।`, show: `${it.name} ki tareekh boliye. Jaise, 12 March.` }, heard); return true; }
+      if (!p && !when && !date) return true;
+      m.propose({ do: "note_expiry", productId: id, date: on, pieces: many }, many ? { hi: T`${hindiName(it)} के ${many} पैकेट, ${D(on)}। लिख दूं?`, show: `${it.name} ke ${many} packet, ${day(on)}. Likh doon?` } : { hi: T`${hindiName(it)}, ${D(on)}। लिख दूं?`, show: `${it.name}, ${day(on)}. Likh doon?` }, heard);
+      return true;
+    }
+    return false;
+  });
   const risk = new Set(atRisk(list).map((e) => e.id));
   return (
     <div className="split">
@@ -70,7 +112,33 @@ export function RequestsPanel({ shop, code }: { shop: Shop; code: string | null 
     const ok = addSale(known.map((l) => ({ productId: l.p!.id, item: l.p!.name, pieces: l.pieces, price: l.p!.price! })), how, how === "khata" ? o.body.name : null);
     if (ok) close(o.id);
     setNote(ok ? "Likh diya." : "Phone mein jagah nahi hai.");
+    return ok;
   };
+  const { m } = useTile();
+  useWords((text, heard) => {
+    if (!open.length || /bech|बेच/i.test(text)) return false;
+    const named = nameIn(text, open.map((o) => o.body.name), 0.75);
+    const o = open.find((x) => x.body.name === named) ?? (open.length === 1 ? open[0] : null);
+    const how = payIn(text);
+    const drop = isDrop(text);
+    if (isRead(text) && !how && !drop) {
+      const x = o ?? open[0];
+      const items = x.body.lines.slice(0, 6).map((l) => `${l.item} ${l.pieces}`);
+      m.reply({ hi: T`${x.body.name} का ऑर्डर, ${J(items)}।`, show: `${x.body.name} ka order, ${items.join(", ")}.` }, heard);
+      return true;
+    }
+    if (!how && !drop) return false;
+    if (!o) { m.reply({ hi: "किस ग्राहक का ऑर्डर?", show: "Kis grahak ka order?" }, heard); return true; }
+    const { closed, sales, credits } = getBook();
+    const back = () => change((b) => ({ ...b, closed, sales, credits }));
+    if (drop) { m.propose({ do: "page", run: () => (close(o.id) ? back : null) }, { hi: T`${o.body.name} का ऑर्डर हटा दूं?`, show: `${o.body.name} ka order hata doon?` }, heard); return true; }
+    const priced = lines(o).filter((l) => l.p);
+    if (!priced.length) { m.reply({ hi: "इस ऑर्डर के सामान का दाम नहीं पता।", show: "Is order ke saamaan ka daam nahi pata." }, heard); return true; }
+    const total = saleTotal({ lines: priced.map((l) => ({ productId: l.p!.id, item: l.p!.name, pieces: l.pieces, price: l.p!.price! })) });
+    const way = how === "khata" ? { hi: "उधार", show: "udhaar" } : how === "upi" ? { hi: "यूपीआई", show: "UPI" } : { hi: "कैश", show: "cash" };
+    m.propose({ do: "page", run: () => (give(o, how!) ? back : null) }, { hi: T`${o.body.name} का ऑर्डर, ${total} रुपये, ${way.hi}। लिख दूं?`, show: `${o.body.name} ka order, ${rs(total)}, ${way.show}. Likh doon?` }, heard);
+    return true;
+  });
   return (
     <div>{!open.length && <p>{t("Abhi koi order nahi hai.")}</p>}
       <div className="split">{open.map((o) => { const all = lines(o); const total = saleTotal({ lines: all.filter((l) => l.p).map((l) => ({ productId: l.p!.id, item: l.p!.name, pieces: l.pieces, price: l.p!.price! })) }); const lost = all.some((l) => !l.p); return (
@@ -86,13 +154,20 @@ export function RequestsPanel({ shop, code }: { shop: Shop; code: string | null 
 export function ReportPanel({ shop, onSay }: { shop: Shop; onSay: () => void }) {
   const { t } = useLang();
   const r = dayReport(shop);
+  const wa = `https://wa.me/?text=${encodeURIComponent(reportText(r))}`;
+  const { send } = useTile();
+  useWords((text, heard) => {
+    if (isSend(text)) { send(wa, heard); return true; }
+    if (isRead(text) && text.trim().split(/\s+/).length <= 4) { onSay(); return true; }
+    return false;
+  });
   const rows: [string, string][] = [["Bikri", rs(r.total)], ["Cash", rs(r.cash)], ["UPI", rs(r.upi)], ["Udhaar", rs(r.credit)], ["Udhaar wapas aaya", rs(r.repaid)], ["Supplier ko diya", rs(r.paid)], ["Galle ka farak", r.gap === null ? t("Abhi nahi gina") : rs(r.gap)]];
   return (
     <div className="split">
       <dl className="tally">{rows.map(([k, v]) => <div key={k} data-gap={(k === "Galle ka farak" && !!r.gap) || undefined}><dt>{t(k)}</dt><dd>{v}</dd></div>)}</dl>
       <div><h3>{t("Aaj maal par munafa")}</h3><p className="grand">{r.sales ? rs(r.profit) : "–"}</p>{r.unknown.length > 0 && <p>{t("Inka khareed bill nahi hai")}: {r.unknown.join(", ")}</p>}
         {r.best && <p>{t("Sabse zyada bika")}: {r.best.item}, {r.best.pieces}</p>}{r.next && <p>{t("Agla dena")}: {r.next.supplier}, {rs(r.next.amount)}</p>}
-        <div className="acts"><button type="button" className="btn main" onClick={onSay}>{t("Bolkar sunao")}</button><a className="btn quiet" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(reportText(r))}`}>{t("WhatsApp par bhejo")}</a></div>
+        <div className="acts"><button type="button" className="btn main" onClick={onSay}>{t("Bolkar sunao")}</button><a className="btn quiet" target="_blank" rel="noreferrer" href={wa}>{t("WhatsApp par bhejo")}</a></div>
         <p className="fine">{t("Sirf woh jo aaj likha gaya. Jo bikri nahi likhi, woh ismein nahi hai.")}</p></div>
     </div>
   );

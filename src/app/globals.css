@@ -269,6 +269,9 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
 .dock-type { flex: none; width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: #c3cfcb; display: grid; place-items: center; cursor: pointer; }
 .dock-x { align-self: start; flex: none; width: 44px; height: 44px; border: 0; background: none; color: #c3cfcb; font-size: 1.6rem; line-height: 1; cursor: pointer; }
 .board-in { padding-bottom: 12rem; } .app:not(.munshi, .board, .guest) .sheet { padding-bottom: 11rem; }
+/* Inside an open tile the bar sits under the title, so nothing on the tile is hidden. */
+.dock[data-inside] { position: static; translate: none; width: 100%; margin: 0 0 1.2rem; box-shadow: none; animation: none; } .dock[data-inside] .link { color: #fff; } .dock[data-inside] form { max-width: none; } .dock[data-inside] input { background: #1b2a24; color: #fff; border-color: rgb(255 255 255 / .3); }
+.notes label[data-on] input, .field[data-on] input { border-color: var(--marigold); box-shadow: 0 0 0 3px #ffe3a3; }
 /* The part being spoken about. */
 [data-said] { border-radius: 14px; outline: 3px solid var(--marigold); outline-offset: 10px; background: #fff6dd; box-shadow: 0 0 0 10px #fff6dd; animation: said .5s var(--ease); scroll-margin: 5rem 0 13rem; transition: background .3s; } @keyframes said { from { outline-offset: 22px; outline-color: transparent; } }
 .kpis [data-said] { color: var(--ink); } .kpis .lead[data-said] { background: #0f5a4b; color: #fff; box-shadow: none; outline-offset: 3px; } .advice li[data-said] { padding-inline: .2rem; }

@@ -142,7 +142,7 @@ export default function Dukaan() {
   const reset = () => { hush(); setCamera(false); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setPacks({}); };
   const waiting = !counts.length && !countDone ? inbox.counts : [];
   /** The whole check by voice: count, done, camera, photo, yes. Anything else goes on to Munshi. */
-  const onWords = (text: string, heard: string, called: boolean): boolean => {
+  const onWords = (text: string, heard: string, called: boolean): boolean | "pass" => {
     const is = (r: RegExp) => r.test(text) || r.test(heard);
     if (camera && is(/photo|foto|khi+ch|khee?nch|le lo|capture|snap|फोटो|फ़ोटो|खींच|खिंच|ले लो/i)) { snap.current?.take(); return true; }
     if (camera && is(/^\W*(band|close|cancel|बंद)/i)) { setCamera(false); return true; }
@@ -161,7 +161,7 @@ export default function Dukaan() {
     const goodsSaid = parseCount(text).filter((l) => l.quantity !== null && matchProduct(l.spoken, products).product);
     if (goodsSaid.length) return hear(text);
     // Talk in the shop is let pass. Only words meant for Munshi go further.
-    return !called && !quickCall(text, shop);
+    return !called && !quickCall(text, shop) ? "pass" : false;
   };
   useEffect(() => setEar(onWords, true));
 
@@ -207,7 +207,7 @@ export default function Dukaan() {
         {heard && <p className="heard">“{heard}”</p>}
         {from && <p className="heard">{t("Helper ki ginti")}: {from}</p>}
         {note && <p className="note" role="alert">{note}</p>}
-        <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { hush(); if (!onWords(typed, typed, true) && !hear(typed)) setNote(t("Ginti samajh nahi aayi. Aise boliye: Surf 18, Maggi 40.")); setTyped(""); } }}>
+        <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { hush(); if (onWords(typed, typed, true) !== true && !hear(typed)) setNote(t("Ginti samajh nahi aayi. Aise boliye: Surf 18, Maggi 40.")); setTyped(""); } }}>
           <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`${t("Ya likhiye")}: Surf 18, Maggi 40`} aria-label="Type the count" />
           <button className="btn quiet">{t("Likho")}</button>
         </form>

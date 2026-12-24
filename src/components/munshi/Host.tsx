@@ -12,6 +12,7 @@ import { useMunshi } from "@/components/munshi/useMunshi";
 import { useFeedback } from "@/components/useFeedback";
 import type { Wish } from "@/lib/agent/contact";
 import { helpLine, type Steer } from "@/lib/agent/screens";
+import { TILE } from "@/lib/agent/tiles";
 import type { Shop } from "@/lib/agent/tools";
 import type { Look, Panel, Place } from "@/lib/agent/types";
 import { canSpeak } from "@/lib/i18n/langs";
@@ -63,6 +64,8 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
 
   const at = useRef(path);
   useEffect(() => { at.current = path; }, [path]);
+  const showing = useRef(open);
+  useEffect(() => { showing.current = open; }, [open]);
   const go = useCallback((to: string) => { if (at.current !== to) router.push(to); }, [router]);
   const onOpen = useCallback((panel: Panel | "delivery" | "dashboard") => {
     if (panel === "delivery") return go("/dukaan");
@@ -80,7 +83,7 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
     const [page, inner] = look.place.split("/");
     if (page === "aage" && inner) setPart(inner as Part);
     if (page === "bahi" && inner) setBahi(inner as BahiPart);
-    if (page === "aaj") { if (inner === "call") setRoom({ wish: null }); else { setDraft(null); setOpen(inner ? (inner as Open) : null); } }
+    if (page === "aaj" && (inner || at.current !== "/aaj")) { if (inner === "call") setRoom({ wish: null }); else { setDraft(null); setOpen(inner ? (inner as Open) : null); } }
     if (look.fill && look.mark) setFill({ key: Date.now(), mark: look.mark, values: look.fill });
     go(PATH(look.place));
     const mark = look.mark;
@@ -101,7 +104,7 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
   const onSteer = useCallback((steer: Steer): Line | null => {
     const screen = at.current.slice(1);
     switch (steer.do) {
-      case "help": return helpLine(screen);
+      case "help": return (screen === "aaj" && showing.current && TILE[showing.current]?.help) || helpLine(screen);
       case "close": case "back": clear(); if (screen === "aaj") setOpen(null); else go("/aaj"); return null;
       case "scroll": { const sheet = [...document.querySelectorAll(".sheet-over, .room, .app .sheet")].find((e) => seen(e) && e.scrollHeight > e.clientHeight + 8 && getComputedStyle(e).overflowY !== "visible"); (sheet ?? window).scrollBy({ top: steer.by * innerHeight * 0.7, behavior: "smooth" }); return null; }
       case "big": setPrefs({ big: steer.on }); return { hi: "ठीक है।", show: "Theek hai." };
@@ -111,7 +114,7 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
     }
   }, [go]);
 
-  const m = useMunshi({ shop, greeting, onOpen, onContact, onLook, onSteer });
+  const m = useMunshi({ shop, greeting, counter: path === "/aaj", onOpen, onContact, onLook, onSteer });
 
   // One tap once, then only the voice: opens the mic by itself where the owner chose that and the browser already allows it.
   const { listen } = m;
