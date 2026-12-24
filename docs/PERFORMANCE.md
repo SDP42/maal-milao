@@ -14,6 +14,7 @@ Measured on 24 December 2026 on one Apple M1 laptop, with the production build. 
 | Choosing a lookup (Gemini) | About 1.2 seconds in the middle case, 9.3 at worst |
 | Hearing with Gemini | About 2.5 to 5.3 seconds for one sentence |
 | Hearing on the phone (our model, laptop browser) | About 0.4 seconds a line, 0.7 seconds to open |
+| Gemini's voice, when the phone has none | About 3 to 10 seconds. The text shows at once |
 | Training the four forecasts on the phone | About 0.2 seconds |
 
 A laptop on home internet is kinder than a cheap phone on a weak network, so expect slower times in a shop.

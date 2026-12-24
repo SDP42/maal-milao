@@ -16,7 +16,7 @@ Six short chapters show the whole day on the real app, in English or Hindi. Or s
 
 ## Talk to Munshi (`/aaj`)
 
-Press the microphone once and keep talking. Speak any language you like, and she answers in it. If she picked the wrong one, tap the arrow beside its name.
+Press the microphone once and keep talking. Speak any language you like, and she answers in it. If she picked the wrong one, tap the arrow beside its name, or choose yours from the menu at the top. A chosen language is the surest.
 
 | You want to | Say |
 |---|---|
@@ -59,6 +59,6 @@ Your book is only on this phone. Open **Awaaz** at the top:
 | Problem | Try |
 |---|---|
 | She does not hear you | Allow the microphone, come closer, or type |
-| You hear no voice | Your phone may have no voice for that language. Read the text |
+| You hear no voice | Wait a few seconds: a language your phone does not have comes from the internet. Or read the text |
 | The AI is busy | Wait a minute. The free limit may be used up |
 | No internet | The screens, the book and typed questions still work. To speak Hindi without internet, turn on **Awaaz → Phone par hi suno** beforehand. It downloads about 27 MB once |

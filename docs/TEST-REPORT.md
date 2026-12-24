@@ -4,7 +4,7 @@ What we checked, how, and what we have not checked. Last run: 24 December 2026.
 
 ## Automatic tests
 
-`npm test` runs 524 tests in 24 files. All pass. They need no keys and call no AI.
+`npm test` runs 531 tests in 24 files. All pass. They need no keys and call no AI.
 
 | Area | What must hold |
 |---|---|
@@ -28,7 +28,8 @@ The code also passes the TypeScript and ESLint checks with no errors.
 | Whole delivery check by voice: count, "ginti poori", photo, result | Worked. The voice was computer-made and the camera saw our sample bill |
 | One sale by voice, then the forecast read aloud | Worked |
 | Tamil question, Tamil answer, back to Hinglish | Worked |
-| App with the server switched off | Screens opened, and the hearing model loaded in 0.8 seconds |
+| Questions typed in 11 languages | Several were answered in Hinglish. Fixed, see [LANGUAGES.md](LANGUAGES.md) |
+| **Speaking with the server switched off**, two computer voices | "Ek Maggi" was written, "wapas lo" undid it. Both voices did a whole delivery check, from the count to "haan", with the saved sample bill. "Aaj ki bikri kitni hui?" was unclear from one voice, which was asked to repeat |
 | Our hearing model in the built app, 8 test clips | Same words as in our own tests, about 0.4 seconds each |
 | Laptop, tablet and phone sizes | Checked in the browser only |
 | Supabase without the right key | Refused |
@@ -43,6 +44,7 @@ The code also passes the TypeScript and ESLint checks with no errors.
 | "Aaj ki kul bikri" went to the larger AI three times | The phone now knows it |
 | Two screens were missing without internet | They are now stored on the first visit |
 | "पारलेजी" as one word was not matched to "पारले जी" | Names are now compared without spaces too |
+| Without internet, a well-heard count was refused as not clear enough | It is now read back, and waits for "haan" |
 | Translation reversed who owed whom | Fixed patterns, checked one by one |
 
 ## Not tested

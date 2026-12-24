@@ -8,6 +8,7 @@ What the app does with people's data today, set beside India's data rules. This 
 |---|---|---|
 | Speech | Sarvam or Google Gemini, to become words. With "Phone par hi suno" on, clear Hindi stays on the phone | No |
 | Bill photo | Google Gemini | No. A small copy and the lines read from it stay on the phone |
+| Munshi's spoken replies, which can hold a customer's name and dues | To Sarvam, and to Google when the phone has no voice for the language | No |
 | Questions to Munshi | Words and lookup results go to Gemini when the phone cannot answer | No |
 | The shop's book, with customer names and credit | The phone's browser | On the phone only |
 | Customer comments and orders, helper counts, supplier answers | Supabase, in Mumbai | Yes, for 90 days |

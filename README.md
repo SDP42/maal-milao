@@ -74,7 +74,7 @@ No login is needed. The opening shop, its suppliers and its bills are sample dat
 
 | Step | What does it |
 |---|---|
-| Hearing and speaking | Sarvam. When it is out of credit, as it is now, Gemini hears and the phone's own voice speaks. The phone itself cuts speech into sentences |
+| Hearing and speaking | Sarvam. When it is out of credit, as it is now, Gemini hears, and the phone's own voice speaks, or Gemini's if the phone has none for that language. The phone itself cuts speech into sentences |
 | Hearing without internet | A small Hindi model we trained further on shop talk. It runs in the browser. Turn it on under **Awaaz**, *Phone par hi suno* |
 | Common questions | A small text classifier trained on the phone. It answers only when it is sure |
 | Harder questions | Gemini chooses from fixed lookups over the shop's records, up to three rounds |
@@ -87,7 +87,7 @@ No login is needed. The opening shop, its suppliers and its bills are sample dat
 
 An answer is thrown away if it contains a figure that no lookup returned. A clear cash or UPI sale is written when it is said, and "wapas lo" removes it. Everything else waits for "haan".
 
-**Languages:** speak in any of them and Munshi answers in the same one, with one tap to go back. There is also a picker with Hinglish, English and the 22 scheduled languages. Munshi hears all of them and speaks 11. The rest are shown as text. The translations are by machine and have not been read by native speakers.
+**Languages:** speak in any of them and Munshi answers in the same one, with one tap to go back. There is also a picker with Hinglish, English and the 22 scheduled languages. Up to 17 of them can be spoken aloud, while the free limit lasts. We have tried about ten. The rest are shown as text. In our test, spoken Odia was taken for Hindi. The translations are by machine and have not been read by native speakers.
 
 ## Reports
 

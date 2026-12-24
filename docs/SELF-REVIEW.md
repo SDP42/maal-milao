@@ -17,7 +17,7 @@ We questioned our own app as a strict judge would. Each row says what we found a
 | Festival rise | Where does +25% come from? | It is our assumption, shown as one, and it changes with the shop's own sales |
 | Cash plan and advice | Is this financial advice? | It is sums on the shop's own book, with the reason beside each line |
 | Phone calls | Does she really call? | On her own, no. The owner rings and keeps the phone on speaker. The two-sided call is marked as a sample |
-| Languages | Are 22 languages really good? | They work, but the lines were translated by machine and no native speaker has read them |
+| Languages | Are 22 languages really good? | They work, but Odia speech is taken for Hindi, the lines were translated by machine, and no native speaker has read them |
 | Hearing without internet | Does it hear new product names? | About half the time. See [ACCURACY.md](ACCURACY.md). It then usually knows it is unsure, and asks |
 | Customer and supplier links | Can others read a shop's messages? | Not without the private key on the owner's phone |
 | 3D shop | Is it only decoration? | The scale and shelves are drawn from the real count and book. Weak phones get a still picture |
@@ -28,6 +28,7 @@ We questioned our own app as a strict judge would. Each row says what we found a
 | Found | Fixed |
 |---|---|
 | The owner had to choose a language before speaking it | The app now notices the language and answers in it |
+| Hindi, Marathi and short questions were answered in English letters, and some languages had no voice | Fixed, with a second voice service. See [LANGUAGES.md](LANGUAGES.md) |
 | A lost phone meant a lost book | "Copy rakho" saves the shop to a file, and "Copy wapas lao" brings it back |
 | Messages from others were kept with no end, and could not be erased | Deleted after 90 days, or at once with "Is phone se sab mitao" |
 | No page said where data goes | `/niji`, in Hindi and English |

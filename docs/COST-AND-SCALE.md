@@ -16,7 +16,7 @@ What it costs to run, and what would break first. **We have not measured the cos
 | Each spoken count | 1 for hearing |
 | One bill photo | 1 for reading |
 | Comparing | 0 |
-| Speaking the result | 1 for each spoken line, or 0 with the phone's own voice |
+| Speaking the result | 0 with the phone's own voice, otherwise 1 for each spoken line |
 
 ## What breaks first as it grows
 

@@ -20,9 +20,11 @@ The hearing model is not made from nothing. It is an open model that we trained 
 | Sarvam `bulbul:v3` | Speaks 11 languages | The phone's own voice, or text |
 | Gemini `3.5-flash-lite`, then `3.1-flash-lite`, then `3-flash-preview` | Reads bills, chooses lookups, hears as a backup | The next one is tried, then rules on the phone |
 | Gemini embeddings, 768 numbers each | Search of complaints and the guide by meaning | Search by spelling |
+| Gemini `3.5-transcribe` | Hears when the first Gemini model is busy | The other two Gemini models |
+| Gemini `3.8-flash-lite-tts`, then `3.8-flash-tts` | Can speak 17 languages when the phone has no voice for them. We tried 9 | Text on screen |
 | ElevenLabs agent | An optional live conversation | Munshi's own voice |
 
-**On 24 December our Sarvam credit ran out.** Hearing on the live site is by Gemini and speaking is by the phone's own voice.
+**On 24 December our Sarvam credit ran out.** Hearing on the live site is by Gemini and speaking is by the phone's own voice, then Gemini's.
 
 ## Used only while building
 

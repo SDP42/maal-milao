@@ -91,7 +91,8 @@ Every request is checked for shape and size before it is used. The limits live i
 
 | What fails | What the app does |
 |---|---|
-| Sarvam has no credit | Gemini hears. The phone's own voice speaks. Sarvam is tried again after ten minutes |
+| Sarvam has no credit | Gemini hears. The phone's own voice speaks, or Gemini's if the phone has none for that language. Sarvam is tried again after ten minutes |
+| No internet, and our own model is only fairly sure | The line is read back and waits for a clear "haan". Nothing is written by itself |
 | A Gemini model is busy | Two more models are tried |
 | All AI is unavailable | Hindi speech is heard on the phone, if that is switched on. Typed questions use rules on the phone. A bill photo gives a clear error |
 | The sample bill cannot be read live | A saved reading is used, and the screen says so. A person's own photo never does this |

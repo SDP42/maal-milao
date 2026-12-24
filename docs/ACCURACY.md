@@ -6,7 +6,7 @@ What we scored, on what, and how far to trust it. All figures are from 24 Decemb
 
 | Part | Score | Tested on | Trust it? |
 |---|---|---|---|
-| Sums, matching rules, dues, stock | Not a model | 524 automatic tests, all pass | Yes, for the cases we thought of |
+| Sums, matching rules, dues, stock | Not a model | 531 automatic tests, all pass | Yes, for the cases we thought of |
 | Our own hearing on the phone, known goods | 92.4% of item and number pairs right | 200 lines, two computer voices never used before | Partly. People are harder than computer voices |
 | The same, with people talking behind | 86.3% | The same lines with real talk mixed in | Partly |
 | The same, goods it was never taught | 53% | 80 lines, 10 new names | It is a real weak point |
@@ -14,7 +14,7 @@ What we scored, on what, and how far to trust it. All figures are from 24 Decemb
 | Question classifier on the phone | 17 of 38 answered by itself, none wrong. The rest are passed on | Unseen questions we wrote | Partly |
 | Guide search | Right entry first 29 of 30 times | Unseen questions we wrote | Partly |
 | Bill reading | 3 of 3 lines and the total | One clean printed sample | No. One bill proves little |
-| Language of the speaker | 6 of 6 | One line in each of 6 languages, computer voices | No. Too few |
+| Language of the speaker | 8 of 9, twice. Odia fails | One line each, computer voices, also used while improving it | No. Too few |
 | Forecast | See below | Made-up sales | No, not for a real shop |
 
 Three of the six missed lookups came from the free AI limit, not a wrong choice. The other three were right when asked again.

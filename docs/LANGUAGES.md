@@ -4,11 +4,13 @@ Speak any language and Munshi answers in the same one. Nothing has to be chosen 
 
 ## How it works
 
-1. The hearing service says which language it heard.
-2. Our code checks the letters it wrote. Tamil must be in Tamil letters. If they disagree, the letters win.
-3. The answer, the labels and the voice change together. One tap goes back.
+1. The hearing service decides which language was spoken, from its small words and verb endings.
+2. Our code checks the letters it wrote. Tamil must be in Tamil letters. If they disagree, the letters win. Hindi written down in another alphabet by mistake is caught.
+3. Typed questions count too. Two words are enough in letters that belong to one language. Gujarati, Marathi, Tamil and six others are also recognised when typed in English letters, such as "aaje ketlu vechan thayu".
+4. Hindi is answered in the letters it was asked in: हिन्दी or Hinglish.
+5. The answer, the labels and the voice change together. One tap goes back.
 
-It stays put for short words, for goods and numbers such as "Surf 18", and for talk not meant for Munshi. Nepali, Assamese, Maithili and similar neighbours need two sentences. Spoken Urdu is never guessed, because it sounds the same as spoken Hindi. The owner can choose it by hand. The whole feature can be switched off.
+A language chosen by hand from the menu is the surest way, and the app then keeps the owner's choice between Hindi and Hinglish. The app stays put for goods and numbers such as "Surf 18", and for talk not meant for Munshi. By voice, Nepali, Assamese, Maithili and similar neighbours need two sentences, and Urdu is never guessed, because it sounds the same as Hindi. The whole feature can be switched off.
 
 ## What each language gets
 
@@ -16,7 +18,9 @@ It stays put for short words, for goods and numbers such as "Surf 18", and for t
 |---|---|
 | Heard | Hindi, Hinglish, English and the other 21 scheduled languages, as the services state |
 | Spoken by Sarvam (needs credit) | Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu |
-| Spoken by the phone's own voice | Whatever the phone has. Otherwise the answer is text |
+| Spoken by the phone's own voice | Whatever the phone has |
+| Spoken by Gemini, when the phone has no voice for it | The 11 above, and Assamese, Maithili, Nepali, Kashmiri, Manipuri, Santali. Google lists these; we have tried Gujarati, Marathi, Punjabi, Malayalam, Odia, Assamese, Nepali, Bengali and Tamil. Our free limit is about 3 lines a minute for each of two models. After that the answer is text |
+| Only text, unless the phone has a voice | Urdu, Konkani, Sindhi, Dogri, Sanskrit, Bodo |
 | Screens | All of them. The newest lines are missing in Konkani, Dogri, Sanskrit, Sindhi, Bodo, Kashmiri, Manipuri and Santali, and show in Hinglish |
 | Heard without internet | Hindi and Hinglish |
 | First page | English only |
@@ -31,6 +35,15 @@ One sentence each, spoken by this Mac's voices, on 24 December:
 | Hindi, English | 2 of 2 | Yes |
 
 In the browser, a spoken Tamil question got a spoken Tamil answer, and a Hindi question then brought Hinglish back.
+
+**A fault we found and fixed (24 December, evening).** We typed 15 questions in 11 languages into the real app. Hindi, Marathi and Urdu, short questions, and regional languages in English letters were all answered in Hinglish. By voice it was worse: of 7 short clips in newer languages, only 2 were recognised. After the fixes:
+
+| Test | Before | After |
+|---|---|---|
+| The typed questions that had failed, 5 asked again | 0 | 5 in the right language. Urdu had text only |
+| Spoken clips: Gujarati, Marathi, Punjabi, Bengali, Malayalam, Tamil, two Hindi, Odia | Not run as a set | 8 of 9, twice. **Odia was taken for Hindi** |
+
+The clips are computer voices, and we used the same ones while improving it, so expect less from real people.
 
 **Not tried:** a real speaker of any language, and every language not in this table.
 
