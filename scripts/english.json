@@ -3060,5 +3060,56 @@
  },
  "Yeh dukaandar ki apni ginti hai, koi ilzaam nahi. Yahan bank details ya OTP na likhein.": {
   "en": "This is the shopkeeper's own count, not an accusation. Do not write bank details or OTPs here."
+ },
+ "Phone par hi suno": {
+  "en": "Hear on this phone itself"
+ },
+ "Phone ne khud suna": {
+  "en": "The phone heard this by itself"
+ },
+ "Aa raha hai…": {
+  "en": "It is coming…"
+ },
+ "Tayyar. Ab internet ke bina bhi sunega.": {
+  "en": "Ready. Now it hears without internet too."
+ },
+ "Nahi aaya. Internet dekhkar phir se chalu kijiye.": {
+  "en": "It did not come. Check the internet and turn it on again."
+ },
+ "Saaf nahi suna. Zara paas se phir boliye.": {
+  "en": "I did not hear that clearly. Please say it again from nearer."
+ },
+ "Awaaz": {
+  "en": "Voice"
+ },
+ "Kaise bolun?": {
+  "en": "How should I speak?"
+ },
+ "Seedhi baat": {
+  "en": "Straight to the point"
+ },
+ "Sirf galti, ek line mein": {
+  "en": "Only the mistakes, in one line"
+ },
+ "Samjhakar": {
+  "en": "Step by step"
+ },
+ "Har kadam batao": {
+  "en": "Tell me every step"
+ },
+ "Chup-chaap": {
+  "en": "Silent"
+ },
+ "Sirf screen par, awaaz nahi": {
+  "en": "Only on screen, no voice"
+ },
+ "Bade akshar": {
+  "en": "Large letters"
+ },
+ "App khulte hi sunna shuru karo": {
+  "en": "Start listening when the app opens"
+ },
+ "Bikri bolte hi likh do": {
+  "en": "Write a sale as soon as I say it"
  }
 }

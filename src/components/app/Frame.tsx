@@ -29,18 +29,19 @@ function Shops() {
 }
 
 function Settings() {
+  const { t } = useLang();
   const prefs = usePrefs();
   return (
     <details className="settings">
-      <summary>Awaaz</summary>
+      <summary>{t("Awaaz")}</summary>
       <div className="settings-body">
-        <fieldset><legend>Kaise bolun?</legend>
-          {(Object.keys(PERSONAS) as Persona[]).map((id) => <label key={id}><input type="radio" name="voice" checked={prefs.voice === id} onChange={() => setPrefs({ voice: id })} /><span><b>{PERSONAS[id].name}</b>{PERSONAS[id].note}</span></label>)}
+        <fieldset><legend>{t("Kaise bolun?")}</legend>
+          {(Object.keys(PERSONAS) as Persona[]).map((id) => <label key={id}><input type="radio" name="voice" checked={prefs.voice === id} onChange={() => setPrefs({ voice: id })} /><span><b>{t(PERSONAS[id].name)}</b>{t(PERSONAS[id].note)}</span></label>)}
         </fieldset>
         <Shops />
-        <label className="switch"><input type="checkbox" checked={prefs.big} onChange={(e) => setPrefs({ big: e.target.checked })} /><span>Bade akshar</span></label>
-        <label className="switch"><input type="checkbox" checked={prefs.wake} onChange={(e) => setPrefs({ wake: e.target.checked })} /><span>App khulte hi sunna shuru karo</span></label>
-        <label className="switch"><input type="checkbox" checked={prefs.auto} onChange={(e) => setPrefs({ auto: e.target.checked })} /><span>Bikri bolte hi likh do</span></label>
+        <label className="switch"><input type="checkbox" checked={prefs.big} onChange={(e) => setPrefs({ big: e.target.checked })} /><span>{t("Bade akshar")}</span></label>
+        <label className="switch"><input type="checkbox" checked={prefs.wake} onChange={(e) => setPrefs({ wake: e.target.checked })} /><span>{t("App khulte hi sunna shuru karo")}</span></label>
+        <label className="switch"><input type="checkbox" checked={prefs.auto} onChange={(e) => setPrefs({ auto: e.target.checked })} /><span>{t("Bikri bolte hi likh do")}</span></label>
         <InstallButton />
       </div>
     </details>

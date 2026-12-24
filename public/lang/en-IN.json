@@ -1011,5 +1011,16 @@
  "Aaya": "Came",
  "Kuch kehna hai?": "Anything to say?",
  "Zaroori nahi": "Not required",
- "Yeh dukaandar ki apni ginti hai, koi ilzaam nahi. Yahan bank details ya OTP na likhein.": "This is the shopkeeper's own count, not an accusation. Do not write bank details or OTPs here."
+ "Yeh dukaandar ki apni ginti hai, koi ilzaam nahi. Yahan bank details ya OTP na likhein.": "This is the shopkeeper's own count, not an accusation. Do not write bank details or OTPs here.",
+ "Awaaz": "Voice",
+ "Kaise bolun?": "How should I speak?",
+ "Seedhi baat": "Straight to the point",
+ "Sirf galti, ek line mein": "Only the mistakes, in one line",
+ "Samjhakar": "Step by step",
+ "Har kadam batao": "Tell me every step",
+ "Chup-chaap": "Silent",
+ "Sirf screen par, awaaz nahi": "Only on screen, no voice",
+ "Bade akshar": "Large letters",
+ "App khulte hi sunna shuru karo": "Start listening when the app opens",
+ "Bikri bolte hi likh do": "Write a sale as soon as I say it"
 }
