@@ -35,6 +35,11 @@ export function advise(shop: Shop): Advice[] {
     put(`event-${e.event.id}`, "likely", e.late ? 88 : 76, null, { hi: e.late ? T`${e.event.name_hi} की खरीदारी शुरू है। ${name(items[0].productId)} ${items[0].order} आज ही मंगा लीजिए।` : T`${e.event.name_hi} ${e.days} दिन में है। ${name(items[0].productId)} ${items[0].order} मंगा लीजिए।`, show: e.late ? `${e.event.name} ki khareedari shuru hai. ${items[0].item} ${items[0].order} aaj hi manga lijiye.` : `${e.event.name} ${e.days} din mein hai. ${items[0].item} ${items[0].order} manga lijiye.` }, { job: "festival_prep" });
   }
   for (const c of canClaim(shop).slice(0, 2)) put(`claim-${c.productId}`, "likely", 74, c.rupees, { hi: T`${name(c.productId)} ${c.pieces} तारीख़ से पहले नहीं बिकेंगे। ${c.supplier} से बदलने को कहिए।`, show: `${c.item} ${c.pieces} tareekh se pehle nahi bikenge. ${c.supplier} se badalne ko kahiye.` }, { part: "goods" });
+  // Asked for and not there: the plainest sign of what to buy.
+  const asked = new Map<string, { hi: string; show: string; n: number }>();
+  for (const x of shop.book.missed ?? []) { if (between(dayOf(x.at), today) > 7) continue; const row = asked.get(x.productId ?? x.item) ?? { hi: x.productId && shop.products.some((q) => q.id === x.productId) ? name(x.productId) : x.item, show: x.item, n: 0 }; row.n += 1; asked.set(x.productId ?? x.item, row); }
+  const want = [...asked.values()].sort((a, b) => b.n - a.n)[0];
+  if (want) put("missed", "seen", 70 + Math.min(20, want.n * 4), null, { hi: T`${want.hi} हफ़्ते में ${want.n} बार मांगा गया और नहीं मिला। अगले ऑर्डर में जोड़िए।`, show: `${want.show} hafte mein ${want.n} baar maanga gaya aur nahi mila. Agle order mein jodiye.` }, { job: "restock" });
   const open = openClaims(shop.book);
   if (open.length) put("claims", "seen", 60, open.reduce((n, c) => n + (c.rupees ?? 0), 0) || null, { hi: T`सप्लायर से ${open.length} क्लेम वापस मिलना बाकी है।`, show: `Supplier se ${open.length} claim wapas milna baaki hai.` }, { part: "goods" });
   const upi = unconfirmed(shop);

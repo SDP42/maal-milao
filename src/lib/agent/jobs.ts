@@ -197,7 +197,7 @@ export const custom = (calls: Call[], help: Pick<Helpers, "similar" | "guide"> =
   steps: calls.map((c) => ({ name: CALLS[c.tool] ?? "Dekhna", run: async (shop) => {
     const f = await runTool(c, shop, help.similar, help.guide);
     const a = f.action;
-    const write = a && a.do !== "open" && a.do !== "run" && a.do !== "many" ? a : null;
+    const write = a && a.do !== "open" && a.do !== "run" && a.do !== "many" && a.do !== "walk" && a.do !== "count_round" ? a : null;
     return { say: f.say, result: f.say.show, panel: f.panel, lit: f.lit, ask: write };
   } })),
 });

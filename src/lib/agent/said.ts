@@ -1,0 +1,45 @@
+import { words } from "@/lib/engine/count";
+import { closeness, matchProduct } from "@/lib/engine/match";
+import { readNumber } from "@/lib/engine/numbers";
+import { suppliersOf } from "@/lib/shop/book";
+import { accounts } from "@/lib/shop/till";
+import type { Shop } from "./tools";
+import { Call } from "./types";
+
+/** Every number in a sentence, in order: "paanch hazaar mein" gives 5000. */
+export function figures(text: string): number[] {
+  const all = words(text);
+  const out: number[] = [];
+  for (let i = 0; i < all.length;) { const n = readNumber(all, i); if (n) { out.push(n.value); i += n.used; } else i++; }
+  return out;
+}
+const has = (text: string, r: string) => new RegExp(`(^|[\\s,])(${r})(?=$|[\\s,.।!?])`, "i").test(text);
+const nearest = (text: string, names: string[], least = 0.82) => names.map((n) => ({ n, s: Math.max(0, ...text.split(/[\s,?।.!]+/).filter((w) => w.length > 2).flatMap((w) => n.split(" ").filter((x) => x.length > 2).map((x) => closeness(w, x)))) })).filter((x) => x.s >= least).sort((a, b) => b.s - a.s)[0]?.n ?? null;
+
+/** Entries and sums said in plain words, understood on the phone with no internet. A sentence that fits none of them goes on to the model. */
+export function said(text: string, shop: Shop): Call | null {
+  const item = () => text.split(/[\s,?।.!]+/).filter((w) => w.length > 2).map((w) => matchProduct(w, shop.products).product).find(Boolean)?.name ?? null;
+  const n = figures(text);
+  const make = (c: Record<string, unknown>) => Call.parse(c);
+
+  if (has(text, "free|muft|फ्री|मुफ्त|मुफ़्त") && n.length === 2 && has(text, "par|pe|on|plus|पर|प्लस")) { const p = item(); if (p) return make({ tool: "scheme_check", item: p, lines: [{ item: p, pieces: n[0] }, { item: "free", pieces: n[1] }] }); }
+  if (n.length === 1 && has(text, "mein|me|में|in") && /kya (kya )?(mang|lu|loo|khareed|order)|क्या (क्या )?(मंग|मँग|लूं|लूँ|खरीद|ऑर्डर)|what (should|can|to)/i.test(text)) return make({ tool: "spend_plan", amount: n[0] });
+  if (/daa?m|price|rate|दाम|रेट/i.test(text) && n.length === 1) {
+    const p = item();
+    if (p && /(kar|badha|rakh|ho)[a-z]*\s+to+h?(\s|\?|$)|what if|(कर|बढ़ा|रख|हो)\S*\s+तो/i.test(text)) return make({ tool: "raise_check", item: p, amount: n[0] });
+    if (p && has(text, "karo|kar do|kardo|rakho|likho|set|badlo|करो|कर दो|रखो|लिखो|बदलो")) return make({ tool: "set_price", item: p, amount: n[0] });
+  }
+  if (/udhaa?r.{0,12}(doon|du+n?(\s|\?|$)|de sakt|dena chahiye|de doon)|उधार.{0,12}(दूं|दूँ|दे सकत|देना चाहिए)|(give|safe).{0,20}credit/i.test(text)) { const customer = nearest(text, accounts(shop.book).map((a) => a.customer)); if (customer || has(text, "kise|kisko|kis|किसे|किसको|whom|who")) return make({ tool: "credit_check", customer }); }
+  if (/(stock|shelf|maal|स्टॉक|शेल्फ|माल) (gin[wv]a|ki ginti kar|गिनवा|की गिनती कर)|gin[wv]ao|गिनवाओ|count (the )?(stock|shelf) (with|together)/i.test(text)) return make({ tool: "count_list" });
+  if (/(haath|hath|jeb) (mein|me)|(हाथ|जेब) में|cash in hand/i.test(text) && n.length === 1) return make({ tool: "cash_in_hand", amount: n[0] });
+  if (/gall[ae]|drawer|cash (milao|count)|गल्ल[ाे]|कैश मिलाओ/i.test(text) && (n.length === 1 || /mila|gin|count|मिला|गिन/i.test(text))) return make({ tool: "drawer", amount: n[0] ?? null });
+  if (/(de diy|diye|diya|chuka|pay kar|paid|दे दि|दिए|दिये|चुका)/i.test(text) && has(text, "ko|को|to|paid")) { const supplier = nearest(text, suppliersOf(shop.book)); if (supplier && !/order|ऑर्डर/i.test(text)) return make({ tool: "paid_supplier", supplier, amount: n[0] ?? null }); }
+  if (n.length === 1 && /kharab|toot|phat|damage|broken|खराब|ख़राब|टूट|फट/i.test(text)) { const p = item(); if (p) return make({ tool: "claim", item: p, amount: n[0], query: "damage" }); }
+  if (/upi|यूपीआई/i.test(text) && /aa ga|aa chuk|mil ga|sab aay|आ ग|मिल ग|came|received|arrived/i.test(text)) return make({ tool: "upi_arrived" });
+  if (/order|ऑर्डर/i.test(text) && /de diya|le ga|दे दिया|ले ग|handed over|picked up/i.test(text)) { const customer = nearest(text, (shop.orders ?? []).map((o) => o.body.name)); return make({ tool: "order_given", customer }); }
+  if (/(maang|poochh|puchh|माँग|मांग|पूछ|asked for).{0,40}(nahi|khatam|नहीं|ख़त्म|खत्म|not|did ?n.t)/i.test(text) && !/\?|kya\b|क्या/i.test(text)) {
+    const p = item();
+    if (p) return make({ tool: "missed", item: p });
+  }
+  return null;
+}

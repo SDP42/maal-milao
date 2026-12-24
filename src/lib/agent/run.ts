@@ -8,6 +8,8 @@ import type { LangId } from "@/lib/i18n/langs";
 import { J } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
 import { isMany, jobIn } from "./jobs";
+import { said } from "./said";
+import { lookFor, spotIn } from "./screens";
 import { runTool, type Note, type Shop } from "./tools";
 import { Call, type Found, type Reply, type Step } from "./types";
 
@@ -32,10 +34,11 @@ const NOT_PLAIN = /\?|kitn|kaun|kya|kab|udhaar|udhar|khaate|khate|khata|credit|k
 export function plainSale(question: string, products: Shop["products"]): Call | null {
   if (!SOLD.test(question) || NOT_PLAIN.test(question)) return null;
   const pay = /(^|\s)(upi|online|scan|gpay|phonepe|यूपीआई|ऑनलाइन|स्कैन)(?=$|[\s,.।!])/i.test(question) ? "upi" : "cash";
-  const goods = question.replace(SOLD, " ").replace(/(^|\s)(maine|humne|abhi|aaj|cash|nakad|upi|online|scan|gpay|phonepe|mein|se|pe|par|मैंने|हमने|अभी|आज|कैश|नकद|यूपीआई|ऑनलाइन|स्कैन|में|से|पर)(?=$|[\s,.।!])/gi, " ").replace(/[.।!]+/g, " ").replace(/[\s,]+$/, "").trim();
+  const given = /(?:^|[\s,])(\d{2,6})\s*(?:rupaye|rupay|rupees|rs|रुपये|रुपए|₹)?\s*(?:diye|diya|de diye|mile|दिए|दिये|दिया|मिले)(?=$|[\s,.।!])/i.exec(toLatinDigits(question));
+  const goods = (given ? toLatinDigits(question).replace(given[0], " ") : question).replace(SOLD, " ").replace(/(^|\s)(maine|humne|abhi|aaj|cash|nakad|upi|online|scan|gpay|phonepe|mein|se|pe|par|मैंने|हमने|अभी|आज|कैश|नकद|यूपीआई|ऑनलाइन|स्कैन|में|से|पर)(?=$|[\s,.।!])/gi, " ").replace(/[.।!]+/g, " ").replace(/[\s,]+$/, "").trim();
   const lines = parseCount(goods);
   if (!lines.length || lines.some((l) => l.quantity === null || l.unit === "case" || !Number.isInteger(l.quantity) || !matchProduct(l.spoken, products).product)) return null;
-  return Call.parse({ tool: "sell", pay, lines: lines.map((l) => ({ item: matchProduct(l.spoken, products).product!.name, pieces: l.quantity! })) });
+  return Call.parse({ tool: "sell", pay, amount: given ? Number(given[1]) : null, lines: lines.map((l) => ({ item: matchProduct(l.spoken, products).product!.name, pieces: l.quantity! })) });
 }
 
 /** The questions the Aage page answers, understood on the phone. A named supplier or customer still goes to the model. */
@@ -101,13 +104,22 @@ export function reflex(question: string, shop: Shop): Call | null {
 const SORRY: Line = { hi: "यह मुझे नहीं पता। मेरे पास इसका हिसाब नहीं है।", show: "Yeh mujhe nahi pata. Mere paas iska hisaab nahi hai." };
 const last = (found: Found[], say: Line, grounded: boolean): Reply => {
   const f = [...found].reverse().find((x) => x.action) ?? found.find((x) => x.panel) ?? found[0];
-  return { say, grounded, sources: [...new Map(found.flatMap((x) => x.sources).map((s) => [s.id, s])).values()], panel: f?.panel ?? null, lit: f?.lit ?? null, action: f?.action ?? null, trail: found.map((x) => x.tool) };
+  const reply: Reply = { say, grounded, look: f?.look ?? null, sources: [...new Map(found.flatMap((x) => x.sources).map((s) => [s.id, s])).values()], panel: f?.panel ?? null, lit: f?.lit ?? null, action: f?.action ?? null, trail: found.map((x) => x.tool) };
+  return { ...reply, look: lookFor(reply) };
 };
+
+/** Everything the phone understands by itself: jobs, screens, entries and common questions. */
+export function quickCall(question: string, shop: Shop): Call | null {
+  const job = jobIn(question);
+  if (job) return Call.parse({ tool: "automate", job });
+  const spot = spotIn(question, shop);
+  if (spot) return Call.parse({ tool: "show_screen", query: spot });
+  return said(question, shop) ?? aheadCall(question) ?? reflex(question, shop);
+}
 
 /** Think, look something up, think again: at most three rounds. Returns null when nobody was talking to it. */
 export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish"): Promise<Reply | null> {
-  const job = jobIn(question);
-  const quick = job ? Call.parse({ tool: "automate", job }) : /dashboard|डैशबोर्ड|डेशबोर्ड/i.test(question) ? Call.parse({ tool: "dashboard" }) : aheadCall(question) ?? reflex(question, shop);
+  const quick = quickCall(question, shop);
   if (quick) { const f = await runTool(quick, shop); return last([f], f.say, true); }
   const found: Found[] = [];
   for (let round = 0; round < 3; round++) {

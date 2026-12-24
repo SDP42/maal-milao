@@ -12,11 +12,13 @@ import { cashAhead, eventPlans, payFirst, slow } from "@/lib/shop/ahead";
 import { advise } from "@/lib/shop/advice";
 import { canClaim, openClaims } from "@/lib/shop/care";
 import type { CustomerOrder, Post } from "@/lib/shop/inbox";
+import { doing } from "./doing";
 import { GUIDE } from "./guide";
+import { walk } from "./screens";
 import type { Feedback, Kind } from "@/lib/shop/feedback";
 import { accounts, dayOf, saleTotal, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
-import type { Action, Call, Found, Panel, Source } from "./types";
+import { PLACES, type Action, type Call, type Found, type Panel, type Source } from "./types";
 
 export interface Shop { book: Book; feedback: Feedback[]; products: Product[]; model: Forecaster | null; now: Date; waiting: number; orders?: Post<CustomerOrder>[] }
 export interface Note { id: string; label: string; text: string }
@@ -49,6 +51,15 @@ export function outlook(shop: Shop): Outlook[] {
 const none = (tool: Call["tool"], say: Line = { hi: "मेरे पास इसका हिसाब नहीं है।", show: "Mere paas iska hisaab nahi hai." }): Found => ({ tool, say, facts: { found: false }, sources: [], panel: null, lit: null, action: null });
 
 export async function runTool(call: Call, shop: Shop, similar?: (query: string, notes: Note[]) => Promise<Note[]>, guide?: (query: string) => Promise<string | null>): Promise<Found> {
+  if (call.tool === "show_screen") {
+    const to = PLACES.find((x) => x === call.query);
+    const stops = to ? await walk(to, shop) : [];
+    return stops.length ? { tool: call.tool, say: stops[0].say, facts: {}, sources: [], panel: null, lit: null, action: { do: "walk", stops } } : none(call.tool, { hi: "कौन सी स्क्रीन खोलूं?", show: "Kaun si screen kholoon?" });
+  }
+  return doing(call, shop) ?? look(call, shop, similar, guide);
+}
+
+async function look(call: Call, shop: Shop, similar?: (query: string, notes: Note[]) => Promise<Note[]>, guide?: (query: string) => Promise<string | null>): Promise<Found> {
   const { book, products } = shop;
   const { tool } = call;
   const product = call.item ? matchProduct(call.item, products).product : null;
@@ -178,8 +189,11 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
       if (pay === "khata" && !call.customer) return none(tool, { hi: "किसके खाते में लिखूं?", show: "Kiske khaate mein likhoon?" });
       const clean = lines.map((l) => ({ productId: l.p!.id, item: l.p!.name, pieces: l.pieces, price: l.p!.price! }));
       const total = saleTotal({ lines: clean });
+      // The owner says what was handed over; the change is worked out here, never by a model.
+      const over = pay === "cash" && call.amount !== null ? Math.round((call.amount - total) * 100) / 100 : null;
+      const back = over === null || over === 0 ? { hi: "", show: "" } : over > 0 ? { hi: T` ${over} वापस दीजिए।`, show: ` ${rs(over)} wapas dijiye.` } : { hi: T` ${-over} रुपये और लीजिए।`, show: ` ${rs(-over)} aur lijiye.` };
       const how = pay === "khata" ? { hi: T`${call.customer} के खाते में`, show: `${call.customer} ke khaate mein` } : pay === "upi" ? { hi: "यूपीआई", show: "UPI" } : { hi: "नकद", show: "cash" };
-      return found({ hi: T`${J(lines.map((l) => T`${hindiName(l.p!)} ${l.pieces}`))}। ${total} रुपये, ${how.hi}। लिख दूं?`, show: `${clean.map((l) => `${l.item} × ${l.pieces}`).join(", ")}. ${rs(total)}, ${how.show}. Likh doon?` }, { total }, "sales", [], { do: "sell", lines: clean, pay, customer: call.customer, total }, clean[0].productId);
+      return found({ hi: T`${J(lines.map((l) => T`${hindiName(l.p!)} ${l.pieces}`))}। ${total} रुपये, ${how.hi}।${back.hi} लिख दूं?`, show: `${clean.map((l) => `${l.item} × ${l.pieces}`).join(", ")}. ${rs(total)}, ${how.show}.${back.show} Likh doon?` }, { total }, "sales", [], { do: "sell", lines: clean, pay, customer: call.customer, total }, clean[0].productId);
     }
     case "credit": {
       if (!call.customer) return none(tool, { hi: "किस ग्राहक का?", show: "Kis grahak ka?" });
