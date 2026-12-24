@@ -44,6 +44,8 @@ export default function Dock({ path, inside }: { path: string; inside?: boolean 
   // Her own page and the delivery page already have a large microphone.
   // An open tile carries its own bar.
   if ((home && !inside && (!tour || open)) || (screen === "dukaan" && !tour && !talk && !pending)) return null;
+  // The result already stands in large letters on the delivery page.
+  if (screen === "dukaan" && !tour && !pending && /^(रुकिए|सब सही)/.test(talk?.reply.say.hi ?? "")) return null;
   const say = tour ? tour.stops[tour.at].say : talk?.reply.say ?? null;
   return (
     <aside className="dock" data-side={screen === "bahi" || screen === "dukaan" || undefined} data-mode={mode} data-inside={inside || undefined} aria-label="Munshi">

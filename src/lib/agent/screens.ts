@@ -69,7 +69,7 @@ export function spotIn(text: string, shop: Shop): Spot | null {
   return spot;
 }
 
-export type Steer = { do: "next" } | { do: "back" } | { do: "again" } | { do: "close" } | { do: "scroll"; by: 1 | -1 } | { do: "help" } | { do: "lang"; lang: LangId } | { do: "big"; on: boolean } | { do: "quiet"; on: boolean };
+export type Steer = { do: "next" } | { do: "back" } | { do: "again" } | { do: "close" } | { do: "scroll"; by: 1 | -1 } | { do: "help" } | { do: "story" } | { do: "lang"; lang: LangId } | { do: "big"; on: boolean } | { do: "quiet"; on: boolean };
 const only = (words: string) => new RegExp(`^[\\s,]*(?:munshi|मुंशी)?[\\s,]*(?:${words})[\\s.,!?।]*$`, "i");
 const STEER: [Steer, RegExp][] = [
   [{ do: "next" }, only("aage|aage (?:badho|badhiye|chalo|chaliye|batao)|agla|agla batao|next|next one|skip|chhodo aage|aur batao|aur sunao|आगे|आगे (?:बढ़ो|बढ़िए|चलो|बताओ)|अगला|नेक्स्ट|और बताओ|और सुनाओ")],
@@ -78,6 +78,7 @@ const STEER: [Steer, RegExp][] = [
   [{ do: "close" }, only("band karo|ise band karo|close|close (?:it|this)|hatao ise|wapas jao|बंद करो|इसे बंद करो|वापस जाओ")],
   [{ do: "scroll", by: 1 }, only("neeche|neeche (?:karo|jao|chalo|dikhao)|scroll down|down|नीचे|नीचे (?:करो|जाओ|दिखाओ)")],
   [{ do: "scroll", by: -1 }, only("upar|upar (?:karo|jao|chalo|dikhao)|scroll up|up|ऊपर|ऊपर (?:करो|जाओ|दिखाओ)")],
+  [{ do: "story" }, /^(?:mujhe |मुझे )?(?:(?:app|shop|dukaan|dukan) ki |ऐप की |दुकान की )?(?:kahani|kahaani|story(?: mode)?|कहानी|स्टोरी(?: मोड)?)(?: (?:sunao|dikhao|shuru karo|chalao|batao|start|play|सुनाओ|दिखाओ|शुरू करो|चलाओ|बताओ))?$/i],
   [{ do: "help" }, only("help|madad|madad karo|kya (?:kya )?(?:bol|kar|pooch|puch) sakt[aei] (?:hoon|hun|ho|hain)|main kya (?:kya )?(?:bol|kar|pooch) sakt[aei] (?:hoon|hun)|what can i say|मदद|मदद करो|(?:मैं )?क्या (?:क्या )?(?:बोल|कर|पूछ) सकत[ाेी] (?:हूं|हूँ|हो|हैं)")],
   [{ do: "big", on: true }, only("bade akshar|akshar bade karo|bada likho|bigger text|बड़े अक्षर|अक्षर बड़े करो|बड़ा लिखो")],
   [{ do: "big", on: false }, only("chh?ote akshar|akshar chh?ote karo|smaller text|छोटे अक्षर|अक्षर छोटे करो")],

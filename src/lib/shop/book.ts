@@ -2,6 +2,7 @@ import { normalise } from "@/lib/engine/match";
 import type { Bill, CheckResult, FindingKind, PastRate, Product } from "@/lib/engine/types";
 import type { Claim, Gap, Pack, Paper } from "./care";
 import type { Plan } from "./events";
+import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 import { PAST_BILLS, PAST_PAID, pastSales } from "./history";
 import { PRODUCTS } from "./sample";
 
@@ -153,13 +154,14 @@ const WHICH = "maal-milao-which";
 export type Which = "sample" | "own";
 export const hasOwn = () => { try { return !!localStorage.getItem(OWN); } catch { return false; } };
 /** Which of the two shops is open on this phone. */
-export const which = (): Which => { try { return localStorage.getItem(WHICH) === "own" && hasOwn() ? "own" : "sample"; } catch { return "sample"; } };
+export const which = (): Which => { if (rehearsing()) return "sample"; try { return localStorage.getItem(WHICH) === "own" && hasOwn() ? "own" : "sample"; } catch { return "sample"; } };
 const keyNow = () => (which() === "own" ? OWN : KEY);
 let cache: Book | null = null;
 const listeners = new Set<() => void>();
 
 export function getBook(): Book {
   if (cache) return cache;
+  if (rehearsing()) return (cache = DEMO_BOOK);
   try {
     const raw = localStorage.getItem(keyNow());
     if (raw) return (cache = JSON.parse(raw) as Book);
@@ -178,7 +180,7 @@ export function subscribe(listener: () => void) {
 /** Returns false when the phone refuses to store it, and changes nothing. */
 export function change(edit: (book: Book) => Book): boolean {
   const next = edit(getBook());
-  try { localStorage.setItem(keyNow(), JSON.stringify(next)); } catch { return false; }
+  if (!rehearsing()) try { localStorage.setItem(keyNow(), JSON.stringify(next)); } catch { return false; }
   cache = next;
   listeners.forEach((l) => l());
   return true;
@@ -217,6 +219,7 @@ export const setFinished = (i: Incoming, on: boolean) => change((b) => {
 });
 export const resetBook = () => which() === "sample" && change(() => DEMO_BOOK);
 const tell = () => { cache = null; listeners.forEach((l) => l()); };
+onRehearse(tell);
 /** Saves the owner's shop and opens it. The sample shop stays as it was. */
 export function openOwn(book: Book): boolean {
   try { localStorage.setItem(OWN, JSON.stringify(book)); localStorage.setItem(WHICH, "own"); } catch { return false; }

@@ -21,6 +21,7 @@ import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { margins, withPrices } from "@/lib/shop/profit";
 import { aboutBill, feedbackLine } from "@/lib/shop/feedback";
 import { SAMPLE_BILL, SAMPLE_COUNT } from "@/lib/shop/sample";
+import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 import { shrink } from "@/components/app/photo";
 import { makeSlip, packSlip } from "@/lib/shop/slip";
 import { politeLine, resultLine, type Line } from "@/lib/speech/lines";
@@ -113,11 +114,11 @@ export default function Dukaan() {
     return true;
   };
 
-  const savedReading = () => {
+  const savedReading = (story = false) => {
     setBill(SAMPLE_BILL);
     setSaved(null);
     if (countDone) announce(counts, SAMPLE_BILL);
-    setNote(t("Live AI abhi nahi mila. Yeh is sample bill ki pehle se save ki hui reading hai."));
+    if (!story) setNote(t("Live AI abhi nahi mila. Yeh is sample bill ki pehle se save ki hui reading hai."));
   };
   /** Only our own sample bill has a saved reading to fall back on. A photo someone took is read live or not at all. */
   const readBill = async (file: Blob, sample = false) => {
@@ -144,10 +145,11 @@ export default function Dukaan() {
   };
 
   const finishCount = () => { setCountDone(true); if (bill) announce(counts, bill); else say({ hi: "अब बिल दिखाइए। बोलिए, फ़ोटो लो।", show: "Ab bill dikhaiye. Boliye, photo lo." }); };
-  const sampleBill = async () => { const file = await fetch("/samples/bill.jpg").then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (file) await readBill(file, true); else savedReading(); };
+  const sampleBill = async () => { if (rehearsing()) return savedReading(true); const file = await fetch("/samples/bill.jpg").then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (file) await readBill(file, true); else savedReading(); };
   const openCamera = () => { setCamera(true); say({ hi: "कैमरा खुला है। बिल सामने रखिए और बोलिए, फ़ोटो लो।", show: "Camera khula hai. Bill saamne rakhiye aur boliye, photo lo." }); };
 
   const reset = () => { hush(); setCamera(false); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setPacks({}); };
+  useEffect(() => onRehearse(reset));
   const waiting = !counts.length && !countDone ? inbox.counts : [];
   /** The whole check by voice: count, done, camera, photo, yes. Anything else goes on to Munshi. */
   const onWords = (text: string, heard: string, called: boolean): boolean | "pass" => {

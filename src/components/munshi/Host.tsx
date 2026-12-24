@@ -24,6 +24,7 @@ import { brief } from "@/lib/shop/brief";
 import type { Span } from "@/lib/shop/insights";
 import { withPrices } from "@/lib/shop/profit";
 import type { Line } from "@/lib/speech/lines";
+import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 
 export type Open = Panel | "helper";
 export type BahiPart = "dena" | "maal" | "supplier" | "grahak";
@@ -112,6 +113,7 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
       case "help": return (screen === "aaj" && showing.current && TILE[showing.current]?.help) || helpLine(screen);
       case "close": case "back": clear(); if (screen === "aaj") setOpen(null); else go("/aaj"); return null;
       case "scroll": { const sheet = [...document.querySelectorAll(".sheet-over, .room, .app .sheet")].find((e) => seen(e) && e.scrollHeight > e.clientHeight + 8 && getComputedStyle(e).overflowY !== "visible"); (sheet ?? window).scrollBy({ top: steer.by * innerHeight * 0.7, behavior: "smooth" }); return null; }
+      case "story": go("/kahani"); return null;
       case "big": setPrefs({ big: steer.on }); return { hi: "ठीक है।", show: "Theek hai." };
       case "quiet": setPrefs({ voice: steer.on ? "silent" : "busy" }); return { hi: "ठीक है।", show: "Theek hai." };
       case "lang": pick(steer.lang); return canSpeak(steer.lang) ? { hi: "ठीक है, अब इसी भाषा में बात करते हैं।", show: "Theek hai, ab isi bhasha mein baat karte hain." } : { hi: "यह भाषा लिखकर दिखाऊंगी। इसे अभी बोल नहीं सकती।", show: "Yeh bhasha likhkar dikhaungi. Ise abhi bol nahi sakti." };
@@ -120,6 +122,9 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
   }, [go]);
 
   const m = useMunshi({ shop, greeting, counter: path === "/aaj", onOpen, onContact, onLook, onSteer });
+
+  const { forget, on, toggle: mic } = m;
+  useEffect(() => onRehearse(() => { forget(); setOpen(null); setRoom(null); if (rehearsing() && on) void mic(); }), [forget, on, mic]);
 
   // One tap once, then only the voice: opens the mic by itself where the owner chose that and the browser already allows it.
   const { listen } = m;

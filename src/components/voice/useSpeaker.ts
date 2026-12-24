@@ -6,6 +6,8 @@ import { canSpeak } from "@/lib/i18n/langs";
 import { dictFor } from "@/lib/i18n/local";
 import { inLanguage } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
+import { rehearsing } from "@/lib/story/rehearse";
+import { during, isMuted, munshiClip, stop } from "@/lib/story/sound";
 
 /** The phone's own voice, for when our voice service cannot be reached. Only if it has this language. */
 async function phoneVoice(text: string, lang: string, still: () => boolean): Promise<boolean> {
@@ -38,6 +40,7 @@ export function useSpeaker(silent = false) {
     turn.current++;
     audio.current?.pause();
     globalThis.speechSynthesis?.cancel();
+    if (rehearsing()) stop();
     audio.current = null;
     setSpeaking(false);
     finish.current();
@@ -52,6 +55,12 @@ export function useSpeaker(silent = false) {
     quiet();
     const mine = turn.current;
     setSpeaking(true);
+    if (rehearsing()) {
+      const still = () => mine === turn.current && rehearsing();
+      const heard = await during(munshiClip(line.hi) ?? (isMuted() ? new Promise<boolean>((r) => setTimeout(() => r(false), 2500)) : phoneVoice(line.hi, "hi-IN", still)));
+      if (mine === turn.current) setSpeaking(false);
+      return heard;
+    }
     let text = line.hi;
     let tongue = "hi-IN";
     try {
