@@ -94,6 +94,17 @@ export default function Landing() {
         </dl>
       </section>
 
+      <section className="loop">
+        <h2>Haan bolte hi, bahi likh jaati hai.</h2>
+        <ol>
+          <li><b>Maal aaya</b><p>Checked goods go straight into the shop’s book, with who brought them and at what rate.</p></li>
+          <li><b>Kitna dena hai?</b><p>Ask aloud. The answer comes with the bill it was read from.</p></li>
+          <li><b>Grahak bola</b><p>A customer scans the QR and says the packet was torn. No name asked.</p></li>
+          <li><b>Agli delivery</b><p>When that item comes again, you hear what the customer said, before you pay.</p></li>
+        </ol>
+        <Link href="/bahi" className="sign">Bahi kholo</Link>
+      </section>
+
       <section className="close">
         <h2 lang="hi">दुकान खुली है</h2>
         <p>No sign-up. Try it with the sample delivery, or with your own voice.</p>
