@@ -1,7 +1,7 @@
 import { matchProduct, closeness } from "@/lib/engine/match";
 import { D, J, N, T } from "@/lib/i18n/say";
 import type { Product } from "@/lib/engine/types";
-import { daysLeft, orderSize, type Trained } from "@/lib/ml/forecast";
+import { daysLeft, orderSize, type Forecaster } from "@/lib/ml/forecast";
 import { answer, type Plan } from "@/lib/shop/ask";
 import type { Book } from "@/lib/shop/book";
 import { brief } from "@/lib/shop/brief";
@@ -15,7 +15,7 @@ import { accounts, dayOf, saleTotal, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
 import type { Action, Call, Found, Panel, Source } from "./types";
 
-export interface Shop { book: Book; feedback: Feedback[]; products: Product[]; model: Trained | null; now: Date; waiting: number; orders?: Post<CustomerOrder>[] }
+export interface Shop { book: Book; feedback: Feedback[]; products: Product[]; model: Forecaster | null; now: Date; waiting: number; orders?: Post<CustomerOrder>[] }
 export interface Note { id: string; label: string; text: string }
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -200,6 +200,7 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
     case "automate": return call.job
       ? found({ hi: "ठीक है, शुरू करती हूं।", show: "Theek hai, shuru karti hoon." }, {}, null, [], { do: "run", job: call.job, supplier: call.supplier })
       : found({ hi: "कौन सा काम करूं, चुनिए।", show: "Kaun sa kaam karoon, chuniye." }, {}, "jobs", [], { do: "open", panel: "jobs" });
+    case "dashboard": return found({ hi: "यह रहा डैशबोर्ड।", show: "Yeh raha dashboard." }, {}, null, [], { do: "open", panel: "dashboard" });
     case "new_delivery": return found({ hi: "ठीक है, माल गिनते हैं।", show: "Theek hai, maal ginte hain." }, {}, null, [], { do: "open", panel: "delivery" });
     case "count_cash": return found({ hi: "नकद गिनकर बताइए।", show: "Cash ginkar bataiye." }, {}, "cash", [], { do: "open", panel: "cash" });
     case "call_supplier": return found({ hi: "किस सप्लायर को फ़ोन करना है, चुनिए।", show: "Kis supplier ko phone karna hai, chuniye." }, {}, "call", [], { do: "open", panel: "call" });

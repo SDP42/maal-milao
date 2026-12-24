@@ -1,3 +1,4 @@
+import { suppliersOf } from "@/lib/shop/book";
 import { readIntent, SURE } from "@/lib/ml/intent";
 import { closeness, matchProduct } from "@/lib/engine/match";
 import { planOffline } from "@/lib/shop/ask";
@@ -59,7 +60,7 @@ export function reflex(question: string, shop: Shop): Call | null {
     // "Profit on one Surf" asks about a piece, not about a day.
     case "profit": if (item && !/aaj|kal|hafte|week|today|yesterday|आज|कल|हफ/i.test(question)) return call({ item }); return call({ item, period: /hafte|week|हफ/i.test(question) ? "week" : /(^|\s)(kal|yesterday|कल)(\s|$)/i.test(question) ? "yesterday" : "today" });
     case "dues": case "problems": {
-      const supplier = named(question, [...new Set(shop.book.deliveries.map((d) => d.supplier))]);
+      const supplier = named(question, suppliersOf(shop.book));
       return supplier || EVERYONE.test(question) ? call({ supplier }) : null;
     }
     case "khata": {
@@ -82,7 +83,7 @@ const last = (found: Found[], say: Line, grounded: boolean): Reply => {
 /** Think, look something up, think again: at most three rounds. Returns null when nobody was talking to it. */
 export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish"): Promise<Reply | null> {
   const job = jobIn(question);
-  const quick = job ? Call.parse({ tool: "automate", job }) : reflex(question, shop);
+  const quick = job ? Call.parse({ tool: "automate", job }) : /dashboard|डैशबोर्ड|डेशबोर्ड/i.test(question) ? Call.parse({ tool: "dashboard" }) : reflex(question, shop);
   if (quick) { const f = await runTool(quick, shop); return last([f], f.say, true); }
   const found: Found[] = [];
   for (let round = 0; round < 3; round++) {

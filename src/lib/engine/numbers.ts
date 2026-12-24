@@ -12,13 +12,19 @@ const WORDS: [number, string][] = [
   [38, "adtis अड़तीस"], [39, "untalis उनतालीस"], [40, "chalis chaalis forty चालीस"], [41, "iktalis इकतालीस"],
   [42, "bayalis बयालीस"], [43, "taintalis तैंतालीस"], [44, "chawalis चवालीस"], [45, "paintalis पैंतालीस"],
   [46, "chhiyalis छियालीस"], [47, "saintalis सैंतालीस"], [48, "adtalis अड़तालीस"], [49, "unchas उनचास"],
-  [50, "pachas fifty पचास"], [60, "saath sixty साठ"], [70, "sattar seventy सत्तर"], [72, "bahattar बहत्तर"],
-  [75, "pachattar पचहत्तर"], [80, "assi eighty अस्सी"], [90, "nabbe ninety नब्बे"], [96, "chhiyanve छियानवे"],
+  [50, "pachas fifty पचास"], [51, "ikyavan ikyawan इक्यावन"], [52, "bavan bawan बावन"], [53, "tirpan तिरपन"], [54, "chauvan chawan चौवन"], [55, "pachpan पचपन"], [56, "chhappan chappan छप्पन"], [57, "sattavan sattawan सत्तावन"],
+  [58, "atthavan athawan अट्ठावन अठावन"], [59, "unsath उनसठ"], [60, "saath sixty साठ"], [61, "iksath इकसठ"], [62, "basath बासठ"], [63, "tirsath तिरसठ"], [64, "chausath चौंसठ चौसठ"], [65, "painsath पैंसठ"], [66, "chhiyasath छियासठ"],
+  [67, "sadsath सड़सठ"], [68, "adsath अड़सठ"], [69, "unhattar उनहत्तर"], [70, "sattar seventy सत्तर"], [71, "ikhattar इकहत्तर"], [72, "bahattar बहत्तर"], [73, "tihattar तिहत्तर"], [74, "chauhattar चौहत्तर"], [75, "pachattar पचहत्तर"],
+  [76, "chhihattar छिहत्तर"], [77, "satattar सतहत्तर"], [78, "athhattar अठहत्तर"], [79, "unasi उनासी"], [80, "assi eighty अस्सी"], [81, "ikyasi इक्यासी"], [82, "bayasi बयासी"], [83, "tirasi तिरासी"], [84, "chaurasi चौरासी"],
+  [85, "pachasi पचासी"], [86, "chhiyasi छियासी"], [87, "sattasi सत्तासी"], [88, "atthasi अट्ठासी अठासी"], [89, "navasi नवासी"], [90, "nabbe ninety नब्बे"], [91, "ikyanve इक्यानवे"], [92, "banve बानवे"], [93, "tiranve तिरानवे"],
+  [94, "chauranve चौरानवे"], [95, "pachanve पचानवे पंचानवे"], [96, "chhiyanve छियानवे"], [97, "sattanve सत्तानवे"], [98, "atthanve अट्ठानवे अठानवे"], [99, "ninyanve निन्यानवे"],
 ];
 
 const SMALL = new Map<string, number>();
 for (const [value, names] of WORDS) for (const name of names.split(" ")) SMALL.set(name, value);
 
+/** "Twenty five" is one number in English. In Hindi "bees paanch" is two. */
+const ONES = new Set(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]);
 const HUNDRED = new Set(["sau", "hundred", "सौ"]);
 const THOUSAND = new Set(["hazaar", "hazar", "thousand", "हजार", "हज़ार"]);
 const FIXED = new Map<string, number>([
@@ -46,8 +52,11 @@ export function readNumber(words: string[], start: number): NumberAt | null {
   while (i < words.length) {
     const word = words[i];
     if (/^\d+(\.\d+)?$/.test(word)) {
-      if (current !== null || total) break;
-      current = Number(word);
+      const n = Number(word);
+      // "3 hazaar 500" and "5 sau 50" are one number; "Surf 18 40" is not.
+      if (current === null && (!total || (n < 1000 && THOUSAND.has(words[i - 1])))) current = n;
+      else if (current !== null && n < 100 && HUNDRED.has(words[i - 1])) current += n;
+      else break;
     } else if (HALF_MORE.has(word) && current === null && !half) {
       half = true;
     } else if (word === "darjan" || word === "dozen" || word === "दर्जन") {
@@ -60,6 +69,7 @@ export function readNumber(words: string[], start: number): NumberAt | null {
       const small = SMALL.get(word)!;
       if (current === null) current = small + (half ? 0.5 : 0);
       else if (current >= 100 && current % 100 === 0) current += small;
+      else if (ONES.has(word) && current >= 20 && current % 10 === 0) current += small;
       else break;
     } else if (HUNDRED.has(word)) {
       current = (current ?? 1) * 100;

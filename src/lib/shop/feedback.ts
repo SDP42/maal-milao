@@ -1,6 +1,7 @@
 import { matchProduct } from "@/lib/engine/match";
 import { N, T } from "@/lib/i18n/say";
 import type { Bill, Product } from "@/lib/engine/types";
+import { which } from "./book";
 import type { Line } from "@/lib/speech/lines";
 
 export const KINDS = ["damaged", "expired", "not_found", "price", "praise", "other"] as const;
@@ -31,8 +32,10 @@ export function feedbackLine(f: Feedback, products: Product[]): Line {
 const KEY = "maal-milao-shop-key";
 /** A private key made on this phone. The public code in the QR is worked out from it and cannot be reversed. */
 export function shopKey(): string {
-  let key = localStorage.getItem(KEY);
-  if (!key) localStorage.setItem(KEY, (key = crypto.randomUUID() + crypto.randomUUID()));
+  // The sample shop and a real one never share an inbox.
+  const slot = which() === "own" ? `${KEY}-own` : KEY;
+  let key = localStorage.getItem(slot);
+  if (!key) localStorage.setItem(slot, (key = crypto.randomUUID() + crypto.randomUUID()));
   return key;
 }
 /** Customers, helpers and suppliers each get a different code, so one link cannot be used for another job. */

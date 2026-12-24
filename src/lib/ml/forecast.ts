@@ -135,6 +135,9 @@ export interface Trained {
   forecast: (id: string, days?: number) => { daily: number[]; total: number; upper: number } | null;
 }
 
+/** What the screens need. A new shop has only an average until it has enough history to train on. */
+export type Forecaster = Pick<Trained, "forecast"> & Partial<Omit<Trained, "forecast">> & { averageOf?: number };
+
 /** Three separate fortnights choose the model, so one odd week cannot decide it. */
 const FOLDS = 3;
 const FOLD = 14;

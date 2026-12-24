@@ -53,7 +53,7 @@ export interface Record_ { supplier: string; deliveries: number; short: number; 
 /** What the book shows about each supplier. Counts only, no score and no label. */
 export function records(book: Book): Record_[] {
   const list: (Record_ & { seen: Map<string, number> })[] = [];
-  for (const d of [...book.deliveries].sort((a, b) => a.at.localeCompare(b.at))) {
+  for (const d of [...book.deliveries].filter((x) => !x.opening).sort((a, b) => a.at.localeCompare(b.at))) {
     let r = list.find((x) => normalise(x.supplier) === normalise(d.supplier));
     if (!r) list.push((r = { supplier: d.supplier, deliveries: 0, short: 0, rupees: 0, rates: [], seen: new Map() }));
     r.deliveries++;

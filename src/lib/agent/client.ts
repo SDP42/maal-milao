@@ -1,4 +1,5 @@
 import { closeness } from "@/lib/engine/match";
+import { getBook } from "@/lib/shop/book";
 import type { Helpers } from "./run";
 import type { Note } from "./tools";
 import { Step } from "./types";
@@ -29,7 +30,7 @@ export const helpers: Helpers = {
   },
   think: async (body) => {
     try {
-      const reply = await post("/api/agent", body);
+      const reply = await post("/api/agent", { ...body, items: getBook().own?.products.slice(0, 120).map((p) => p.name) });
       return reply.ok ? Step.safeParse((await reply.json()).step).data ?? null : null;
     } catch { return null; }
   },

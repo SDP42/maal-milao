@@ -6,7 +6,7 @@ const PIECE = new Set(["piece", "pieces", "pcs", "pc", "packet", "packets", "pac
 const FILLER = new Set(["aur", "and", "और", "hai", "hain", "है", "हैं", "ke", "ka", "ki", "के", "का", "की", "phir", "फिर", "bhi", "भी", "aaya", "aaye", "आया", "आए", "wala", "वाला", "toh", "तो", "haan", "हां", "हाँ"]);
 const NOT = new Set(["nahi", "nahin", "no", "नहीं"]);
 
-function words(text: string): string[] {
+export function words(text: string): string[] {
   return toLatinDigits(text.toLowerCase())
     .replace(/(\d),(?=\d{2,3}\b)/g, "$1")
     .replace(/[,;|।]|\.(?!\d)/g, " , ")

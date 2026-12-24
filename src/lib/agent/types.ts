@@ -3,7 +3,7 @@ import type { Line } from "@/lib/speech/lines";
 
 export const READS = ["dues", "last_rate", "last_delivery", "problems", "stock", "forecast", "order_plan", "sales", "khata", "search_notes", "brief", "profit", "expiry", "customer_orders", "day_report", "how_to"] as const;
 export const WRITES = ["sell", "credit", "finished", "shelf_count", "note_expiry"] as const;
-export const OPENS = ["new_delivery", "count_cash", "call_supplier", "show_customers", "automate"] as const;
+export const OPENS = ["new_delivery", "dashboard", "count_cash", "call_supplier", "show_customers", "automate"] as const;
 export const TOOLS = [...READS, ...WRITES, ...OPENS] as const;
 export type Tool = (typeof TOOLS)[number];
 
@@ -48,7 +48,7 @@ export type Action =
   | { do: "set_price"; productId: string; item: string; price: number }
   | { do: "run"; job: JobId; supplier: string | null }
   | { do: "many"; calls: Call[] }
-  | { do: "open"; panel: Panel | "delivery" };
+  | { do: "open"; panel: Panel | "delivery" | "dashboard" };
 
 export interface Found { tool: Tool; say: Line; facts: unknown; sources: Source[]; panel: Panel | null; lit: string | null; action: Action | null }
 export interface Reply { say: Line; sources: Source[]; panel: Panel | null; lit: string | null; action: Action | null; trail: Tool[]; grounded: boolean }

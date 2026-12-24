@@ -1,6 +1,6 @@
 
 import { T } from "@/lib/i18n/say";
-import { dues, type Run } from "@/lib/shop/book";
+import { dues, TOLD, type Run } from "@/lib/shop/book";
 import { atRisk, expiring } from "@/lib/shop/expiry";
 import { margins, profit } from "@/lib/shop/profit";
 import { dayReport, reportText } from "@/lib/shop/report";
@@ -63,7 +63,7 @@ export function orderBySupplier(shop: Shop): { supplier: string | null; lines: {
   for (const o of outlook(shop).filter((x) => x.order > 0)) {
     const from = past.find((d) => d.items.some((i) => i.productId === o.productId));
     const rate = from?.items.find((i) => i.productId === o.productId)?.rate ?? null;
-    const key = from?.supplier ?? null;
+    const key = from && from.supplier !== TOLD ? from.supplier : null;
     groups.set(key, [...(groups.get(key) ?? []), { productId: o.productId, item: o.item, pieces: o.order, rate }]);
   }
   return [...groups].sort(([a], [b]) => Number(a === null) - Number(b === null)).map(([supplier, lines]) => ({ supplier, lines, about: lines.every((l) => l.rate !== null) ? lines.reduce((n, l) => n + Math.round(l.rate! * 100) * l.pieces, 0) / 100 : null }));

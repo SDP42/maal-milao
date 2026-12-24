@@ -1,5 +1,5 @@
 import type { Product } from "@/lib/engine/types";
-import type { Trained } from "@/lib/ml/forecast";
+import type { Forecaster } from "@/lib/ml/forecast";
 import { change, type Book } from "./book";
 import { daysTo } from "./brief";
 import { stock } from "./till";
@@ -16,7 +16,7 @@ export function toDate(text: string | null): string | null {
 }
 
 /** Every dated lot, soonest first. The oldest lot is taken to sell first. */
-export function expiring(book: Book, products: Product[], model: Trained | null, now: Date): Expiring[] {
+export function expiring(book: Book, products: Product[], model: Forecaster | null, now: Date): Expiring[] {
   const have = new Map(stock(book, products).map((s) => [s.productId, s.pieces]));
   const ahead = new Map<string, number>();
   return [...(book.expiry ?? [])].sort((a, b) => a.date.localeCompare(b.date)).flatMap((e) => {

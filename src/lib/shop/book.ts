@@ -1,5 +1,7 @@
 import { normalise } from "@/lib/engine/match";
-import type { Bill, CheckResult, FindingKind, PastRate } from "@/lib/engine/types";
+import type { Bill, CheckResult, FindingKind, PastRate, Product } from "@/lib/engine/types";
+import { PAST_BILLS, PAST_PAID, pastSales } from "./history";
+import { PRODUCTS } from "./sample";
 
 export interface Item { productId: string | null; item: string; pieces: number; rate: number | null }
 export interface Issue { kind: FindingKind; item: string; rupees: number | null; missing: number | null }
@@ -19,6 +21,8 @@ export interface Delivery {
   /** Small copy of the bill photo, kept as proof on this phone. */
   photo: string | null;
   sample?: boolean;
+  /** Written while setting up the shop: what the owner said, not goods that came. */
+  opening?: boolean;
 }
 export interface Payment { id: string; deliveryId: string; at: string; amount: number }
 /** The owner said this item is finished. It clears when more arrives. */
@@ -35,7 +39,9 @@ export interface CashCount { id: string; at: string; expected: number; counted: 
 export interface Lot { id: string; productId: string; date: string; pieces: number | null; sample?: boolean }
 /** An automation that ran, with what each step really did. */
 export interface Run { id: string; at: string; job: string; name: string; state: "done" | "stopped"; lines: { name: string; state: "done" | "left" | "failed"; result: string }[] }
-export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[] }
+/** A real shop, set up by its owner. Without it the book is the sample shop. */
+export interface Own { name: string; products: Product[]; since: string }
+export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [
@@ -61,6 +67,14 @@ export const SAMPLE_BOOK: Book = {
   sales: [], cash: [], closed: [],
   expiry: [{ id: "sample-e1", productId: "parle", date: "2026-12-29", pieces: null, sample: true }, { id: "sample-e2", productId: "lifebuoy", date: "2027-09-30", pieces: null, sample: true }],
 };
+
+/** What the sample shop opens with: the small book above plus six made-up weeks. */
+export const DEMO_BOOK: Book = { ...SAMPLE_BOOK, deliveries: [...SAMPLE_BOOK.deliveries, ...PAST_BILLS], payments: [...SAMPLE_BOOK.payments, ...PAST_PAID], sales: pastSales() };
+/** Rates the owner told us, when no bill or supplier was named. */
+export const TOLD = "Shuruaati hisaab";
+export const catalogue = (book: Book): Product[] => book.own?.products ?? PRODUCTS;
+/** Real suppliers only. */
+export const suppliersOf = (book: Book) => [...new Set(book.deliveries.map((d) => d.supplier))].filter((s) => s !== TOLD);
 
 const paise = (n: number) => Math.round(n * 100);
 const sameSupplier = (a: string, b: string) => normalise(a) === normalise(b);
@@ -88,7 +102,7 @@ export function dues(book: Book): Due[] {
 
 export function pastRates(book: Book): PastRate[] {
   return book.deliveries.flatMap((d) => d.items.filter((i) => i.productId && i.rate !== null).map((i) => ({
-    productId: i.productId!, supplier: d.supplier, rate: i.rate!, date: d.billDate ?? d.at.slice(0, 10), billNumber: d.billNumber ?? "",
+    productId: i.productId!, supplier: d.supplier, rate: i.rate!, date: d.billDate ?? d.at.slice(0, 10), billNumber: d.billNumber ?? "", ...(d.supplier === TOLD ? { told: true } : {}),
   })));
 }
 
@@ -125,23 +139,30 @@ export function makeDelivery(bill: Bill, result: CheckResult, photo: string | nu
 }
 
 /* Browser storage. One small store, so every open screen stays in step. */
-const KEY = "maal-milao-book-v3";
+const KEY = "maal-milao-book-v4";
+const OWN = "maal-milao-own-v1";
+const WHICH = "maal-milao-which";
+export type Which = "sample" | "own";
+export const hasOwn = () => { try { return !!localStorage.getItem(OWN); } catch { return false; } };
+/** Which of the two shops is open on this phone. */
+export const which = (): Which => { try { return localStorage.getItem(WHICH) === "own" && hasOwn() ? "own" : "sample"; } catch { return "sample"; } };
+const keyNow = () => (which() === "own" ? OWN : KEY);
 let cache: Book | null = null;
 const listeners = new Set<() => void>();
 
 export function getBook(): Book {
   if (cache) return cache;
   try {
-    const raw = localStorage.getItem(KEY);
+    const raw = localStorage.getItem(keyNow());
     if (raw) return (cache = JSON.parse(raw) as Book);
   } catch { /* unreadable storage falls back to the sample */ }
-  return (cache = SAMPLE_BOOK);
+  return (cache = DEMO_BOOK);
 }
-export const getServerBook = () => SAMPLE_BOOK;
+export const getServerBook = () => DEMO_BOOK;
 
 export function subscribe(listener: () => void) {
   listeners.add(listener);
-  const other = (e: StorageEvent) => { if (e.key === KEY) { cache = null; listener(); } };
+  const other = (e: StorageEvent) => { if (e.key === KEY || e.key === OWN || e.key === WHICH) { cache = null; listener(); } };
   addEventListener("storage", other);
   return () => { listeners.delete(listener); removeEventListener("storage", other); };
 }
@@ -149,7 +170,7 @@ export function subscribe(listener: () => void) {
 /** Returns false when the phone refuses to store it, and changes nothing. */
 export function change(edit: (book: Book) => Book): boolean {
   const next = edit(getBook());
-  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { return false; }
+  try { localStorage.setItem(keyNow(), JSON.stringify(next)); } catch { return false; }
   cache = next;
   listeners.forEach((l) => l());
   return true;
@@ -171,4 +192,13 @@ export const setFinished = (i: Incoming, on: boolean) => change((b) => {
   const rest = b.finished.filter((f) => (f.productId ?? normalise(f.item)) !== key);
   return { ...b, finished: on ? [...rest, { item: i.item, productId: i.productId, at: new Date().toISOString() }] : rest };
 });
-export const resetBook = () => change(() => SAMPLE_BOOK);
+export const resetBook = () => which() === "sample" && change(() => DEMO_BOOK);
+const tell = () => { cache = null; listeners.forEach((l) => l()); };
+/** Saves the owner's shop and opens it. The sample shop stays as it was. */
+export function openOwn(book: Book): boolean {
+  try { localStorage.setItem(OWN, JSON.stringify(book)); localStorage.setItem(WHICH, "own"); } catch { return false; }
+  tell();
+  return true;
+}
+export function switchShop(to: Which) { try { localStorage.setItem(WHICH, to); } catch { return; } tell(); }
+export function readOwn(): Book | null { try { return JSON.parse(localStorage.getItem(OWN) ?? "null") as Book | null; } catch { return null; } }

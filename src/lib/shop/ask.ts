@@ -2,7 +2,7 @@ import { closeness, matchProduct } from "@/lib/engine/match";
 import { D, J, N, T } from "@/lib/i18n/say";
 import type { Product } from "@/lib/engine/types";
 import type { Line } from "@/lib/speech/lines";
-import { dues, incoming, type Book } from "./book";
+import { dues, incoming, suppliersOf, type Book } from "./book";
 
 export const TOOLS = ["dues", "last_rate", "last_delivery", "problems", "finished", "none"] as const;
 /** What the model is allowed to return: which lookup to run and for whom. Never an answer. */
@@ -31,7 +31,7 @@ export function planOffline(question: string): Plan {
 
 /** Runs one lookup over the shop's own records. Every number comes from here. */
 export function answer(plan: Plan, book: Book, products: Product[]): Answer {
-  const names = [...new Set(book.deliveries.map((d) => d.supplier))];
+  const names = suppliersOf(book);
   const best = plan.supplier ? names.map((n) => ({ n, s: closeness(plan.supplier!, n) })).sort((a, b) => b.s - a.s)[0] : undefined;
   const supplier = best && best.s >= 0.6 ? best.n : null;
   const product = plan.item ? matchProduct(plan.item, products).product : null;

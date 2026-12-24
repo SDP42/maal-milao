@@ -41,6 +41,8 @@ export interface Bill {
 }
 
 export interface PastRate {
+  /** Told by the owner at setup, so it counts for any supplier. */
+  told?: boolean;
   productId: string;
   supplier: string;
   rate: number;
