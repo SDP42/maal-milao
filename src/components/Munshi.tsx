@@ -18,7 +18,7 @@ import { useFeedback } from "@/components/useFeedback";
 import { useWorld, type Bay, type Shot } from "@/components/world/store";
 import { hindiName, outlook, type Shop } from "@/lib/agent/tools";
 import { JOBS } from "@/lib/agent/jobs";
-import type { JobId, Panel, Tool } from "@/lib/agent/types";
+import { JOB_IDS, type JobId, type Panel, type Tool } from "@/lib/agent/types";
 import { RTL } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { catalogue, dues, getBook, getServerBook, subscribe } from "@/lib/shop/book";
@@ -37,7 +37,7 @@ const NONE: never[] = [];
 const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", expiry: "shelves", profit: "scale", requests: "door", report: "night", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
 const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper", profit: "Munafa", expiry: "Expiry", requests: "Grahak ke order", report: "Aaj ka hisaab", jobs: "Munshi ke kaam" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
-const LOOKED: Record<Tool, string> = { dashboard: "dashboard", dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan" };
+const LOOKED: Record<Tool, string> = { dashboard: "dashboard", dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan", events: "tyohaar ka calendar", advice: "poori dukaan", money_ahead: "aage ka paisa", slow_stock: "shelf", claims: "claim" };
 const TRIES = ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha"];
 
 /** A side panel. It lights up when the conversation is about it, and opens on a tap. */
@@ -69,6 +69,18 @@ export default function Munshi() {
   const m = useMunshi({ shop, greeting, onOpen });
 
   const run = (id: JobId) => { setOpen(null); void m.runJob(JOBS[id](null)); };
+  // "Do it" on the Aage page lands here and starts the job once the forecast is ready.
+  const ready = !!now && (!!model || !!book.own);
+  const startJob = useRef(run);
+  useEffect(() => { startJob.current = run; });
+  useEffect(() => {
+    if (!ready) return;
+    const id = new URLSearchParams(location.search).get("job");
+    if (!id || !(JOB_IDS as readonly string[]).includes(id)) return;
+    history.replaceState(null, "", "/aaj");
+    const wait = setTimeout(() => startJob.current(id as JobId), 0);
+    return () => clearTimeout(wait);
+  }, [ready]);
   const going = !!m.live && !m.live.over;
   const at = m.live?.steps.findIndex((s) => s.state === "now" || s.state === "ask") ?? -1;
   const hot = m.talk?.reply.panel ?? null;

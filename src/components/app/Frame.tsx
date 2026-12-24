@@ -9,7 +9,7 @@ import { useLang } from "@/lib/i18n/local";
 import { InstallButton } from "./Install";
 import { setPrefs, usePrefs } from "./prefs";
 
-const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"], ["/dashboard", "Dashboard"]] as const;
+const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"], ["/aage", "Aage"], ["/dashboard", "Dashboard"]] as const;
 
 /** The sample shop and the owner's own shop live side by side on this phone. */
 function Shops() {
