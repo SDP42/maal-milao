@@ -1,0 +1,34 @@
+import { z } from "zod";
+import { addPost, listPosts } from "@/lib/server/inbox";
+import { fail, tooMany } from "@/lib/server/limit";
+import { shopCode } from "@/lib/shop/feedback";
+import { HelperCount, SlipReply } from "@/lib/shop/inbox";
+
+const code = z.string().regex(/^[0-9a-f]{20}$/);
+const New = z.discriminatedUnion("kind", [z.object({ kind: z.literal("count"), code, body: HelperCount }), z.object({ kind: z.literal("slip"), code, body: SlipReply })]);
+
+export async function POST(request: Request) {
+  if (tooMany(request, "inbox", 8)) return fail("Thoda rukiye, phir bhejiye.", 429);
+  const post = New.safeParse(await request.json().catch(() => null));
+  if (!post.success) return fail("Yeh poora nahi hai. Phir se dekhiye.", 400);
+  try {
+    await addPost(post.data.code, post.data.body);
+    return Response.json({ ok: true });
+  } catch (error) {
+    console.error("inbox", error);
+    return fail("Abhi nahi gaya. Phir se bhejiye.", 502);
+  }
+}
+
+/** Only the owner's phone holds the key that opens these two boxes. */
+export async function GET(request: Request) {
+  const key = request.headers.get("x-shop-key");
+  if (!key || key.length < 40 || key.length > 100) return fail("Shop key is missing.", 401);
+  try {
+    const [counts, replies] = await Promise.all([listPosts(await shopCode(key, "count")), listPosts(await shopCode(key, "slip"))]);
+    return Response.json({ counts: counts.filter((p) => HelperCount.safeParse(p.body).success), replies: replies.filter((p) => SlipReply.safeParse(p.body).success) });
+  } catch (error) {
+    console.error("inbox", error);
+    return fail("Could not load the inbox.", 502);
+  }
+}

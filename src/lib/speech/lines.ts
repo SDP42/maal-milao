@@ -1,12 +1,11 @@
 import type { CheckResult, Finding, Product } from "@/lib/engine/types";
 
-export type Persona = "busy" | "new" | "helper" | "silent";
+export type Persona = "busy" | "new" | "silent";
 
 export const PERSONAS: Record<Persona, { name: string; note: string }> = {
-  busy: { name: "Busy malik", note: "Problems only, in one short line" },
-  new: { name: "Naya user", note: "Explains every step" },
-  helper: { name: "Helper", note: "Can count. The owner must approve" },
-  silent: { name: "Chup-chaap", note: "Shows amounts, says nothing aloud" },
+  busy: { name: "Seedhi baat", note: "Sirf galti, ek line mein" },
+  new: { name: "Samjhakar", note: "Har kadam batao" },
+  silent: { name: "Chup-chaap", note: "Sirf screen par, awaaz nahi" },
 };
 
 export interface Line {

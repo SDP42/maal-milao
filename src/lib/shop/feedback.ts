@@ -34,7 +34,9 @@ export function shopKey(): string {
   if (!key) localStorage.setItem(KEY, (key = crypto.randomUUID() + crypto.randomUUID()));
   return key;
 }
-export async function shopCode(key: string): Promise<string> {
-  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(key));
+/** Customers, helpers and suppliers each get a different code, so one link cannot be used for another job. */
+export type Door = "customer" | "count" | "slip";
+export async function shopCode(key: string, door: Door = "customer"): Promise<string> {
+  const hash = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(door === "customer" ? key : `${key}:${door}`));
   return [...new Uint8Array(hash)].slice(0, 10).map((b) => b.toString(16).padStart(2, "0")).join("");
 }
