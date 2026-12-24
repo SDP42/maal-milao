@@ -61,6 +61,10 @@ describe("delivery check", () => {
     expect(result.findings.find((f) => f.kind === "short")).toMatchObject({ rupees: 250, evidence: { missing: 2 } });
     expect(result.findings.find((f) => f.kind === "rate_up")).toMatchObject({ rupees: 90, evidence: { lastBill: "G-1" } });
   });
+  it("knows a supplier printed in capitals", () => {
+    const bill = { ...billOf([line("SURF", 20, 125)]), supplier: "GUPTA AGENCY" };
+    expect(kinds(checkDelivery(parseCount("Surf 20"), bill, products, past))).toEqual(["rate_up"]);
+  });
   it("stays quiet when everything matches", () => {
     const result = checkDelivery(parseCount("Maggi 40"), billOf([line("MAGGI", 40, 12)]), products, past);
     expect(result.findings).toEqual([]);

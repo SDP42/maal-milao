@@ -1,4 +1,4 @@
-import { matchProduct } from "./match";
+import { matchProduct, normalise } from "./match";
 import type { Bill, BillLine, CheckResult, CountLine, Finding, MatchedLine, PastRate, Product, Unit } from "./types";
 
 const paise = (n: number) => Math.round(n * 100);
@@ -58,7 +58,7 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
     if (bills.some((l) => l.rate !== first.rate)) rate = null;
 
     const last = product
-      ? history.filter((h) => h.productId === product.id && (!bill.supplier || h.supplier === bill.supplier))
+      ? history.filter((h) => h.productId === product.id && (!bill.supplier || normalise(h.supplier) === normalise(bill.supplier)))
           .sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
       : null;
 
