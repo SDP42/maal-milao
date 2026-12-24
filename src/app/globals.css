@@ -278,3 +278,5 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
 .snap { display: grid; gap: .7rem; margin-bottom: .8rem; } .snap video { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; border-radius: 16px; background: #101a16; } .snap p { font-weight: 600; }
 @media (max-width: 56.24rem) { .dock { bottom: calc(68px + env(safe-area-inset-bottom)); gap: .7rem; padding: .6rem .8rem .6rem .6rem; border-radius: 22px; } .dock-mic { width: 52px; height: 52px; } .dock-words p { font-size: 1.1rem; } .dock-try li:nth-child(n + 3) { display: none; } }
 @media (prefers-reduced-motion: reduce) { .dock, [data-said] { animation: none; } }
+
+.more-of { margin-top: 2.4rem; } .more-of summary { cursor: pointer; font-size: 1.3rem; font-weight: 700; min-height: 48px; display: list-item; padding-block: .5rem; } .more-of .who-does { margin-top: 1.4rem; } .more-of .acts { margin-top: 1.4rem; }
