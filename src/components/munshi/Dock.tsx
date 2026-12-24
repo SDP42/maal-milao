@@ -42,7 +42,7 @@ export default function Dock({ path, inside }: { path: string; inside?: boolean 
   if ((home && !inside && (!tour || open)) || (screen === "dukaan" && !tour && !talk && !pending)) return null;
   const say = tour ? tour.stops[tour.at].say : talk?.reply.say ?? null;
   return (
-    <aside className="dock" data-mode={mode} data-inside={inside || undefined} aria-label="Munshi">
+    <aside className="dock" data-side={screen === "bahi" || screen === "dukaan" || undefined} data-mode={mode} data-inside={inside || undefined} aria-label="Munshi">
       <button type="button" className="dock-mic" onClick={() => void m.toggle()} aria-pressed={m.on} aria-label={t(m.on ? "Mic band karo" : "Munshi ko jagao")}><Bars mode={mode} /></button>
       <div className="dock-words">
         <small role="status">{m.message ? t(m.message) : m.passed && mode === "waiting" ? t("Suna, par mujhse nahi kaha") : t(SAYS[mode])}{talk?.q && !tour && <>. “{talk.q}”</>}</small>

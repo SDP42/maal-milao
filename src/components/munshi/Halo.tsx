@@ -71,8 +71,20 @@ export default function Halo({ mode, level, onPress, label, steps }: { steps: St
         }
       }
       const beat = 62 + (m === "listening" ? (level.current ?? 0) * 12 : m === "waiting" ? Math.sin(t * 2) * 1.5 : 0);
-      g.fillStyle = m === "asleep" ? "#fff" : "#ffb81c";
-      g.beginPath(); g.arc(0, 0, beat, 0, 7); g.fill();
+      // A real push button: brass rim, a groove, and a domed face lit from the top left like everything in the shop.
+      const disc = (r: number, fill: string | CanvasGradient) => { g.fillStyle = fill; g.beginPath(); g.arc(0, 0, r, 0, 7); g.fill(); };
+      const shade = g.createRadialGradient(0, 12, beat, 0, 12, beat + 24);
+      shade.addColorStop(0, "rgba(0,0,0,.55)"); shade.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = shade; g.fillRect(-100, -90, 200, 200);
+      const brass = g.createLinearGradient(-50, -beat - 9, 50, beat + 9);
+      ([[0, "#fff0c4"], [0.3, "#dba541"], [0.52, "#8a5a17"], [0.72, "#c78d2c"], [1, "#5d3c0d"]] as const).forEach(([k, c]) => brass.addColorStop(k, c));
+      disc(beat + 9, brass); disc(beat + 2.5, "#33240c");
+      const face = g.createRadialGradient(-beat * 0.35, -beat * 0.5, beat * 0.1, 0, 0, beat * 1.05);
+      (m === "asleep" ? (["#ffffff", "#eef3f0", "#b4c3bc"] as const) : (["#ffe9a6", "#ffc02e", "#d58600"] as const)).forEach((c, i) => face.addColorStop([0, 0.55, 1][i], c));
+      disc(beat, face);
+      const shine = g.createLinearGradient(0, -beat, 0, -beat * 0.1);
+      shine.addColorStop(0, "rgba(255,255,255,.75)"); shine.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = shine; g.beginPath(); g.ellipse(0, -beat * 0.5, beat * 0.72, beat * 0.42, 0, 0, 7); g.fill();
       g.strokeStyle = g.fillStyle = "#14211f"; g.lineWidth = 6;
       if (m === "asleep" || m === "waiting" || m === "listening") {
         g.beginPath(); g.roundRect(-10, -27, 20, 33, 10); g.fill();

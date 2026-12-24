@@ -45,8 +45,16 @@ export default function Orb({ state, level, onPress, label }: { state: OrbState;
         g.fill();
         g.restore();
       });
-      g.fillStyle = "#0f4f43";
+      // A domed button, lit from the top left like everything in the shop.
+      const face = g.createRadialGradient(-15, -20, 4, 0, 0, 46);
+      face.addColorStop(0, "#3aa48b"); face.addColorStop(0.5, "#0f5a4b"); face.addColorStop(1, "#06352c");
+      g.shadowColor = "rgba(40,24,0,.5)"; g.shadowBlur = 9 * ratio; g.shadowOffsetY = 4 * ratio;
+      g.fillStyle = face;
       g.beginPath(); g.arc(0, 0, 43, 0, 7); g.fill();
+      g.shadowColor = "transparent";
+      const shine = g.createLinearGradient(0, -42, 0, -4);
+      shine.addColorStop(0, "rgba(255,255,255,.42)"); shine.addColorStop(1, "rgba(255,255,255,0)");
+      g.fillStyle = shine; g.beginPath(); g.ellipse(0, -21, 31, 18, 0, 0, 7); g.fill();
       g.strokeStyle = g.fillStyle = "#fff";
       g.lineWidth = 5; g.lineCap = "round";
       if (state === "listening") { g.beginPath(); g.roundRect(-12, -12, 24, 24, 5); g.fill(); }
