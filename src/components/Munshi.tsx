@@ -21,6 +21,7 @@ import { JOBS } from "@/lib/agent/jobs";
 import { JOB_IDS, type JobId, type Panel, type Tool } from "@/lib/agent/types";
 import { RTL } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
+import { advise } from "@/lib/shop/advice";
 import { catalogue, dues, getBook, getServerBook, subscribe } from "@/lib/shop/book";
 import { brief, daysTo } from "@/lib/shop/brief";
 import { atRisk, expiring } from "@/lib/shop/expiry";
@@ -126,6 +127,7 @@ export default function Munshi() {
   tiles.splice(3, 0, { id: "requests", name: "Grahak ke order", now: waiting ? `${waiting} ${t("order taiyar karne hain")}` : t("Abhi khaali") });
   tiles.splice(6, 0, { id: "profit", name: "Munafa", now: earned?.covered ? `${rs(earned.profit)} ${t("aaj")}` : t("Kis maal par kitna bachta hai") }, { id: "expiry", name: "Expiry", now: risk ? `${risk} ${t("cheez bach sakti hai")}` : t(book.expiry?.length ? "Sab theek" : "Tareekh nahi likhi") });
   tiles.push({ id: "report", name: "Aaj ka hisaab", now: t("Sunkar dukaan band karo") });
+  const todo = useMemo(() => (now ? advise(shop).length : 0), [shop, now]);
   const send = () => { const q = typed.trim(); if (q) { setTyped(""); void m.hear(q); } };
 
   return (
@@ -152,7 +154,7 @@ export default function Munshi() {
         {m.talk && !m.pending && (m.talk.reply.trail.length > 0 || m.canUndo) && <p className="seen">{m.talk.reply.trail.length > 0 && <>{t("Dekha")}: {[...new Set(m.talk.reply.trail)].map((x) => t(LOOKED[x])).join(" → ")}</>}{m.talk.reply.sources.length > 0 && <span>{m.talk.reply.sources.slice(0, 3).map((s) => s.label).join(", ")}</span>}{m.canUndo && <button type="button" className="link" onClick={() => m.revert(t("Wapas lo"))}>{t("Wapas lo")}</button>}</p>}
         {m.live && <Work live={m.live} onStop={m.halt} onClose={m.clearLive} />}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} aria-label={t("Likhkar poochhiye")} placeholder={t("Likhkar poochhiye")} /><button className="btn light small" disabled={!typed.trim() || m.mode === "thinking"}>{t("Poochho")}</button></form>
-        {!m.live && !m.pending && <JobRow onRun={run} />}
+        {!m.live && !m.pending && <JobRow onRun={run} waiting={todo} />}
         {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? TRIES.slice(0, 1) : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}
         {eleven === "ready" && !going && LIVE_LANGS[lang] && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
         {eleven === "on" && LIVE_LANGS[lang] && <Live key={lang} m={m} shop={shop} onOver={() => setEleven("ready")} />}

@@ -10,6 +10,8 @@ import { Money } from "@/components/ahead/Money";
 import { Papers, People } from "@/components/ahead/People";
 import { useModel, waitText } from "@/components/munshi/useModel";
 import { useSpeaker } from "@/components/voice/useSpeaker";
+import { JOBS } from "@/lib/agent/jobs";
+import { JOB_IDS } from "@/lib/agent/types";
 import type { Shop } from "@/lib/agent/tools";
 import { useLang } from "@/lib/i18n/local";
 import { J } from "@/lib/i18n/say";
@@ -46,6 +48,8 @@ export default function Aage() {
           <div className="told"><p aria-live="polite">{show(line)}</p><button type="button" className="btn main" onClick={() => (speaking ? quiet() : void say(line))}>{t(speaking ? "Ruko" : "Sunao")}</button></div>
           <ol className="advice">{list.map((a) => <li key={a.id} data-kind={a.kind}><div><small>{t(a.kind === "likely" ? "Andaaza" : "Bahi se")}</small><p>{show(a.say)}</p></div>{a.rupees !== null && a.rupees > 0 && <b>{rs(a.rupees)}</b>}
             {"job" in a.go ? <Link className="btn main small" href={`/aaj?job=${a.go.job}`}>{t("Munshi kare")}</Link> : a.go.part === "do" ? <Link className="btn quiet small" href="/aaj">{t("Likho")}</Link> : <button type="button" className="btn quiet small" onClick={() => { if ("part" in a.go) setPart(a.go.part); scrollTo({ top: 0 }); }}>{t("Dekho")}</button>}</li>)}</ol>
+          <h2 className="all-jobs">{t("Poora kaam Munshi se karwaiye")}</h2>
+          <ul className="job-cards">{JOB_IDS.map((id) => JOBS[id](null)).map((j) => <li key={j.id}><Link href={`/aaj?job=${j.id}`}><b>{t(j.name)}</b><span>{t(j.about)}</span></Link></li>)}</ul>
           <p className="fine">{t("Har salah aapki bahi aur bikri ke andaaze se bani hai. Karna ya na karna aapka faisla hai.")}{!book.own && <> {t("Yeh namoona dukaan hai.")}</>}</p>
         </> : part === "events" ? <Events shop={shop} /> : part === "money" ? <Money shop={shop} /> : part === "goods" ? <Goods shop={shop} /> : part === "people" ? <People shop={shop} /> : <Papers shop={shop} />}
       </div>

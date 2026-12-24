@@ -101,6 +101,13 @@ export default function Landing() {
             <div><h3>Works it out</h3><p>Plain code compares count, bill and last rate, down to the paisa. The same input always gives the same answer.</p></div>
             <div><h3>Remembers</h3><p>Ask Munshi “Shree Traders ko kitna dena hai?” She answers with the bill she used, or says there is no record.</p></div>
           </div>
+          <h2 className="then">Then it looks ahead.</h2>
+          <div className="who-does">
+            <div><h3>Festivals and cricket</h3><p>A checked calendar of every main faith, state days and India matches lifts the forecast, and says what to order by which date.</p></div>
+            <div><h3>Two weeks of cash</h3><p>Which day money may run short, which supplier to pay first, and the best use of ₹5,000 on today’s order.</p></div>
+            <div><h3>What slips away</h3><p>Expiry claims, UPI that never arrived, goods that went missing, packets that shrank at the same price.</p></div>
+            <div><h3>What to do now</h3><p>One ranked list with rupees beside each line. Press “Munshi kare” and she does the whole job, asking first.</p></div>
+          </div>
           <p className="limit">It can mishear in a noisy lane. That is why every number can be corrected by hand, and nothing is written until the owner says “haan”.</p>
         </div>
       </section>
@@ -108,7 +115,7 @@ export default function Landing() {
       <section data-part className="scene end"><div>
         <h2>Shutter down, book settled.</h2>
         <p>No sign-up. Try the sample shop, or say your shop’s name and what you sell. Your own book opens on your phone.</p>
-        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/shuru">Set up your own shop</Link></div>
+        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/aage">See what is ahead</Link><Link className="btn ghost" href="/shuru">Set up your own shop</Link></div>
         <small>Built for Hack4Hack Code Clash 2026. The shop, suppliers, prices and complaints shown are samples.</small>
       </div></section>
     </main>
