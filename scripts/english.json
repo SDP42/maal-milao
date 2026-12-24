@@ -1606,7 +1606,7 @@
   "en": "Supplier"
  },
  "Maal kam": {
-  "en": "Goods missing"
+  "en": "Goods short"
  },
  "Rate badha": {
   "en": "Rate went up"
@@ -2948,5 +2948,117 @@
  },
  "Mic khula hai. Har vaakya likhne ke liye Sarvam ya Google Gemini ko jata hai. Hum awaaz save nahi karte.": {
   "en": "The mic is open. Every sentence goes to Sarvam or Google Gemini to be written down. We do not save your voice."
+ },
+ "Bahi se poochiye.": {
+  "en": "Ask the ledger."
+ },
+ "Dena hai": {
+  "en": "To pay",
+  "note": "a tab: money owed to suppliers"
+ },
+ "Bill number nahi": {
+  "en": "No bill number"
+ },
+ "baaki": {
+  "en": "still to pay",
+  "note": "after an amount: ₹300 still to pay"
+ },
+ "chuka diya": {
+  "en": "paid",
+  "note": "a button and a label: the bill has been paid"
+ },
+ "kam nikle": {
+  "en": "short",
+  "note": "after a number: Surf: 2 short"
+ },
+ "rate badha": {
+  "en": "rate went up"
+ },
+ "bill mein sawaal tha": {
+  "en": "there was a question on the bill"
+ },
+ "Is bill ki photo nahi hai.": {
+  "en": "There is no photo of this bill."
+ },
+ "Saboot": {
+  "en": "Proof"
+ },
+ "Kul dena hai": {
+  "en": "Total to pay"
+ },
+ "chuka diya likha.": {
+  "en": "written down as paid."
+ },
+ "Kisi ka kuch baaki nahi hai.": {
+  "en": "Nothing is due to anyone."
+ },
+ "Bill par tareekh nahi likhi thi": {
+  "en": "No date was written on the bill"
+ },
+ "Save nahi hua.": {
+  "en": "It was not saved."
+ },
+ "Sab bill": {
+  "en": "All bills"
+ },
+ "Bill se jo maal aaya, woh yahan hai. Kitna bacha, woh Munshi batati hai.": {
+  "en": "Goods that came with bills are here. Munshi tells you how much is left."
+ },
+ "aaye": {
+  "en": "came",
+  "note": "after a number: 48 came"
+ },
+ "Grahak ne maanga, mila nahi": {
+  "en": "Customers asked, but it was not there"
+ },
+ "Yeh sirf aapki bahi ka record hai. Kam maal galti se bhi aa sakta hai.": {
+  "en": "This is only your own book's record. Goods can also come short by mistake."
+ },
+ "Pakda gaya": {
+  "en": "Caught",
+  "note": "a label before an amount: money saved by catching mistakes"
+ },
+ "Yeh QR counter par lagaiye. Grahak scan karke bolega. Naam ya number nahi poocha jaata.": {
+  "en": "Put this QR on the counter. Customers scan it and speak. No name or number is asked."
+ },
+ "Grahak ki baatein abhi thodi der hi rehti hain.": {
+  "en": "Customer comments are kept only for a short while now."
+ },
+ "Bill aur hisaab isi phone mein rehte hain. Browser ka data saaf karne par mit jayenge.": {
+  "en": "Bills and accounts stay on this phone. Clearing the browser's data erases them."
+ },
+ "Sample par wapas": {
+  "en": "Back to the sample"
+ },
+ "Aapke likhe sab bill hat jayenge aur sample wapas aayega. Theek hai?": {
+  "en": "All the bills you wrote will be removed and the sample will come back. Is that okay?"
+ },
+ "sample": {
+  "en": "sample"
+ },
+ "Yeh parchi khul nahi rahi.": {
+  "en": "This slip does not open."
+ },
+ "Link poora copy nahi hua hoga. Dukaandar se dobara mangwaiye.": {
+  "en": "The link may not have been copied fully. Ask the shopkeeper for it again."
+ },
+ "Aapka jawab dukaandar tak pahunch gaya.": {
+  "en": "Your answer has reached the shopkeeper."
+ },
+ "Is bill mein farak hai.": {
+  "en": "There is a difference on this bill."
+ },
+ "Aaya": {
+  "en": "Came",
+  "note": "a column heading: how many came"
+ },
+ "Kuch kehna hai?": {
+  "en": "Anything to say?"
+ },
+ "Zaroori nahi": {
+  "en": "Not required"
+ },
+ "Yeh dukaandar ki apni ginti hai, koi ilzaam nahi. Yahan bank details ya OTP na likhein.": {
+  "en": "This is the shopkeeper's own count, not an accusation. Do not write bank details or OTPs here."
  }
 }

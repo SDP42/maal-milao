@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Guest } from "@/components/app/Frame";
 import { useSpeaker } from "@/components/voice/useSpeaker";
 import { useWorld } from "@/components/world/store";
+import { useLang } from "@/lib/i18n/local";
 import { ANSWERS, type SlipReply } from "@/lib/shop/inbox";
 import { openSlip } from "@/lib/shop/slip";
 
@@ -16,6 +17,7 @@ export default function Parchi({ code }: { code: string }) {
   const hash = useSyncExternalStore(watch, () => location.hash.slice(1), () => null);
   const slip = useMemo(() => (hash === null ? null : openSlip(hash)), [hash]);
   const { speaking, say, quiet } = useSpeaker();
+  const { t, show } = useLang();
   const [text, setText] = useState("");
   const [state, setState] = useState<"" | "busy" | SlipReply["answer"]>("");
   const [note, setNote] = useState("");
@@ -28,24 +30,24 @@ export default function Parchi({ code }: { code: string }) {
       const r = await fetch("/api/inbox", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ kind: "slip", code, body: { bill: slip!.bill, answer, text } }) });
       if (r.ok) return setState(answer);
       setNote((await r.json()).error);
-    } catch { setNote("Internet nahi mila. Phir se bhejiye."); }
+    } catch { setNote(t("Internet nahi mila. Phir se bhejiye.")); }
     setState("");
   };
 
   if (hash === null) return <Guest who="Supplier"><p>&nbsp;</p></Guest>;
-  if (!slip) return <Guest who="Supplier"><h1>Yeh parchi khul nahi rahi.</h1><p>Link poora copy nahi hua hoga. Dukaandar se dobara mangwaiye.</p></Guest>;
-  if (state && state !== "busy") return <Guest who="Supplier"><div className="done-big"><h1>{ANSWERS[state]}.</h1><p>Aapka jawab dukaandar tak pahunch gaya.</p></div></Guest>;
+  if (!slip) return <Guest who="Supplier"><h1>{t("Yeh parchi khul nahi rahi.")}</h1><p>{t("Link poora copy nahi hua hoga. Dukaandar se dobara mangwaiye.")}</p></Guest>;
+  if (state && state !== "busy") return <Guest who="Supplier"><div className="done-big"><h1>{t(ANSWERS[state])}</h1><p>{t("Aapka jawab dukaandar tak pahunch gaya.")}</p></div></Guest>;
   return (
     <Guest who={slip.supplier}>
-      <p className="date">Bill {slip.bill || "number nahi"}{slip.date && `, ${slip.date}`}</p>
-      <h1>{slip.rows.length === 1 ? "Is bill mein ek farak hai." : `Is bill mein ${slip.rows.length} farak hain.`}</h1>
-      <table className="match"><thead><tr><th>Maal</th><th>Bill</th><th>Aaya</th><th>Rate</th></tr></thead><tbody>{slip.rows.map((r) => <tr key={r.item} data-state={r.billed !== r.counted ? "short" : undefined}><th scope="row">{r.item}</th><td>{r.billed ?? "–"}</td><td>{r.counted ?? "–"}</td><td>{rs(r.rate)}</td></tr>)}</tbody></table>
-      <dl className="sum"><div><dt>Bill</dt><dd>{rs(slip.total)}</dd></div><div className="big"><dt>Jo maal aaya</dt><dd>{rs(slip.payable)}</dd></div></dl>
-      {slip.line && <blockquote><p>“{slip.line.show}”</p><button type="button" className="btn quiet" onClick={() => (speaking ? quiet() : void say(slip.line!))}>{speaking ? "Bas" : "Sunao"}</button></blockquote>}
-      <label className="field">Kuch kehna hai? <input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder="Zaroori nahi" /></label>
+      <p className="date">{slip.bill ? `${t("Bill")} ${slip.bill}` : t("Bill number nahi")}{slip.date && `, ${slip.date}`}</p>
+      <h1>{t("Is bill mein farak hai.")}</h1>
+      <table className="match"><thead><tr><th>{t("Maal")}</th><th>{t("Bill")}</th><th>{t("Aaya")}</th><th>{t("Rate")}</th></tr></thead><tbody>{slip.rows.map((r) => <tr key={r.item} data-state={r.billed !== r.counted ? "short" : undefined}><th scope="row">{r.item}</th><td>{r.billed ?? "–"}</td><td>{r.counted ?? "–"}</td><td>{rs(r.rate)}</td></tr>)}</tbody></table>
+      <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rs(slip.total)}</dd></div><div className="big"><dt>{t("Jo maal aaya")}</dt><dd>{rs(slip.payable)}</dd></div></dl>
+      {slip.line && <blockquote><p>“{show(slip.line)}”</p><button type="button" className="btn quiet" onClick={() => (speaking ? quiet() : void say(slip.line!))}>{speaking ? "■" : "▶"} {t("Sunao")}</button></blockquote>}
+      <label className="field">{t("Kuch kehna hai?")} <input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder={t("Zaroori nahi")} /></label>
       {note && <p className="note" role="alert">{note}</p>}
-      <div className="answers">{(Object.keys(ANSWERS) as SlipReply["answer"][]).map((a) => <button key={a} type="button" className={a === "agree" ? "btn main" : "btn quiet"} disabled={state === "busy"} onClick={() => void reply(a)}>{ANSWERS[a]}</button>)}</div>
-      <p className="fine">Yeh dukaandar ki apni ginti hai, koi ilzaam nahi. Yahan bank details ya OTP na likhein.</p>
+      <div className="answers">{(Object.keys(ANSWERS) as SlipReply["answer"][]).map((a) => <button key={a} type="button" className={a === "agree" ? "btn main" : "btn quiet"} disabled={state === "busy"} onClick={() => void reply(a)}>{t(ANSWERS[a])}</button>)}</div>
+      <p className="fine">{t("Yeh dukaandar ki apni ginti hai, koi ilzaam nahi. Yahan bank details ya OTP na likhein.")}</p>
     </Guest>
   );
 }

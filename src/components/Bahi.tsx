@@ -23,12 +23,13 @@ const NONE: never[] = [];
 const TRY = ["Shree Traders ko kitna dena hai?", "Surf ka rate kya tha?", "Kya mangana hai?"];
 
 function BillCard({ d, due }: { d: Delivery; due: number }) {
+  const { t } = useLang();
   return (
     <details className="bill-card" id={d.id}>
-      <summary><span><b>{d.supplier}</b><small>{d.billNumber ?? "Bill number nahi"}, {day(d.at)}{d.sample && ", sample"}</small></span><span className="amt">{rs(d.agreed)}<small>{due ? `${rs(due)} baaki` : "chuka diya"}</small></span></summary>
+      <summary><span><b>{d.supplier}</b><small>{d.billNumber ?? t("Bill number nahi")}, {day(d.at)}{d.sample && `, ${t("sample")}`}</small></span><span className="amt">{rs(d.agreed)}<small>{due ? `${rs(due)} ${t("baaki")}` : t("chuka diya")}</small></span></summary>
       <ul>{d.items.map((i) => <li key={i.item}><span>{i.item}</span><span>{i.pieces} × {i.rate === null ? "?" : rs(i.rate)}</span></li>)}</ul>
-      {d.issues.map((i, n) => <p key={n} className="issue">{i.kind === "short" ? `${i.item}: ${i.missing} kam nikle${i.rupees ? `, ${rs(i.rupees)}` : ""}` : i.kind === "rate_up" ? `${i.item}: rate badha, ${rs(i.rupees ?? 0)} zyada` : `${i.item}: bill mein sawaal tha`}</p>)}
-      {d.photo ? <Image src={d.photo} alt={`Bill ${d.billNumber ?? ""} from ${d.supplier}`} width={700} height={515} unoptimized /> : <p className="fine">Is bill ki photo nahi hai.</p>}
+      {d.issues.map((i, n) => <p key={n} className="issue">{i.kind === "short" ? `${i.item}: ${i.missing} ${t("kam nikle")}${i.rupees ? `, ${rs(i.rupees)}` : ""}` : i.kind === "rate_up" ? `${i.item}: ${t("rate badha")}, +${rs(i.rupees ?? 0)}` : `${i.item}: ${t("bill mein sawaal tha")}`}</p>)}
+      {d.photo ? <Image src={d.photo} alt={`Bill ${d.billNumber ?? ""} from ${d.supplier}`} width={700} height={515} unoptimized /> : <p className="fine">{t("Is bill ki photo nahi hai.")}</p>}
     </details>
   );
 }
@@ -63,44 +64,44 @@ export default function Bahi() {
 
   return (
     <Frame tab="/bahi">
-      <h1>Bahi se poochiye.</h1>
+      <h1>{t("Bahi se poochiye.")}</h1>
       <Orb state={ORB[m.mode]} level={m.level} onPress={() => void m.toggle()} label={t("Dabaiye, phir bolte rahiye")} />
       <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim() && m.mode !== "thinking") { void m.hear(typed.trim()); setTyped(""); } }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} placeholder={t("Likhkar poochhiye")} aria-label={t("Likhkar poochhiye")} /><button className="btn quiet">{t("Poochho")}</button></form>
       {!m.talk && !own && <div className="tries">{TRY.map((q) => <button key={q} type="button" className="link" onClick={() => void m.hear(q, t(q))}>{t(q)}</button>)}</div>}
       {note && <p className="note" role="alert">{note}</p>}
       {m.talk && <div className="answer" role="status">{m.talk.q && <p className="q">“{m.talk.q}”</p>}<p className="a">{show(m.talk.reply.say)}</p>
-        {proof.length > 0 && <div className="proof"><span>Saboot</span>{proof.map((d) => <button key={d.id} type="button" className="link" onClick={() => open(d.id)}>Bill {d.billNumber ?? d.supplier}</button>)}</div>}</div>}
+        {proof.length > 0 && <div className="proof"><span>{t("Saboot")}</span>{proof.map((d) => <button key={d.id} type="button" className="link" onClick={() => open(d.id)}>{t("Bill")} {d.billNumber ?? d.supplier}</button>)}</div>}</div>}
 
-      <div className="tabs" role="tablist" aria-label="Bahi">{PARTS.map(([id, name]) => <button key={id} role="tab" type="button" aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
+      <div className="tabs" role="tablist" aria-label={t("Bahi")}>{PARTS.map(([id, name]) => <button key={id} role="tab" type="button" aria-selected={part === id} onClick={() => setPart(id)}>{t(name)}</button>)}</div>
 
       {part === "dena" && <section data-mark="dena" className="block" role="tabpanel">
-        <p className="total"><span>Kul dena hai</span><b>{rs(total)}</b></p>
-        {paid && <p className="note" role="status">{paid.supplier}, {paid.billNumber}: chuka diya likha. <button type="button" className="link" onClick={() => { undoPay(paid.id); setPaid(null); }}>Wapas lo</button></p>}
-        {!owing.length && <p>Kisi ka kuch baaki nahi hai.</p>}
-        {owing.map((o) => <div key={o.supplier} className="due"><div className="due-head"><b>{o.supplier}</b><b>{rs(o.amount)}</b></div><small>{o.next ? `${day(o.next)} tak` : "Bill par tareekh nahi likhi thi"}</small>
-          <div className="acts">{o.deliveries.map((d) => <button key={d.id} type="button" className="btn quiet" onClick={() => (pay(d) ? setPaid(d) : setNote("Save nahi hua."))}>{d.billNumber ?? "Bill"} chuka diya</button>)}</div></div>)}
-        <h2>Sab bill</h2>{book.deliveries.filter((d) => !d.opening || d.agreed > 0).map((d) => <BillCard key={d.id} d={d} due={owed(book, d)} />)}
+        <p className="total"><span>{t("Kul dena hai")}</span><b>{rs(total)}</b></p>
+        {paid && <p className="note" role="status">{paid.supplier}, {paid.billNumber}: {t("chuka diya likha.")} <button type="button" className="link" onClick={() => { undoPay(paid.id); setPaid(null); }}>{t("Wapas lo")}</button></p>}
+        {!owing.length && <p>{t("Kisi ka kuch baaki nahi hai.")}</p>}
+        {owing.map((o) => <div key={o.supplier} className="due"><div className="due-head"><b>{o.supplier}</b><b>{rs(o.amount)}</b></div><small>{o.next ? `${t("Aakhri tareekh")}: ${day(o.next)}` : t("Bill par tareekh nahi likhi thi")}</small>
+          <div className="acts">{o.deliveries.map((d) => <button key={d.id} type="button" className="btn quiet" onClick={() => (pay(d) ? setPaid(d) : setNote(t("Save nahi hua.")))}>{d.billNumber ?? t("Bill")} {t("chuka diya")}</button>)}</div></div>)}
+        <h2>{t("Sab bill")}</h2>{book.deliveries.filter((d) => !d.opening || d.agreed > 0).map((d) => <BillCard key={d.id} d={d} due={owed(book, d)} />)}
       </section>}
 
       {part === "maal" && <section data-mark="maal" className="block" role="tabpanel">
-        <p>Shelf par aakhri baar aaya maal dikhta hai. Counter par kitna bika, woh yahan nahi likha jaata, isliye khatam hone par khud batana hai.</p>
-        <ul className="goods">{goods.map((g) => <li key={g.item} data-done={g.finished || undefined} onPointerEnter={() => setWorld({ lit: g.productId ?? g.item })} onPointerLeave={() => setWorld({ lit })}><div><b>{g.item}</b><small>{g.pieces} aaye, {day(g.at)}, {g.supplier}</small></div><button type="button" className="btn quiet" aria-pressed={g.finished} onClick={() => setFinished(g, !g.finished)}>Khatam</button></li>)}</ul>
-        {wanted.length > 0 && <div className="heard-from"><h3>Grahak ne maanga, mila nahi</h3>{wanted.map((f) => <p key={f.id}>“{f.text}”{f.sample && <small> sample</small>}</p>)}</div>}
+        <p>{t("Bill se jo maal aaya, woh yahan hai. Kitna bacha, woh Munshi batati hai.")}</p>
+        <ul className="goods">{goods.map((g) => <li key={g.item} data-done={g.finished || undefined} onPointerEnter={() => setWorld({ lit: g.productId ?? g.item })} onPointerLeave={() => setWorld({ lit })}><div><b>{g.item}</b><small>{g.pieces} {t("aaye")}, {day(g.at)}, {g.supplier}</small></div><button type="button" className="btn quiet" aria-pressed={g.finished} onClick={() => setFinished(g, !g.finished)}>{t("Khatam")}</button></li>)}</ul>
+        {wanted.length > 0 && <div className="heard-from"><h3>{t("Grahak ne maanga, mila nahi")}</h3>{wanted.map((f) => <p key={f.id}>“{f.text}”{f.sample && <small> {t("sample")}</small>}</p>)}</div>}
       </section>}
 
       {part === "supplier" && <section data-mark="supplier" className="block" role="tabpanel">
-        <p>Yeh sirf aapki bahi ka record hai. Kam maal galti se bhi aa sakta hai.</p>
+        <p>{t("Yeh sirf aapki bahi ka record hai. Kam maal galti se bhi aa sakta hai.")}</p>
         {records(book).map((r) => <div key={r.supplier} className="record"><h3>{r.supplier}</h3>
-          <dl><div><dt>Delivery</dt><dd>{r.deliveries}</dd></div><div><dt>Maal kam</dt><dd>{r.short}</dd></div><div><dt>Pakda gaya</dt><dd>{rs(r.rupees)}</dd></div></dl>
-          {r.rates.map((x) => <p key={x.item + x.at}>{x.item}: {rs(x.from)} se {rs(x.to)}, {day(x.at)}</p>)}</div>)}
+          <dl><div><dt>{t("Delivery")}</dt><dd>{r.deliveries}</dd></div><div><dt>{t("Maal kam")}</dt><dd>{r.short}</dd></div><div><dt>{t("Pakda gaya")}</dt><dd>{rs(r.rupees)}</dd></div></dl>
+          {r.rates.map((x) => <p key={x.item + x.at}>{x.item}: {rs(x.from)} → {rs(x.to)}, {day(x.at)}</p>)}</div>)}
       </section>}
 
       {part === "grahak" && <section data-mark="grahak" className="block" role="tabpanel">
-        {qr && <div className="qr"><div aria-hidden dangerouslySetInnerHTML={{ __html: qr.svg }} /><p>Yeh QR counter par lagaiye. Grahak scan karke bolega. Naam ya number nahi poocha jaata. <a href={qr.link} target="_blank" rel="noreferrer">Grahak ka page dekho</a></p></div>}
-        {!saved && <p className="note">Demo: grahak ki baatein abhi thodi der hi rehti hain. Database judna baaki hai.</p>}
-        <ul className="voices">{feedback.map((f) => <li key={f.id}><p>“{f.text}”</p><small>{KIND_NAMES[f.kind]}{f.item && `, ${f.item}`}{f.sample && ", sample"}</small></li>)}</ul>
+        {qr && <div className="qr"><div aria-hidden dangerouslySetInnerHTML={{ __html: qr.svg }} /><p>{t("Yeh QR counter par lagaiye. Grahak scan karke bolega. Naam ya number nahi poocha jaata.")} <a href={qr.link} target="_blank" rel="noreferrer">{t("Grahak ka page dekho")}</a></p></div>}
+        {!saved && <p className="note">{t("Grahak ki baatein abhi thodi der hi rehti hain.")}</p>}
+        <ul className="voices">{feedback.map((f) => <li key={f.id}><p>“{f.text}”</p><small>{t(KIND_NAMES[f.kind])}{f.item && `, ${f.item}`}{f.sample && `, ${t("sample")}`}</small></li>)}</ul>
       </section>}
-      <p className="fine">Bill aur hisaab isi phone mein rehte hain. Browser ka data saaf karne par mit jayenge. {own ? <Link className="link" href="/shuru">Saamaan jodo</Link> : <button type="button" className="link" onClick={() => { if (confirm("Aapke likhe sab bill hat jayenge aur sample wapas aayega. Theek hai?")) resetBook(); }}>Sample par wapas</button>}</p>
+      <p className="fine">{t("Bill aur hisaab isi phone mein rehte hain. Browser ka data saaf karne par mit jayenge.")} {own ? <Link className="link" href="/shuru">{t("Saamaan jodo")}</Link> : <button type="button" className="link" onClick={() => { if (confirm(t("Aapke likhe sab bill hat jayenge aur sample wapas aayega. Theek hai?"))) resetBook(); }}>{t("Sample par wapas")}</button>}</p>
     </Frame>
   );
 }
