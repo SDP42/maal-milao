@@ -135,11 +135,11 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 9. Left to do
 
-**Live link (required to submit)**, ElevenLabs credits and a voice test, phone number, native-speaker check, tests on real phones, owner visits, video.
+**Live link (required to submit)**, Sarvam credits, a voice test by a real person, phone number, native-speaker check, tests on real phones, owner visits, video.
 
 ## 10. Test results
 
-**Automatic tests:** 230 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 242 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -153,7 +153,12 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 **Supabase:** connected on 24 December, in Mumbai. The three tables are locked. The 32 guide entries are in the vector table, and the app's search answers from it. A test customer comment was saved. Requests without the key get 401.
 
-**ElevenLabs agent (24 December, by text, not by voice):** 14 saved tests ran on the live agent and 13 passed: lookups in Hindi, Tamil and Bengali, "haan" and "होय", refusing an OTP, and not claiming to send messages. The one that failed was a rule question asked in Gujarati in the middle of a Hindi talk. The agent now switches language first, but its answer after the switch is unproven, because the free credits ran out. Separate typed talks in Tamil, Bengali and Urdu gave the right figures in about 2 to 3 seconds. The full app was tested with no credits left: it shows a message, and its own voice answers.
+**ElevenLabs agent (24 December):**
+- **By voice, inside the app:** three Hindi sentences from a computer voice were played into the microphone. The agent heard all three, gave the right supplier due (₹1,200 by 26 December), asked before writing a sale of two Maggi, and after "haan" the app wrote ₹28. No real person or noisy shop has tried it yet.
+- **By text:** 14 saved tests ran and 13 passed: lookups in Hindi, Tamil and Bengali, "haan" and "होय", refusing an OTP, and not claiming to send messages. Typed talks in Tamil, Bengali and Urdu gave the right figures in about 2 to 3 seconds.
+- **Known fault:** when the owner switches from Hindi to Gujarati in the middle of a talk, the first answer can still come in Hindi. Choosing Gujarati in the app first avoids this.
+
+**When a service runs out (24 December):** Sarvam's credits and Gemini's daily limit both ran out during our testing. Hearing now falls back to Gemini, which heard a test sentence correctly in 5.6 seconds. Speaking falls back to the phone's own voice, if it has the language. A third Gemini model was added. A plain sale is now understood on the phone, with no model.
 
 **Installed app:** Chrome found no install problems. With the server switched off, all five owner screens opened, and moving between them worked. The first try missed two screens, which is fixed. Layouts were checked at 1440×900, 1180×820, 820×1180, 768×1024 and 375×812. No real tablet or phone has been used yet.
 
@@ -193,7 +198,7 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | Own shop setup | Real, saved in this phone's browser |
 | Dashboard | Real sums. The sample shop's past is made up |
 | Guide search | Real, in Supabase |
-| ElevenLabs agent | Real and connected, tested by text. No free credits left this month. Not yet tested by voice in the app |
+| ElevenLabs agent | Real and connected, tested by text and with a computer voice in the app. Not yet tried by a real person |
 | Shop, supplier, items, past bills, comments | Sample data |
 | Saving | Real, but only in this phone's browser |
 | Helper counts, customer comments, supplier answers | Real, sent to Supabase. A comment was tested; counts and answers not yet |
