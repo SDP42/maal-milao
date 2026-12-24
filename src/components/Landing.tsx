@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
+import OneSentence from "@/components/OneSentence";
 import type { Stack } from "@/components/scene/packs";
 import { useBays } from "@/components/app/useBays";
 import { useSpeaker } from "@/components/voice/useSpeaker";
@@ -41,9 +42,9 @@ export default function Landing() {
     return packSlip(makeSlip(SAMPLE_BILL, r, politeLine(r, PRODUCTS)));
   }, []);
 
-  const shot: Shot = (["lane", "tempo", "count", "bill", "scale", SEATS.find((s) => s.id === seat)!.shot, "shelves", "night"] as Shot[])[at];
+  const shot: Shot = (["lane", "tempo", "count", "bill", "scale", "shelves", SEATS.find((s) => s.id === seat)!.shot, "shelves", "night"] as Shot[])[at];
   const stacks = useMemo<Stack[]>(() => ITEMS.map((p, i) => ({ id: p.id, label: p.name.replace(/\s\d+\w+$/, ""), color: p.color, counted: at < 2 ? 0 : counts[i], billed: p.billed })), [at, counts]);
-  useWorld({ shot, free: at === 4 || at === 5 ? "left" : "right", stacks, hasBill: at >= 3, bays, lit: null });
+  useWorld({ shot, free: at >= 4 && at <= 6 ? "left" : "right", stacks, hasBill: at >= 3, bays, lit: null });
 
   useEffect(() => {
     const parts = [...(root.current?.querySelectorAll("[data-part]") ?? [])];
@@ -82,6 +83,8 @@ export default function Landing() {
         <div className="acts"><button type="button" className="btn main" onClick={() => (speaking ? quiet() : void say(line))}>{speaking ? "Stop" : "Hear it in Hindi"}</button>{polite && <button type="button" className="btn quiet" onClick={() => void say(polite)}>Hear what to tell the driver</button>}</div>
         <p className="fine">Sample bill. The sums run in ordinary code on this page, the same code the shop screen uses.</p>
       </div></section>
+
+      <section data-part className="scene play"><div className="card"><OneSentence say={say} quiet={quiet} /></div></section>
 
       <section data-part className="scene seats"><div className="card">
         <h2>Four people touch one delivery. Each gets their own screen.</h2>

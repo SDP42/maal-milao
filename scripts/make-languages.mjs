@@ -3,6 +3,7 @@
 // A line with a lost blank, the wrong script or a new figure is dropped, and the app shows Hindi for it.
 // Usage: node --env-file=.env.local scripts/make-languages.mjs [lang ...]
 import { existsSync, mkdirSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { GUIDE } from "../src/lib/agent/guide.ts";
 
 const walk = (d) => readdirSync(d, { withFileTypes: true }).flatMap((f) => (f.isDirectory() ? walk(`${d}/${f.name}`) : /\.tsx?$/.test(f.name) && !/test/.test(f.name) ? [`${d}/${f.name}`] : []));
 const HI = /[\u0900-\u097F]/;
@@ -18,8 +19,8 @@ function templates(src) {
   }
   return out;
 }
-const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
-const speech = new Set(lib.flatMap((f) => { const s = readFileSync(f, "utf8"); return [...templates(s), ...[...s.matchAll(/(?:hi: |\? |: |\[)"([^"\n]*[\u0900-\u097F][^"\n]*)"/g)].map((m) => m[1].trim())]; }).filter((x) => x.length > 3));
+const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
+const speech = new Set(lib.flatMap((f) => { const s = readFileSync(f, "utf8"); return [...templates(s), ...[...s.matchAll(/(?:hi: |\? |: |\[|plain\()"([^"\n]*[\u0900-\u097F][^"\n]*)"/g)].map((m) => m[1].trim())]; }).filter((x) => x.length > 3));
 const ui = new Set();
 for (const f of walk("src/components")) {
   const s = readFileSync(f, "utf8");
@@ -29,9 +30,15 @@ const munshi = readFileSync("src/components/Munshi.tsx", "utf8");
 for (const name of ["TITLES", "SAYS", "LOOKED", "TABS"]) for (const m of (munshi + readFileSync("src/components/app/Frame.tsx", "utf8")).matchAll(new RegExp(`const ${name}[^\\n]*`, "g"))) for (const q of m[0].matchAll(/: "([^"]+)"|", "([^"]+)"\]/g)) ui.add(q[1] ?? q[2]);
 for (const m of munshi.matchAll(/name: "([^"]+)"/g)) ui.add(m[1]);
 for (const x of ["Saamaan mangao", "Baat batao", "Udhaar wapas aaya", "Supplier ko diya", "Galle ka farak", "Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha", "Is hafte kya mangana hai?", "Ramesh par kitna udhaar hai?", "Count", "Bill", "Rate", "Rukiye", "Sab sahi", "Grahak", "Cash", "UPI", "Udhaar", "Kharab ya phata", "Purana maal", "Nahi mila", "Daam ki baat", "Tareef", "Aur baat", "Bill theek kar denge", "Baaki maal bhej denge", "Phone par baat karni hai", "Kiske khaate mein?", "Likh diya.", "Phone mein jagah nahi hai.", "Mic ki permission chahiye. Ya neeche likhiye.", "Awaaz nahi aayi. Phir se boliye.", "Internet nahi mila. Neeche type kijiye."]) ui.add(x);
+// Automation names, their steps and short results.
+const jobs = readFileSync("src/lib/agent/jobs.ts", "utf8");
+for (const m of jobs.matchAll(/(?:name: |about: |look\(|result: |: |\? )"([A-Z][A-Za-z,' ]+)"/g)) ui.add(m[1]);
+for (const m of readFileSync("src/components/munshi/Work.tsx", "utf8").matchAll(/const SAID[^\n]*/g)) for (const q of m[0].matchAll(/: "([^"]+)"/g)) ui.add(q[1]);
+ui.add("Andaaza nahi hai");
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));
+for (const g of GUIDE) english[g.hi] ??= { en: g.en };
 ui.delete("done");
 const all = [...ui, ...speech, "नकद", "कल", "आज"].filter((x, i, a) => a.indexOf(x) === i);
 const missing = all.filter((k) => !english[k]);
@@ -45,7 +52,7 @@ const holes = (s) => (s.match(/\{\d\}/g) ?? []).sort().join();
 /** Same blanks, right letters, and no figure that was not in the English. */
 function good(key, to, script) {
   if (typeof to !== "string" || !to.trim() || holes(key) !== holes(to)) return false;
-  const words = to.replace(/\{\d\}|UPI|QR|WhatsApp|Munshi|Sarvam|AI|PIN/g, "");
+  const words = to.replace(/\{\d\}|UPI|QR|WhatsApp|ElevenLabs|Munshi|Sarvam|AI|PIN/g, "");
   const letters = words.match(/\p{L}/gu) ?? [];
   if (letters.length && letters.filter((c) => new RegExp(`\\p{Script=${script}}`, "u").test(c)).length / letters.length < 0.85) return false;
   const figures = (s) => (s.replace(/\{\d\}/g, "").match(/\p{Nd}+/gu) ?? []).join();

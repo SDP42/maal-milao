@@ -17,6 +17,12 @@ it("holds a step until the outside voice asks for the next one", async () => {
 });
 it("waits for a line that is still being worked out", async () => { const m = new Mouth(); setTimeout(() => void m.say(line("दो"), false), 20); expect(await m.take()).toBe("दो"); });
 it("gives up quietly when nothing comes", async () => expect(await new Mouth().take(10)).toBe(""));
+it("never says the stock is enough when there is no forecast", async () => {
+  const heard: string[] = [];
+  const run = await runJob(JOBS.restock(null), { shop: () => ({ book: SAMPLE_BOOK, feedback: [], products: PRODUCTS, model: null, now: new Date("2026-12-24T12:00:00Z"), waiting: 0 }), mark: () => {}, speak: async (l) => { heard.push(l.show); }, confirm: async () => false, write: () => false, stopped: () => false });
+  expect(heard.join()).not.toMatch(/kaafi/);
+  expect(run.lines.map((l) => l.state).slice(2)).toEqual(["failed", "failed"]);
+});
 it("carries a whole job, one sentence at a time", async () => {
   const m = new Mouth();
   const job = JOBS.reminders(null);

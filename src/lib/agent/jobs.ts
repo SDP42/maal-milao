@@ -26,8 +26,10 @@ const look = (name: string, call: Record<string, unknown>, result?: (shop: Shop)
 
 const count = (n: number, word: string) => (n ? `${n} ${word}` : "Koi nahi");
 const credit = (s: Shop) => rs(accounts(s.book).reduce((n, a) => n + Math.round(a.amount * 100), 0) / 100);
-const short = (s: Shop) => count(outlook(s).filter((o) => o.order > 0).length, "mangana hai");
-const risky = (s: Shop) => count(atRisk(expiring(s.book, s.products, s.model, s.now)).length, "bach sakta hai");
+/** No forecast is not the same as nothing to buy. */
+const NO_MODEL = "Andaaza nahi hai";
+const short = (s: Shop) => (s.model ? count(outlook(s).filter((o) => o.order > 0).length, "mangana hai") : NO_MODEL);
+const risky = (s: Shop) => (s.model ? count(atRisk(expiring(s.book, s.products, s.model, s.now)).length, "bach sakta hai") : NO_MODEL);
 
 const closeDay = (): Job => ({
   id: "close_day", name: "Dukaan band karo", about: "Bikri, cash, munafa, udhaar aur kal ka kaam",
@@ -54,6 +56,7 @@ const openDay = (): Job => ({
 });
 
 /** Who last brought each item, so every order goes to the right supplier. */
+const needModel = (shop: Shop) => { if (!shop.model) throw new Error("no forecast"); };
 export function orderBySupplier(shop: Shop): { supplier: string | null; lines: { productId: string; item: string; pieces: number; rate: number | null }[]; about: number | null }[] {
   const groups = new Map<string | null, { productId: string; item: string; pieces: number; rate: number | null }[]>();
   const past = [...shop.book.deliveries].sort((a, b) => b.at.localeCompare(a.at));
@@ -63,7 +66,7 @@ export function orderBySupplier(shop: Shop): { supplier: string | null; lines: {
     const key = from?.supplier ?? null;
     groups.set(key, [...(groups.get(key) ?? []), { productId: o.productId, item: o.item, pieces: o.order, rate }]);
   }
-  return [...groups].map(([supplier, lines]) => ({ supplier, lines, about: lines.every((l) => l.rate !== null) ? lines.reduce((n, l) => n + Math.round(l.rate! * 100) * l.pieces, 0) / 100 : null }));
+  return [...groups].sort(([a], [b]) => Number(a === null) - Number(b === null)).map(([supplier, lines]) => ({ supplier, lines, about: lines.every((l) => l.rate !== null) ? lines.reduce((n, l) => n + Math.round(l.rate! * 100) * l.pieces, 0) / 100 : null }));
 }
 
 const restock = (): Job => ({
@@ -73,12 +76,14 @@ const restock = (): Job => ({
     look("Shelf dekhna", { tool: "stock" }, (s) => count(stock(s.book, s.products).filter((x) => x.pieces < 10).length, "kam")),
     look("Bikri ka andaaza lagana", { tool: "forecast" }, short),
     { name: "Supplier aur rate dhoondhna", run: (shop) => {
+      needModel(shop);
       const all = orderBySupplier(shop); const known = all.filter((g) => g.supplier);
       if (!known.length) return { say: plain("इन चीज़ों का कोई पुराना बिल नहीं है।", "In cheezon ka koi purana bill nahi hai."), result: "Purana bill nahi hai", panel: "orders" };
       const total = known.reduce((n, g) => n + Math.round((g.about ?? 0) * 100), 0) / 100;
       return { say: { hi: T`${known.length} सप्लायर से मंगाना है। पिछले रेट से करीब ${total} रुपये लगेंगे।`, show: `${known.length} supplier se mangana hai. Pichhle rate se kareeb ${rs(total)} lagenge.` }, result: `${known.length} supplier, ~${rs(total)}`, panel: "orders" };
     } },
     { name: "Message likhna", run: (shop) => {
+      needModel(shop);
       const all = orderBySupplier(shop);
       if (!all.length) return { say: plain("इस हफ़्ते का माल काफ़ी है।", "Is hafte ka maal kaafi hai."), result: "Zaroorat nahi", panel: "orders" };
       const ready = all.map((g) => ({ label: g.supplier ?? "Supplier nahi pata", text: `Namaste${g.supplier ? ` ${g.supplier}` : ""}, yeh maal bhejna hai:\n${g.lines.map((l) => `${l.item}: ${l.pieces}`).join("\n")}\nDhanyavaad.` }));

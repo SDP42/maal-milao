@@ -3,8 +3,10 @@
 // A line with a blank (an amount, a name, a date) goes if one model doubts it. Any other line goes only if both do.
 // Usage: node --env-file=.env.local scripts/check-languages.mjs [--base=dir] [lang ...]   --base skips lines already in dir.
 import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { GUIDE } from "../src/lib/agent/guide.ts";
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));
+for (const g of GUIDE) english[g.hi] ??= { en: g.en };
 const args = process.argv.slice(2);
 const base = args.find((x) => x.startsWith("--base="))?.slice(7);
 const only = args.filter((x) => !x.startsWith("--"));

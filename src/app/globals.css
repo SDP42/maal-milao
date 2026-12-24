@@ -34,12 +34,12 @@ small { font-size: 1rem; color: var(--soft); }
 .land { position: relative; z-index: 1; color: #fff; }
 .land-bar { position: fixed; z-index: 5; inset: 0 0 auto; display: flex; justify-content: space-between; align-items: center; padding: max(1rem, env(safe-area-inset-top)) clamp(1.1rem, 3.4vw, 3rem) 1rem; pointer-events: none; }
 .land-bar > * { pointer-events: auto; } .land-bar .brand { font-size: 1.6rem; text-shadow: 0 1px 14px rgb(20 20 10 / .5); transition: color .3s; }
-.land[data-at="6"] .brand { color: var(--ink); text-shadow: none; } .land[data-at="6"] .land-bar .btn { background: var(--green); color: #fff; }
+.land[data-at="7"] .brand { color: var(--ink); text-shadow: none; } .land[data-at="7"] .land-bar .btn { background: var(--green); color: #fff; }
 .land[data-at="0"] .land-bar .btn { visibility: hidden; }
 .scene { min-height: 150svh; padding: 0 clamp(1.1rem, 3.4vw, 3rem); position: relative; display: flex; flex-direction: column; justify-content: flex-end; }
 .scene > div:not(.card) { position: sticky; bottom: 0; max-width: 38rem; padding-bottom: clamp(2rem, 6vh, 4.5rem); }
 .scene.hero { min-height: 125svh; } .scene:is(.hero, .end) > div { max-width: 46rem; } .scene.end { min-height: 120svh; }
-.land::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top right, rgb(15 22 18 / .86), rgb(15 22 18 / .42) 34%, transparent 62%); transition: opacity .6s; } .land:is([data-at="4"], [data-at="5"])::before { opacity: 0; }
+.land::before { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; background: linear-gradient(to top right, rgb(15 22 18 / .92), rgb(15 22 18 / .66) 34%, transparent 66%); transition: opacity .6s; } .land:is([data-at="4"], [data-at="5"], [data-at="6"])::before { opacity: 0; }
 .land h1 { font-size: clamp(3rem, 7.2vw, 6.6rem); line-height: .95; letter-spacing: -.03em; font-weight: 680; font-stretch: 92%; }
 .scene h2 { font-size: clamp(2.1rem, 4.4vw, 3.9rem); line-height: 1.02; letter-spacing: -.022em; } .scene h2:lang(hi) { line-height: 1.2; letter-spacing: 0; }
 .scene > div:not(.card) > p { font-size: clamp(1.15rem, 1.6vw, 1.4rem); line-height: 1.42; margin-top: 1rem; max-width: 33rem; } .scene .acts { margin-top: 1.5rem; } .scene.end small { display: block; color: #e2e6e2; margin-top: 2rem; max-width: 33rem; }
@@ -166,3 +166,7 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
 .munshi::after { content: ""; position: fixed; inset: 0; z-index: -1; pointer-events: none; opacity: 0; transition: opacity .8s; background: radial-gradient(24rem 25rem at 50% 32%, rgb(8 14 13 / .9) 30%, rgb(8 14 13 / .55) 62%, transparent); }
 .munshi:is([data-work], :not([data-mode="asleep"])):not([data-open])::after { opacity: 1; }
 .live-on { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: .7rem; margin-top: .6rem; } .live-on input { width: 7rem; background: #fff; color: var(--ink); border-radius: 12px; min-height: 44px; padding: .3rem .8rem 0; } .live-on i { width: .8rem; height: .8rem; border-radius: 50%; background: #8fd6bd; transition: transform .2s; } .live-on [data-loud] { background: var(--marigold); transform: scale(1.5); }
+@media (max-width: 640px) { .ready li { flex-wrap: wrap; } .ready details { flex-basis: 100%; } .ready li .btn { width: 100%; text-align: center; } }
+.job-demo { list-style: none; margin: 1rem 0; padding: 0; border-top: 1px solid var(--rule); } .job-demo li { display: flex; align-items: center; gap: .8rem; min-height: 46px; border-bottom: 1px solid var(--rule); color: #4d5c57; transition: color .3s; } .job-demo li b { margin-left: auto; text-align: right; color: var(--ink); animation: fade .4s; } .job-demo i { flex: none; width: 1.15rem; height: 1.15rem; border-radius: 50%; border: 2px solid #a9b8b3; } .job-demo [data-state="now"] { color: var(--ink); font-weight: 600; } .job-demo [data-state="now"] i { border-color: var(--marigold); border-right-color: transparent; animation: turn 1s linear infinite; } .job-demo [data-state="done"] { color: var(--ink); } .job-demo [data-state="done"] i { background: var(--green); border-color: var(--green); }
+.slip-text { font: inherit; white-space: pre-wrap; background: #fff4d6; border-radius: 14px; padding: .8rem 1rem; margin: .8rem 0; animation: fade .5s; } @keyframes fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .job-demo i, .job-demo b, .slip-text { animation: none !important; } }

@@ -1217,5 +1217,311 @@
  },
  "आज कोई बिक्री नहीं लिखी गई। लिखेंगे तो हिसाब बता दूंगी।": {
   "en": "No sale was written today. If you write them, I will tell you the account."
+ },
+ "Pichhle kaam": {
+  "en": "Past jobs"
+ },
+ "ElevenLabs se baat karo": {
+  "en": "Talk through ElevenLabs"
+ },
+ "ElevenLabs bol raha hai": {
+  "en": "ElevenLabs is speaking"
+ },
+ "ElevenLabs sun raha hai": {
+  "en": "ElevenLabs is listening"
+ },
+ "Shuru karo": {
+  "en": "Start"
+ },
+ "Ruko": {
+  "en": "Stop"
+ },
+ "Ek baar boliye, poora kaam": {
+  "en": "Say it once, the whole job gets done"
+ },
+ "Abhi koi kaam nahi hua.": {
+  "en": "No job has been done yet."
+ },
+ "Poora hua": {
+  "en": "Finished"
+ },
+ "Roka gaya": {
+  "en": "Stopped"
+ },
+ "Kuch bhi likhne se pehle Munshi poochhti hai. Message aap khud bhejte hain.": {
+  "en": "Munshi asks before writing anything. You send the messages yourself."
+ },
+ "Munshi ke kaam": {
+  "en": "Jobs Munshi can do"
+ },
+ "Munshi ki jaankari": {
+  "en": "Munshi's guide"
+ },
+ "Koi nahi": {
+  "en": "None"
+ },
+ "Dukaan band karo": {
+  "en": "Close the shop"
+ },
+ "Bikri, cash, munafa, udhaar aur kal ka kaam": {
+  "en": "Sales, cash, profit, credit and tomorrow's work"
+ },
+ "Aaj ki bikri jodna": {
+  "en": "Add up today's sales"
+ },
+ "Galla dekhna": {
+  "en": "Check the cash box"
+ },
+ "Ginna baaki hai": {
+  "en": "Not counted yet"
+ },
+ "Mil gaya": {
+  "en": "It matches"
+ },
+ "Munafa nikaalna": {
+  "en": "Work out the profit"
+ },
+ "Bikri nahi likhi": {
+  "en": "No sales written"
+ },
+ "Udhaar dekhna": {
+  "en": "Check the credit"
+ },
+ "Kal ka order dekhna": {
+  "en": "Check tomorrow's order"
+ },
+ "Hisaab taiyar karna": {
+  "en": "Prepare the accounts"
+ },
+ "Taiyar": {
+  "en": "Ready"
+ },
+ "Subah ki shuruaat": {
+  "en": "Morning start"
+ },
+ "Order, dena, shelf aur expiry ek baar mein": {
+  "en": "Orders, dues, shelf and expiry in one go"
+ },
+ "Grahak ke order dekhna": {
+  "en": "Check customer orders"
+ },
+ "Supplier ka dena dekhna": {
+  "en": "Check what suppliers are owed"
+ },
+ "Shelf dekhna": {
+  "en": "Check the shelf"
+ },
+ "Expiry dekhna": {
+  "en": "Check expiry dates"
+ },
+ "Grahak ki baatein dekhna": {
+  "en": "Check what customers said"
+ },
+ "Order taiyar karo": {
+  "en": "Prepare the order"
+ },
+ "Shelf se supplier ke message tak": {
+  "en": "From the shelf to the supplier's message"
+ },
+ "Bikri ka andaaza lagana": {
+  "en": "Estimate the sales"
+ },
+ "Supplier aur rate dhoondhna": {
+  "en": "Find the supplier and rate"
+ },
+ "Purana bill nahi hai": {
+  "en": "No old bill"
+ },
+ "Message likhna": {
+  "en": "Write the messages"
+ },
+ "Zaroorat nahi": {
+  "en": "Not needed"
+ },
+ "Supplier nahi pata": {
+  "en": "Supplier not known"
+ },
+ "Udhaar yaad dilao": {
+  "en": "Remind about credit"
+ },
+ "Purane udhaar ke narm message": {
+  "en": "Polite messages for old credit"
+ },
+ "Khata dekhna": {
+  "en": "Check the credit book"
+ },
+ "Purana udhaar chunna": {
+  "en": "Pick out the old credit"
+ },
+ "Purana maal bachao": {
+  "en": "Save ageing stock"
+ },
+ "Expiry se pehle bechne ka daam": {
+  "en": "A price to sell it before it expires"
+ },
+ "Tareekh dekhna": {
+  "en": "Check the dates"
+ },
+ "Khareed bhaav dekhna": {
+  "en": "Check the buying price"
+ },
+ "Kuch nahi": {
+  "en": "Nothing"
+ },
+ "Naya daam rakhna": {
+  "en": "Set the new price"
+ },
+ "Delivery ki taiyari": {
+  "en": "Get ready for a delivery"
+ },
+ "Supplier ka pichhla record, phir ginti": {
+  "en": "The supplier's past record, then the count"
+ },
+ "Pichhle farak dekhna": {
+  "en": "Check past differences"
+ },
+ "Baaki dena dekhna": {
+  "en": "Check what is still to be paid"
+ },
+ "Ginti kholna": {
+  "en": "Open the count"
+ },
+ "Ginti shuru": {
+  "en": "Count started"
+ },
+ "Bikri likhna": {
+  "en": "Write a sale"
+ },
+ "Khata likhna": {
+  "en": "Write in the credit book"
+ },
+ "Khatam likhna": {
+  "en": "Write as sold out"
+ },
+ "Shelf ginti likhna": {
+  "en": "Write the shelf count"
+ },
+ "Tareekh likhna": {
+  "en": "Write the date"
+ },
+ "Order dekhna": {
+  "en": "Check the order"
+ },
+ "Bikri dekhna": {
+  "en": "Check the sales"
+ },
+ "Hisaab dekhna": {
+  "en": "Check the accounts"
+ },
+ "Maggi khatam likho, phir Ramesh ka khata batao": {
+  "en": "Write that Maggi is finished, then tell me Ramesh's credit"
+ },
+ "Aapka kaam": {
+  "en": "Your job"
+ },
+ "Dekhna": {
+  "en": "Check"
+ },
+ "Baaki": {
+  "en": "Still to do"
+ },
+ "Ho raha hai": {
+  "en": "In progress"
+ },
+ "Aapki haan chahiye": {
+  "en": "Needs your yes"
+ },
+ "Ho gaya": {
+  "en": "Done"
+ },
+ "Chhod diya": {
+  "en": "Skipped"
+ },
+ "Nahi ho paya": {
+  "en": "Could not be done"
+ },
+ "गल्ला अभी नहीं गिना गया। नकद बिक्री {0} रुपये लिखी है, गिनकर मिला लीजिए।": {
+  "en": "The cash box has not been counted yet. Cash sales of {0} rupees are written, please count and match."
+ },
+ "{0} सप्लायर से मंगाना है। पिछले रेट से करीब {1} रुपये लगेंगे।": {
+  "en": "Goods are needed from {0} suppliers. At the last rate it will cost about {1} rupees."
+ },
+ "{0} ऑर्डर तैयार हैं। देखकर भेज दीजिए।": {
+  "en": "{0} orders are ready. Please check and send them."
+ },
+ "{0} ग्राहक का उधार सात दिन से पुराना है।": {
+  "en": "{0} customers have credit older than seven days."
+ },
+ "{0} संदेश तैयार हैं। भेजने से पहले पढ़ लीजिए।": {
+  "en": "{0} messages are ready. Please read them before sending."
+ },
+ "{0} {1} में खरीदा था और {2} में बिकता है।": {
+  "en": "{0} was bought for {1} and sells for {2}."
+ },
+ "{0} का दाम {1} से {2} कर दूं? खरीद से नीचे नहीं जाएगा।": {
+  "en": "Shall I change the price of {0} from {1} to {2}? It will not go below the buying price."
+ },
+ "ठीक है, {0} काम एक एक करके करती हूं।": {
+  "en": "All right, I will do {0} jobs one by one."
+ },
+ "ठीक है, दुकान बंद करने का काम शुरू करती हूं।": {
+  "en": "All right, I am starting the closing work."
+ },
+ "गल्ला पूरा मिल गया।": {
+  "en": "The cash box matches fully."
+ },
+ "आज का हिसाब तैयार है। भेजना हो तो बटन दबाइए।": {
+  "en": "Today's accounts are ready. Press the button if you want to send them."
+ },
+ "नमस्ते, सुबह का काम देखती हूं।": {
+  "en": "Hello, I will look at the morning work."
+ },
+ "ठीक है, इस हफ़्ते का ऑर्डर बनाती हूं।": {
+  "en": "All right, I will make this week's order."
+ },
+ "इन चीज़ों का कोई पुराना बिल नहीं है।": {
+  "en": "There is no old bill for these items."
+ },
+ "ठीक है, पुराना उधार देखती हूं।": {
+  "en": "All right, I will look at the old credit."
+ },
+ "सात दिन से पुराना कोई उधार नहीं है।": {
+  "en": "No credit is older than seven days."
+ },
+ "किसी को याद दिलाने की ज़रूरत नहीं है।": {
+  "en": "Nobody needs a reminder."
+ },
+ "ठीक है, देखती हूं कौन सा माल बच सकता है।": {
+  "en": "All right, I will see which stock can be saved."
+ },
+ "दाम घटाने लायक कुछ नहीं है।": {
+  "en": "There is nothing worth lowering the price of."
+ },
+ "कोई दाम नहीं बदला।": {
+  "en": "No price was changed."
+ },
+ "ठीक है, माल गिनने से पहले पुराना रिकॉर्ड देखती हूं।": {
+  "en": "All right, I will look at the past record before counting the goods."
+ },
+ "अब माल गिनिए, मैं बिल से मिलाऊंगी।": {
+  "en": "Now count the goods, I will match them with the bill."
+ },
+ "सब काम हो गया।": {
+  "en": "All the work is done."
+ },
+ "ठीक है, रोक दिया।": {
+  "en": "All right, I have stopped."
+ },
+ "ठीक है, यह छोड़ दिया।": {
+  "en": "All right, I have skipped this."
+ },
+ "यह काम नहीं हो पाया, आगे बढ़ती हूं।": {
+  "en": "This could not be done, I am moving on."
+ },
+ "ठीक है, शुरू करती हूं।": {
+  "en": "All right, I am starting."
+ },
+ "कौन सा काम करूं, चुनिए।": {
+  "en": "Choose which job I should do."
  }
 }
