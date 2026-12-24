@@ -18,7 +18,7 @@ We questioned our own app as a strict judge would. Each row says what we found a
 | Cash plan and advice | Is this financial advice? | It is sums on the shop's own book, with the reason beside each line |
 | Phone calls | Does she really call? | On her own, no. The owner rings and keeps the phone on speaker. The two-sided call is marked as a sample |
 | Languages | Are 22 languages really good? | They work, but the lines were translated by machine and no native speaker has read them |
-| Hearing without internet | Does it hear new product names? | Often not. See [ACCURACY.md](ACCURACY.md). It then says it is not sure, and asks |
+| Hearing without internet | Does it hear new product names? | About half the time. See [ACCURACY.md](ACCURACY.md). It then usually knows it is unsure, and asks |
 | Customer and supplier links | Can others read a shop's messages? | Not without the private key on the owner's phone |
 | 3D shop | Is it only decoration? | The scale and shelves are drawn from the real count and book. Weak phones get a still picture |
 | Story mode | Is it a recording? | No. It presses the real app, on a copy of the sample shop. The bill reading is a saved one, and the page says so |
@@ -33,6 +33,7 @@ We questioned our own app as a strict judge would. Each row says what we found a
 | No page said where data goes | `/niji`, in Hindi and English |
 | A new visitor saw many features and no clear path | Story mode, in six chapters |
 | On a phone, the result was shown twice and hid the page | Shown once |
+| Our hearing model turned new goods into goods it knew: 16 of 100 right | Trained again on more goods and everyday talk: 53 of 100. Known goods fell from 96.0% to 92.4% |
 | The model file failed to load when a phone was full | It loads first and is stored afterwards |
 | Safety headers were missing | Added and checked on the live site |
 

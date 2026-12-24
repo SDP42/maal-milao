@@ -66,7 +66,7 @@ The festival rise starts as an assumption of 25%, which the owner can change. It
 
 **Dashboard** (`/dashboard`). Sales, profit, mistakes caught, supplier record and credit age, for 7, 30 or 90 days. It can read itself aloud and download a file for Excel.
 
-**On a laptop, tablet or phone.** Open **Awaaz**, then **App install karo**. It gets its own window and icon. The screens, the book and typed questions then open without internet. Speech and bill photos need it. On a laptop, the space bar opens Munshi's microphone.
+**On a laptop, tablet or phone.** Open **Awaaz**, then **App install karo**. It gets its own window and icon. The screens, the book and typed questions then open without internet. Bill photos need it, and so does speech, unless **Phone par hi suno** is on (Hindi only, 27 MB once). On a laptop, the space bar opens Munshi's microphone.
 
 No login is needed. The opening shop, its suppliers and its bills are sample data. Your own shop stays on your phone.
 
@@ -75,6 +75,7 @@ No login is needed. The opening shop, its suppliers and its bills are sample dat
 | Step | What does it |
 |---|---|
 | Hearing and speaking | Sarvam. When it is out of credit, as it is now, Gemini hears and the phone's own voice speaks. The phone itself cuts speech into sentences |
+| Hearing without internet | A small Hindi model we trained further on shop talk. It runs in the browser. Turn it on under **Awaaz**, *Phone par hi suno* |
 | Common questions | A small text classifier trained on the phone. It answers only when it is sure |
 | Harder questions | Gemini chooses from fixed lookups over the shop's records, up to three rounds |
 | Setting up a shop | Plain rules on the phone, and Gemini for longer sentences. A figure nobody said is thrown away |
@@ -88,7 +89,16 @@ An answer is thrown away if it contains a figure that no lookup returned. A clea
 
 **Languages:** speak in any of them and Munshi answers in the same one, with one tap to go back. There is also a picker with Hinglish, English and the 22 scheduled languages. Munshi hears all of them and speaks 11. The rest are shown as text. The translations are by machine and have not been read by native speakers.
 
-What is real, mocked and tested, with scores, is in [the build report](docs/BUILD-REPORT.md).
+## Reports
+
+All of them are in [`docs`](docs/README.md). Start here:
+
+- [Technical report](docs/TECHNICAL-REPORT.md): how it is built.
+- [Models](docs/MODELS.md) and [accuracy](docs/ACCURACY.md): what each one does, and how often it is right.
+- [Our speech model](docs/MODEL-CARD-SPEECH.md): how we trained it, and where it fails.
+- [Self-review](docs/SELF-REVIEW.md): the hard questions, and what is still weak.
+- [Privacy](docs/PRIVACY-AND-SAFETY.md), [security](docs/SECURITY.md) and [responsible AI](docs/RESPONSIBLE-AI.md).
+- [Build report](docs/BUILD-REPORT.md): what is real, mocked and tested.
 
 ## Run it
 

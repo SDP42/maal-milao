@@ -61,4 +61,4 @@ Your book is only on this phone. Open **Awaaz** at the top:
 | She does not hear you | Allow the microphone, come closer, or type |
 | You hear no voice | Your phone may have no voice for that language. Read the text |
 | The AI is busy | Wait a minute. The free limit may be used up |
-| No internet | The screens, the book and typed questions still work |
+| No internet | The screens, the book and typed questions still work. To speak Hindi without internet, turn on **Awaaz → Phone par hi suno** beforehand. It downloads about 27 MB once |

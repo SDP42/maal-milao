@@ -23,7 +23,7 @@ What it costs to run, and what would break first. **We have not measured the cos
 | Limit | What happens | Next step |
 |---|---|---|
 | Free daily AI limit | Hearing and bills stop until the next day. This happened to us | A paid plan, or our own hearing on the phone |
-| The book lives in one browser | A lost phone loses the book | Accounts and a backup |
+| The book lives in one browser | A lost phone loses the book | The owner can save a copy now. Accounts would be better |
 | Request limits in one server's memory | Not a hard cap | A shared counter |
 | Vercel's free plan | For personal use, not for a business | A paid plan |
 

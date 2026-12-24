@@ -213,7 +213,7 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 
 **Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. The tiles and automatic sales were tried in the browser with typed words only. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
 
-**Automatic tests:** 523 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 524 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -235,6 +235,8 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 **When a service runs out (24 December):** Sarvam's credits and Gemini's daily limit both ran out during our testing. Hearing now falls back to Gemini, which heard a test sentence correctly in 5.6 seconds. Speaking falls back to the phone's own voice, if it has the language. A third Gemini model was added. A plain sale is now understood on the phone, with no model.
 
 **Installed app:** Chrome found no install problems. With the server switched off, all five owner screens opened, and moving between them worked. The first try missed two screens, which is fixed. Layouts were checked at 1440×900, 1180×820, 820×1180, 768×1024 and 375×812. No real tablet or phone has been used yet.
+
+**Our own hearing on the phone:** 92.4% of item and number pairs right on two computer voices it had never met, 86.3% with people talking behind, and 53% on goods it was never taught. No real person has tried it. See [the model card](MODEL-CARD-SPEECH.md).
 
 **On-phone classifier:** it answered 17 of 38 unseen questions itself and got none wrong. The rest went to the larger model.
 

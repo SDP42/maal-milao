@@ -6,7 +6,7 @@ What the app does with people's data today, set beside India's data rules. This 
 
 | Data | Where it goes | Kept by us |
 |---|---|---|
-| Speech | Sarvam or Google Gemini, to become words | No |
+| Speech | Sarvam or Google Gemini, to become words. With "Phone par hi suno" on, clear Hindi stays on the phone | No |
 | Bill photo | Google Gemini | No. A small copy and the lines read from it stay on the phone |
 | Questions to Munshi | Words and lookup results go to Gemini when the phone cannot answer | No |
 | The shop's book, with customer names and credit | The phone's browser | On the phone only |

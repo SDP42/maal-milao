@@ -13,6 +13,7 @@ Measured on 24 December 2026 on one Apple M1 laptop, with the production build. 
 | Bill reading | 3.8 seconds on our sample |
 | Choosing a lookup (Gemini) | About 1.2 seconds in the middle case, 9.3 at worst |
 | Hearing with Gemini | About 2.5 to 5.3 seconds for one sentence |
+| Hearing on the phone (our model, laptop browser) | About 0.4 seconds a line, 0.7 seconds to open |
 | Training the four forecasts on the phone | About 0.2 seconds |
 
 A laptop on home internet is kinder than a cheap phone on a weak network, so expect slower times in a shop.
@@ -30,6 +31,6 @@ A laptop on home internet is kinder than a cheap phone on a weak network, so exp
 |---|---|
 | Opening the seven main pages, after one visit | Reading a bill photo |
 | The book, sums, forecast and dashboard | Questions that need the larger AI |
-| Typed sales and common questions | Messages to and from customers |
+| Typed sales and common questions, and spoken Hindi ones if "Phone par hi suno" is on | Messages to and from customers |
 
 We switched the server off and opened five owner screens. All five opened and we could move between them.

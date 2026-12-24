@@ -27,12 +27,14 @@ flowchart TB
     BOOK[(The shop's book, saved in the browser)]
     ENG[Matching, sums, forecast]
     INT[Small question classifier]
+    EAR[Our own Hindi hearing model, optional]
   end
   subgraph Server["Our server routes on Vercel, Mumbai"]
     API[Checks, request limits, keys]
   end
   UI --> ENG --> BOOK
   UI --> INT
+  UI -. if switched on .-> EAR
   UI --> API
   API --> SAR[Sarvam: hearing and speaking]
   API --> GEM[Gemini: bills, hearing backup, choosing lookups]
@@ -48,6 +50,7 @@ flowchart TB
 | Shop book, dues, profit, stock | Our own code | `src/lib/shop` |
 | Forecast and question classifier | Our own code, trained in the browser | `src/lib/ml` |
 | Munshi, the assistant | Fixed lookups, our own rules, Gemini | `src/lib/agent` |
+| Hearing on the phone | Our trained model with ONNX Runtime Web | `src/lib/speech/device.ts`, `public/ears`, `training` |
 | Languages | Translated patterns, following the speaker | `src/lib/i18n`, `public/lang` |
 | Server routes | Next.js route handlers, checked with zod | `src/app/api` |
 | Shared messages, guide search | Supabase Postgres with pgvector | `supabase/migrations` |
@@ -55,7 +58,7 @@ flowchart TB
 ## 3. What happens to one spoken question
 
 1. The phone listens for loudness and cuts out one sentence.
-2. The sound becomes words. The service also says which language it heard.
+2. The sound becomes words. If "Phone par hi suno" is on, our own model hears first, and its answer is used only when it is sure. Otherwise the online service hears, and also says which language it was.
 3. Fixed rules on the phone try first: screens, sales, "haan", "ruko". Then a small classifier tries the common questions, and answers only when it is at least 62% sure.
 4. If neither is sure, Gemini may choose from a fixed list of lookups, for up to three rounds. It sees only what a lookup returned, never the whole book.
 5. The answer is refused if it contains a figure that no lookup returned. The lookup's own sentence is used instead.
@@ -90,7 +93,7 @@ Every request is checked for shape and size before it is used. The limits live i
 |---|---|
 | Sarvam has no credit | Gemini hears. The phone's own voice speaks. Sarvam is tried again after ten minutes |
 | A Gemini model is busy | Two more models are tried |
-| All AI is unavailable | Typed questions use rules on the phone. A bill photo gives a clear error |
+| All AI is unavailable | Hindi speech is heard on the phone, if that is switched on. Typed questions use rules on the phone. A bill photo gives a clear error |
 | The sample bill cannot be read live | A saved reading is used, and the screen says so. A person's own photo never does this |
 | No internet | The screens and the book still open |
 | No 3D support, or a weak phone | A still picture |
