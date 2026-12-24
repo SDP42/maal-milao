@@ -1,5 +1,6 @@
 "use client";
 
+import { LIVE_LANGS } from "@/lib/agent/voice";
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -141,8 +142,8 @@ export default function Munshi() {
         <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} aria-label={t("Likhkar poochhiye")} placeholder={t("Likhkar poochhiye")} /><button className="btn light small" disabled={!typed.trim() || m.mode === "thinking"}>{t("Poochho")}</button></form>
         {!m.live && !m.pending && <JobRow onRun={run} />}
         {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? TRIES.slice(0, 1) : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}
-        {eleven === "ready" && !going && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
-        {eleven === "on" && <Live m={m} onOver={() => setEleven("ready")} />}
+        {eleven === "ready" && !going && LIVE_LANGS[lang] && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
+        {eleven === "on" && LIVE_LANGS[lang] && <Live key={lang} m={m} shop={shop} onOver={() => setEleven("ready")} />}
         {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.")}</p>}
       </div>
 

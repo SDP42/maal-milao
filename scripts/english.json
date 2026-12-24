@@ -1757,5 +1757,8 @@
  },
  "Chrome ya Edge ke menu mein Install chuniye. Mac ke Safari mein File, phir Add to Dock.": {
   "en": "In the Chrome or Edge menu, choose Install. In Safari on a Mac, choose File, then Add to Dock."
+ },
+ "ElevenLabs abhi nahi mila. Munshi ka apna mic dabaiye.": {
+  "en": "ElevenLabs is not available now. Press Munshi's own microphone."
  }
 }
