@@ -7,13 +7,14 @@ import { useRecorder } from "@/components/voice/useRecorder";
 import { parseCount } from "@/lib/engine/count";
 import { matchProduct } from "@/lib/engine/match";
 import { useLang } from "@/lib/i18n/local";
-import { PRODUCTS } from "@/lib/shop/sample";
+import { useGoods } from "@/components/app/useGoods";
 
 interface Want { item: string; pieces: number }
 
 /** The customer says what to keep ready. The shop decides; nothing is paid here. */
 export default function Mangao({ code }: { code: string }) {
   const { lang, t } = useLang();
+  const goods = useGoods();
   const [wants, setWants] = useState<Want[]>([]);
   const [typed, setTyped] = useState("");
   const [name, setName] = useState("");
@@ -22,7 +23,7 @@ export default function Mangao({ code }: { code: string }) {
   const [sent, setSent] = useState(false);
 
   const add = (text: string) => {
-    const fresh = parseCount(text).map((l) => ({ item: matchProduct(l.spoken, PRODUCTS).product?.name ?? l.spoken, pieces: Math.round(l.quantity ?? 1) })).filter((l) => l.item.trim() && l.pieces > 0 && l.pieces <= 200);
+    const fresh = parseCount(text).map((l) => ({ item: matchProduct(l.spoken, goods).product?.name ?? l.spoken, pieces: Math.round(l.quantity ?? 1) })).filter((l) => l.item.trim() && l.pieces > 0 && l.pieces <= 200);
     if (!fresh.length) return setNote("Samajh nahi aaya. Aise boliye: do Maggi, ek Surf.");
     setNote("");
     setWants((old) => { const next = [...old]; for (const w of fresh) { const at = next.findIndex((x) => x.item === w.item); if (at >= 0) next[at] = w; else next.push(w); } return next.slice(0, 30); });

@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { Guest } from "@/components/app/Frame";
 import type { Stack } from "@/components/scene/packs";
 import { listen } from "@/components/voice/listen";
@@ -11,21 +11,23 @@ import { useWorld } from "@/components/world/store";
 import { parseCount } from "@/lib/engine/count";
 import { matchProduct, normalise } from "@/lib/engine/match";
 import type { CountLine } from "@/lib/engine/types";
-import { PRODUCTS } from "@/lib/shop/sample";
+import { useGoods } from "@/components/app/useGoods";
 
-const nameOf = (l: CountLine) => matchProduct(l.spoken, PRODUCTS).product?.name ?? l.spoken;
-const idOf = (l: CountLine) => matchProduct(l.spoken, PRODUCTS).product?.id ?? normalise(l.spoken);
 
 /** The helper's screen. It has no prices and no bill anywhere. */
 export default function Gino({ code }: { code: string }) {
   const { lang, t } = useLang();
+  const goods = useGoods();
+  const find = useCallback((l: CountLine) => matchProduct(l.spoken, goods).product, [goods]);
+  const nameOf = useCallback((l: CountLine) => find(l)?.name ?? l.spoken, [find]);
+  const idOf = useCallback((l: CountLine) => find(l)?.id ?? normalise(l.spoken), [find]);
   const [lines, setLines] = useState<CountLine[]>([]);
   const [name, setName] = useState("");
   const [typed, setTyped] = useState("");
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const stacks = useMemo<Stack[]>(() => lines.slice(0, 6).map((l) => { const p = matchProduct(l.spoken, PRODUCTS).product; return { id: idOf(l), label: nameOf(l).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? "#3a6ea5", counted: (l.quantity ?? 0) * (l.unit === "case" ? p?.packSize ?? 1 : 1), billed: 0 }; }), [lines]);
+  const stacks = useMemo<Stack[]>(() => lines.slice(0, 6).map((l) => { const p = find(l); return { id: idOf(l), label: nameOf(l).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? "#3a6ea5", counted: (l.quantity ?? 0) * (l.unit === "case" ? p?.packSize ?? 1 : 1), billed: 0 }; }), [lines, find, idOf, nameOf]);
   useWorld({ shot: "count", free: "left", stacks, hasBill: false });
 
   const hear = (text: string) => {

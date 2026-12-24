@@ -19,28 +19,18 @@ import { useLang } from "@/lib/i18n/local";
 import { useSpeaker } from "@/components/voice/useSpeaker";
 import { useWorld } from "@/components/world/store";
 import { useFeedback } from "@/components/useFeedback";
-import { addDelivery, alreadySaved, getBook, getServerBook, makeDelivery, pastRates, subscribe } from "@/lib/shop/book";
+import { addDelivery, alreadySaved, catalogue, getBook, getServerBook, makeDelivery, pastRates, subscribe } from "@/lib/shop/book";
 import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { margins, withPrices } from "@/lib/shop/profit";
 import { aboutBill, feedbackLine } from "@/lib/shop/feedback";
-import { PRODUCTS, SAMPLE_COUNT } from "@/lib/shop/sample";
+import { SAMPLE_COUNT } from "@/lib/shop/sample";
+import { shrink } from "@/components/app/photo";
 import { makeSlip, packSlip } from "@/lib/shop/slip";
 import { politeLine, resultLine } from "@/lib/speech/lines";
 
 const rupee = (n: number | null) => (n === null ? "?" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const COLOURS = ["#2d7a5f", "#7a4bb0", "#b4552b", "#3a6ea5"];
 const YES = /(^|\s)(haan|han|haa|yes|theek|हां|हाँ|ठीक)(?=\s|$|[.,।!])/i;
-
-async function shrink(file: Blob, longest = 1600, quality = 0.85): Promise<Blob> {
-  const image = await createImageBitmap(file, { imageOrientation: "from-image" });
-  const scale = Math.min(1, longest / Math.max(image.width, image.height));
-  const canvas = document.createElement("canvas");
-  canvas.width = Math.round(image.width * scale);
-  canvas.height = Math.round(image.height * scale);
-  canvas.getContext("2d")!.drawImage(image, 0, 0, canvas.width, canvas.height);
-  image.close();
-  return new Promise((done, fail) => canvas.toBlob((b) => (b ? done(b) : fail(new Error("photo"))), "image/jpeg", quality));
-}
 
 const asText = (b: Blob) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.onerror = fail; r.readAsDataURL(b); });
 
@@ -49,7 +39,6 @@ function NumberBox({ value, label, onChange }: { value: number | null; label: st
 }
 
 export default function Dukaan() {
-  const [products, setProducts] = useState(PRODUCTS);
   const [counts, setCounts] = useState<CountLine[]>([]);
   const [countDone, setCountDone] = useState(false);
   const [bill, setBill] = useState<Bill | null>(null);
@@ -65,6 +54,9 @@ export default function Dukaan() {
   const [saved, setSaved] = useState<number | null>(null);
   const [proof, setProof] = useState<string | null>(null);
   const book = useSyncExternalStore(subscribe, getBook, getServerBook);
+  const goods = catalogue(book);
+  const [packs, setPacks] = useState<Record<string, number | undefined>>({});
+  const products = useMemo(() => goods.map((p) => (p.id in packs ? { ...p, packSize: packs[p.id] } : p)), [goods, packs]);
   const { list: feedback } = useFeedback();
   const { speaking, say, quiet } = useSpeaker(persona === "silent");
 
@@ -147,7 +139,7 @@ export default function Dukaan() {
   };
 
   const finishCount = () => { setCountDone(true); if (bill) announce(counts, bill); };
-  const reset = () => { quiet(); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setProducts(PRODUCTS); };
+  const reset = () => { quiet(); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setPacks({}); };
   const setCount = (i: number, quantity: number | null) => { setSaved(null); setCounts((c) => c.map((l, k) => (k === i ? { ...l, quantity, unit: l.unit === "unknown" ? "piece" : l.unit } : l))); };
   const setLine = (i: number, change: Partial<BillLine>) => { setSaved(null); setBill((b) => b && { ...b, lines: b.lines.map((l, k) => (k === i ? { ...l, ...change } : l)) }); };
 
@@ -200,7 +192,7 @@ export default function Dukaan() {
 
       {waiting.map((c) => <div className="row lift" key={c.id}><div><b>{t("Helper ki ginti")}: {c.body.name}</b><small>{c.body.lines.map((l) => `${l.spoken} ${l.quantity ?? "?"}`).join(", ")}</small></div><button type="button" className="btn quiet" onClick={() => { setCounts(c.body.lines); setFrom(c.body.name); setCountDone(true); if (bill) announce(c.body.lines, bill); }}>{t("Yahi ginti lo")}</button></div>)}
 
-      {!counts.length && !bill && <div className="row"><div><b>{t("Pehli baar?")}</b><small>{t("Sample maal se poora kaam dekhiye.")}</small></div><button type="button" className="btn quiet" onClick={() => hear(SAMPLE_COUNT)}>{t("Sample ginti")}</button></div>}
+      {!counts.length && !bill && !book.own && <div className="row"><div><b>{t("Pehli baar?")}</b><small>{t("Sample maal se poora kaam dekhiye.")}</small></div><button type="button" className="btn quiet" onClick={() => hear(SAMPLE_COUNT)}>{t("Sample ginti")}</button></div>}
 
       {counts.length > 0 && !ready && (
         <section className="block"><h2>{t("Aapki ginti")}</h2>
@@ -232,7 +224,7 @@ export default function Dukaan() {
               );
             })}
           </tbody></table>
-          {askBox.map((f) => <label key={f.productId} className="field inline">{f.item}: {t("Ek dabbe mein kitne?")}<NumberBox label={`Pieces in one box of ${f.item}`} value={products.find((p) => p.id === f.productId)?.packSize ?? null} onChange={(n) => setProducts((all) => all.map((p) => (p.id === f.productId ? { ...p, packSize: n || undefined } : p)))} /></label>)}
+          {askBox.map((f) => <label key={f.productId} className="field inline">{f.item}: {t("Ek dabbe mein kitne?")}<NumberBox label={`Pieces in one box of ${f.item}`} value={products.find((p) => p.id === f.productId)?.packSize ?? null} onChange={(n) => setPacks((all) => ({ ...all, [f.productId!]: n || undefined }))} /></label>)}
           <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rupee(result.billTotal)}</dd></div><div className="big"><dt>{t("Jo maal aaya")}</dt><dd key={result.payable}>{rupee(result.payable)}</dd></div></dl>
           {eaten.map((m) => <p key={m.productId} className="note">{m.item}: {t("rate badha, munafa ghata")} {rupee(m.lost)}. {t("Ab ek par bachega")} {rupee(m.margin)}.</p>)}
           {result.payable === null && <p className="note">{t("Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.")}</p>}

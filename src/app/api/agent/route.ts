@@ -9,6 +9,7 @@ const Body = z.object({
   question: z.string().trim().min(1).max(400),
   past: z.array(z.object({ q: z.string().max(400), a: z.string().max(600) })).max(4),
   lang: z.string().refine(isLang),
+  items: z.array(z.string().max(60)).max(120).optional(),
   found: z.array(z.object({ tool: z.enum(TOOLS), facts: z.unknown(), sources: z.array(z.string().max(80)).max(20) })).max(10),
 });
 const str = { type: "STRING", nullable: true };
@@ -34,7 +35,7 @@ stock: pieces on record now (item). forecast: when an item will run out (item). 
 search_notes: search customer complaints and bill problems by meaning (query). brief: what needs doing now. profit: money earned on goods (period, or item for one piece). expiry: goods whose date is near (item). customer_orders: orders customers sent. day_report: the full account of today. how_to: how this app works, or one of exactly three shop rules: selling above MRP, UPI PIN, consumer helpline number (query: the question in simple Hinglish). Not for tax, GST, loans, weather or anything else: those get "answer" with empty text.
 Changes, which are only proposed and then confirmed by the owner:
 sell: goods sold now (lines, pay, customer when it goes on credit). When goods are named, always use sell with pay khata, even if only a number and "udhaar" are said: "Ramesh ko paanch Maggi udhaar di" is 5 pieces of Maggi, not rupees. credit: a customer took credit without naming any goods, or paid some back (customer, amount, direction took or paid). finished: an item has run out (item). shelf_count: the owner counted a shelf (item, amount). note_expiry: the owner says the date printed on goods (item, date as YYYY-MM-DD, or YYYY-MM when only a month is said).
-Screens: new_delivery: goods have arrived and must be counted. count_cash: count the cash drawer. call_supplier: phone a supplier. show_customers: customer messages.
+Screens: dashboard: charts and trends over weeks or months. new_delivery: goods have arrived and must be counted. count_cash: count the cash drawer. call_supplier: phone a supplier. show_customers: customer messages.
 Automation: automate starts a chain of steps (job): open_day the morning round; restock works out the order and writes supplier messages; reminders writes polite messages for old credit; clear_old lowers the price of goods that will expire; delivery_prep checks a supplier's record before counting (supplier); close_day closes the shop. Only when the owner tells you to DO the whole job ("order taiyar karo"). A question ("what should I order?") is a lookup, never automate.
 Rules:
 - Never state a figure that is not in the results. Never answer from general knowledge. If no lookup fits, return "answer" with empty text.
@@ -48,8 +49,8 @@ export async function POST(request: Request) {
   if (tooMany(request, "agent", 40)) return fail("Thoda rukiye.", 429);
   const body = Body.safeParse(await request.json().catch(() => null));
   if (!body.success || JSON.stringify(body.data.found).length > 9000) return fail("Sawaal nahi mila.", 400);
-  const { question, past, found, lang } = body.data;
+  const { question, past, found, lang, items } = body.data;
   const language = LANGS.find((l) => l[0] === lang)![2];
-  const step = await askJson("agent", [{ text: `${RULES}\nItems sold: ${PRODUCTS.map((p) => p.name).join(", ")}\nToday: ${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}\nEarlier turns: ${JSON.stringify(past)}\nResults so far: ${JSON.stringify(found)}${lang === "hinglish" || lang === "hi-IN" ? "" : `\nAn answer also has "own": the same sentences in simple spoken ${language}, in its usual script, with figures as 0-9 digits and product names in Latin letters.`}\nOwner's words: ${JSON.stringify(question)}` }], schema, (v) => Step.safeParse(v).data ?? null, 9_000);
+  const step = await askJson("agent", [{ text: `${RULES}\nItems sold: ${JSON.stringify(items ?? PRODUCTS.map((p) => p.name))}\nToday: ${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}\nEarlier turns: ${JSON.stringify(past)}\nResults so far: ${JSON.stringify(found)}${lang === "hinglish" || lang === "hi-IN" ? "" : `\nAn answer also has "own": the same sentences in simple spoken ${language}, in its usual script, with figures as 0-9 digits and product names in Latin letters.`}\nOwner's words: ${JSON.stringify(question)}` }], schema, (v) => Step.safeParse(v).data ?? null, 9_000);
   return step ? Response.json({ step: step.value, ms: step.ms }) : fail("The assistant is slow.", 502);
 }

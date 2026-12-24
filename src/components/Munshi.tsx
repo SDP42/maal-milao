@@ -1,6 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bar } from "@/components/app/Frame";
@@ -10,7 +11,7 @@ import Halo from "@/components/munshi/Halo";
 import { CallPanel, CashPanel, CustomersPanel, DuesPanel, HelperPanel, KhataPanel, OrdersPanel, plan, rs, SalesPanel, StockPanel, type CallDraft } from "@/components/munshi/Panels";
 import { ExpiryPanel, ProfitPanel, ReportPanel, RequestsPanel } from "@/components/munshi/MorePanels";
 import { Beam, JobRow, JobsPanel, Work } from "@/components/munshi/Work";
-import { useModel } from "@/components/munshi/useModel";
+import { useModel, waitText } from "@/components/munshi/useModel";
 import { useMunshi, type Mode } from "@/components/munshi/useMunshi";
 import { useFeedback } from "@/components/useFeedback";
 import { useWorld, type Bay, type Shot } from "@/components/world/store";
@@ -19,12 +20,11 @@ import { JOBS } from "@/lib/agent/jobs";
 import type { JobId, Panel, Tool } from "@/lib/agent/types";
 import { RTL } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
-import { dues, getBook, getServerBook, subscribe } from "@/lib/shop/book";
+import { catalogue, dues, getBook, getServerBook, subscribe } from "@/lib/shop/book";
 import { brief, daysTo } from "@/lib/shop/brief";
 import { atRisk, expiring } from "@/lib/shop/expiry";
 import { profit, withPrices } from "@/lib/shop/profit";
 import { dayReport, reportLine } from "@/lib/shop/report";
-import { PRODUCTS } from "@/lib/shop/sample";
 import { accounts, dayOf, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
 
@@ -36,7 +36,7 @@ const NONE: never[] = [];
 const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", expiry: "shelves", profit: "scale", requests: "door", report: "night", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
 const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper", profit: "Munafa", expiry: "Expiry", requests: "Grahak ke order", report: "Aaj ka hisaab", jobs: "Munshi ke kaam" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
-const LOOKED: Record<Tool, string> = { dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan" };
+const LOOKED: Record<Tool, string> = { dashboard: "dashboard", dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan" };
 const TRIES = ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha"];
 
 /** A side panel. It lights up when the conversation is about it, and opens on a tap. */
@@ -49,7 +49,8 @@ export default function Munshi() {
   const book = useSyncExternalStore(subscribe, getBook, getServerBook);
   const { list: feedback, code } = useFeedback();
   const inbox = useInbox();
-  const model = useModel();
+  const model = useModel(book);
+  const goods = catalogue(book);
   const { big } = usePrefs();
   const { lang, t, show } = useLang();
   const [now, setNow] = useState<Date | null>(null);
@@ -61,9 +62,9 @@ export default function Munshi() {
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => { const first = setTimeout(() => setNow(new Date()), 0); const every = setInterval(() => setNow(new Date()), 60_000); return () => { clearTimeout(first); clearInterval(every); }; }, []);
 
-  const shop: Shop = useMemo(() => ({ book, feedback, products: withPrices(book, PRODUCTS), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, feedback, model, now, inbox.counts.length, inbox.orders]);
-  const greeting = useMemo(() => (now ? brief(book, feedback, inbox.counts.length, PRODUCTS, now) : null), [book, feedback, inbox.counts.length, now]);
-  const onOpen = useCallback((panel: Panel | "delivery") => { if (panel === "delivery") router.push("/dukaan"); else { setDraft(null); setOpen(panel === "suppliers" ? "dues" : panel); } }, [router]);
+  const shop: Shop = useMemo(() => ({ book, feedback, products: withPrices(book, goods), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, goods, feedback, model, now, inbox.counts.length, inbox.orders]);
+  const greeting = useMemo(() => (now ? brief(book, feedback, inbox.counts.length, goods, now) : null), [book, goods, feedback, inbox.counts.length, now]);
+  const onOpen = useCallback((panel: Panel | "delivery" | "dashboard") => { if (panel === "delivery") router.push("/dukaan"); else if (panel === "dashboard") router.push("/dashboard"); else { setDraft(null); setOpen(panel === "suppliers" ? "dues" : panel); } }, [router]);
   const m = useMunshi({ shop, greeting, onOpen });
 
   const run = (id: JobId) => { setOpen(null); void m.runJob(JOBS[id](null)); };
@@ -71,8 +72,8 @@ export default function Munshi() {
   const at = m.live?.steps.findIndex((s) => s.state === "now" || s.state === "ask") ?? -1;
   const hot = m.talk?.reply.panel ?? null;
   const lit = m.talk?.reply.lit ?? null;
-  const shelf = useMemo(() => stock(book, PRODUCTS), [book]);
-  const bays: Bay[] = useMemo(() => shelf.map((s) => { const p = PRODUCTS.find((x) => x.id === s.productId)!; return { id: p.id, label: p.name.replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p.color, pieces: s.pieces, finished: !s.pieces }; }), [shelf]);
+  const shelf = useMemo(() => stock(book, goods), [book, goods]);
+  const bays: Bay[] = useMemo(() => shelf.map((s) => { const p = goods.find((x) => x.id === s.productId)!; return { id: p.id, label: p.name.replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p.color, pieces: s.pieces, finished: !s.pieces }; }), [shelf, goods]);
   useWorld({ shot: open ? SHOTS[open] ?? "desk" : going && hot ? SHOTS[hot] ?? "desk" : lit ? "shelves" : "desk", free: "middle", stacks: NONE, hasBill: false, bays, lit });
   useEffect(() => { if (open) sheet.current?.focus(); }, [open]);
   useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
@@ -87,14 +88,14 @@ export default function Munshi() {
   const tiles: { id: Open | "delivery"; name: string; now: string }[] = [
     { id: "delivery", name: "Nayi delivery", now: t("Gino, bill milao, phir paise") },
     { id: "sales", name: "Bikri likho", now: d?.sales ? `${d.sales} ${t("bikri aaj")}` : t("Abhi khaali") },
-    { id: "orders", name: "Order banao", now: model ? `${items} ${t("cheezein kam")}` : t("Andaaza ban raha hai") },
+    { id: "orders", name: "Order banao", now: model ? `${items} ${t("cheezein kam")}` : t(waitText(book)) },
     { id: "call", name: "Supplier ko phone", now: inbox.replies.length ? `${inbox.replies.length} ${t("jawab aaye")}` : t("AI baat karegi") },
     { id: "customers", name: "Grahak ki awaaz", now: `${feedback.length} ${t("baatein")}` },
     { id: "helper", name: "Helper", now: inbox.counts.length ? `${inbox.counts.length} ${t("ginti ruki hai")}` : t("Apne phone se ginega") },
     { id: "cash", name: "Cash milao", now: book.cash?.[0] && now && dayOf(book.cash[0].at) === dayOf(now) ? t("Aaj ho gaya") : t("Dukaan band karte waqt") },
   ];
   const report = useMemo(() => dayReport(shop), [shop]);
-  const risk = useMemo(() => (now ? atRisk(expiring(book, PRODUCTS, model, now)).length : 0), [book, model, now]);
+  const risk = useMemo(() => (now ? atRisk(expiring(book, goods, model, now)).length : 0), [book, goods, model, now]);
   const waiting = inbox.orders.filter((o) => !book.closed?.includes(o.id)).length;
   const earned = now ? profit(book, [dayOf(now)]) : null;
   tiles.splice(3, 0, { id: "requests", name: "Grahak ke order", now: waiting ? `${waiting} ${t("order taiyar karne hain")}` : t("Abhi khaali") });
@@ -127,7 +128,7 @@ export default function Munshi() {
         {m.live && <Work live={m.live} onStop={m.halt} onClose={m.clearLive} />}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} aria-label={t("Likhkar poochhiye")} placeholder={t("Likhkar poochhiye")} /><button className="btn light small" disabled={!typed.trim() || m.mode === "thinking"}>{t("Poochho")}</button></form>
         {!m.live && !m.pending && <JobRow onRun={run} />}
-        {!m.live && !m.pending && <ul className="tries-row">{!m.talk && TRIES.map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li></ul>}
+        {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? TRIES.slice(0, 1) : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}
         {eleven === "ready" && !going && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
         {eleven === "on" && <Live m={m} onOver={() => setEleven("ready")} />}
         {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.")}</p>}
@@ -135,8 +136,8 @@ export default function Munshi() {
 
       <div className="right">
         <Side hot={hot === "stock" || hot === "orders"} title={t("Pehle kya khatam hoga")} onOpen={() => setOpen("stock")}>
-          {!model && <p className="wait">{t("Andaaza ban raha hai")}</p>}
-          <ul className="fuel">{soon.map((o) => <li key={o.productId} data-lit={lit === o.productId || undefined}><span>{o.item}</span><b>{!o.pieces ? t("Khatam") : o.days === 0 ? t("Aaj tak") : o.days === null ? "14+" : `~${o.days} ${t("din")}`}</b><i style={{ width: `${Math.min(100, ((o.days ?? 14) / 14) * 100)}%` }} /></li>)}</ul>
+          {!model && <p className="wait">{t(waitText(book))}</p>}
+          <ul className="fuel">{soon.map((o) => <li key={o.productId} data-lit={lit === o.productId || undefined}><span>{o.item}</span><b>{!o.pieces ? t("Khatam") : o.days === 0 ? t("Aaj tak") : o.days === null ? "14+" : `~${o.days} ${t("din")}`}</b><i style={{ width: `${Math.min(100, ((o.days ?? 14) / 14) * 100)}%` }} /></li>)}{!soon.length && book.own && [...shelf].sort((a, b) => a.pieces - b.pieces).slice(0, 4).map((s) => <li key={s.productId}><span>{s.item}</span><b>{s.pieces || t("Khatam")}</b></li>)}</ul>
         </Side>
         <Side hot={hot === "dues" || hot === "suppliers"} title={t("Supplier ko dena")} onOpen={() => setOpen("dues")}>
           <p className="fig-big" key={total(due)}>{rs(total(due))}</p>
@@ -159,7 +160,7 @@ export default function Munshi() {
         {open === "profit" && <ProfitPanel shop={shop} />}
         {open === "expiry" && <ExpiryPanel shop={shop} />}
         {open === "requests" && <RequestsPanel shop={shop} code={code} />}
-        {open === "report" && <ReportPanel shop={shop} onSay={() => m.speak(reportLine(report, (item) => { const p = PRODUCTS.find((x) => x.name === item); return p ? hindiName(p) : item; }))} />}
+        {open === "report" && <ReportPanel shop={shop} onSay={() => m.speak(reportLine(report, (item) => { const p = goods.find((x) => x.name === item); return p ? hindiName(p) : item; }))} />}
         {open === "jobs" && <JobsPanel runs={book.runs ?? []} onRun={run} />}
         {open === "call" && <CallPanel shop={shop} draft={draft} onSay={m.rehearse} />}
       </div>}

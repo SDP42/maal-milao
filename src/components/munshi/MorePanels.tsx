@@ -78,7 +78,7 @@ export function RequestsPanel({ shop, code }: { shop: Shop; code: string | null 
           <p className="grand">{rs(total)}{lost && " +"}</p><div className="acts">{([["cash", "Cash"], ["upi", "UPI"], ["khata", "Udhaar"]] as [Pay, string][]).map(([id, name]) => <button key={id} type="button" className={`btn small ${id === "cash" ? "main" : "quiet"}`} disabled={!total} onClick={() => give(o, id)}>{t(name)}</button>)}<button type="button" className="link" onClick={() => close(o.id)}>{t("Hatao")}</button></div></div>); })}</div>
       <p role="status">{note && t(note)}</p>
       <p className="fine">{t("Grahak QR scan karke bolta hai ki kya chahiye. Bikri tabhi likhi jati hai jab aap saamaan de kar cash, UPI ya udhaar dabate hain.")}</p>
-      {code && <a className="btn quiet small" href={`/bolo/${code}`} target="_blank" rel="noreferrer">{t("Grahak ka page dekho")}</a>}
+      {code && <a className="btn quiet small" href={`/bolo/${code}${shop.book.own ? "#apni" : ""}`} target="_blank" rel="noreferrer">{t("Grahak ka page dekho")}</a>}
     </div>
   );
 }

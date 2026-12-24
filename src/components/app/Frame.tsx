@@ -1,13 +1,26 @@
 "use client";
 
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { useSyncExternalStore, type ReactNode } from "react";
+import { getBook, getServerBook, hasOwn, subscribe, switchShop, type Which } from "@/lib/shop/book";
 import { PERSONAS, type Persona } from "@/lib/speech/lines";
 import { isLang, LANGS } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { setPrefs, usePrefs } from "./prefs";
 
-const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"]] as const;
+const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"], ["/dashboard", "Dashboard"]] as const;
+
+/** The sample shop and the owner's own shop live side by side on this phone. */
+function Shops() {
+  const { t } = useLang();
+  const book = useSyncExternalStore(subscribe, getBook, getServerBook);
+  const mine = useSyncExternalStore(subscribe, hasOwn, () => false);
+  // A full load, so nothing from one shop stays on screen in the other.
+  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+  const go = (to: Which) => { switchShop(to); location.assign("/aaj"); };
+  return <fieldset className="shops"><legend>{t("Kaun si dukaan?")}</legend><p><b>{book.own?.name ?? t("Namoona dukaan")}</b></p>
+    <div className="acts">{book.own ? <button type="button" className="btn quiet small" onClick={() => go("sample")}>{t("Namoona dukaan")}</button> : mine && <button type="button" className="btn quiet small" onClick={() => go("own")}>{t("Apni dukaan kholo")}</button>}<Link className="btn quiet small" href="/shuru">{t(mine ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></div></fieldset>;
+}
 
 function Settings() {
   const prefs = usePrefs();
@@ -18,6 +31,7 @@ function Settings() {
         <fieldset><legend>Kaise bolun?</legend>
           {(Object.keys(PERSONAS) as Persona[]).map((id) => <label key={id}><input type="radio" name="voice" checked={prefs.voice === id} onChange={() => setPrefs({ voice: id })} /><span><b>{PERSONAS[id].name}</b>{PERSONAS[id].note}</span></label>)}
         </fieldset>
+        <Shops />
         <label className="switch"><input type="checkbox" checked={prefs.big} onChange={(e) => setPrefs({ big: e.target.checked })} /><span>Bade akshar</span></label>
       </div>
     </details>

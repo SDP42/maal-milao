@@ -3,12 +3,13 @@
 import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import { orderText, records, type Order } from "@/lib/shop/brief";
-import { dues, incoming, pay, undoPay, type Pay } from "@/lib/shop/book";
+import { dues, getBook, incoming, pay, suppliersOf, undoPay, type Pay } from "@/lib/shop/book";
 import { KIND_NAMES } from "@/lib/shop/feedback";
 import { ANSWERS, type Inbox } from "@/lib/shop/inbox";
 import { accounts, addCredit, addSale, closeCash, dayOf, saleTotal, setShelf, stock, today, undo } from "@/lib/shop/till";
 import { outlook, type Shop } from "@/lib/agent/tools";
 import { MODEL_NAMES } from "@/lib/ml/forecast";
+import { waitText } from "./useModel";
 import { useLang } from "@/lib/i18n/local";
 
 export const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -79,13 +80,14 @@ export function StockPanel({ shop }: { shop: Shop }) {
       <ul className="lines">{counts.map((s) => {
         const o = rows.find((r) => r.productId === s.productId);
         const n = Number(draft[s.productId]);
-        return <li key={s.productId} data-on={shown === s.productId || undefined}><button type="button" className="pick" onClick={() => setPick(s.productId)}><b>{s.item}</b><small>{!o ? t("Andaaza ban raha hai") : o.days === null ? t("Do hafte se zyada chalega") : !s.pieces ? t("Khatam") : o.days === 0 ? t("Aaj khatam ho sakta hai") : `~${o.days} ${t("din chalega")}`}</small></button>
+        return <li key={s.productId} data-on={shown === s.productId || undefined}><button type="button" className="pick" onClick={() => setPick(s.productId)}><b>{s.item}</b><small>{!o ? t(waitText(shop.book)) : o.days === null ? t("Do hafte se zyada chalega") : !s.pieces ? t("Khatam") : o.days === 0 ? t("Aaj khatam ho sakta hai") : `~${o.days} ${t("din chalega")}`}</small></button>
           <form className="inline-form" onSubmit={(e) => { e.preventDefault(); if (draft[s.productId] && Number.isInteger(n) && n >= 0 && setShelf(s.productId, n)) setDraft((d) => ({ ...d, [s.productId]: "" })); }}><input type="number" min={0} inputMode="numeric" className="num" aria-label={`${s.item}: ${t("Shelf ki ginti")}`} placeholder={String(s.pieces)} value={draft[s.productId] ?? ""} onChange={(e) => setDraft((d) => ({ ...d, [s.productId]: e.target.value }))} />{draft[s.productId] && <button className="btn quiet small">{t("Sahi karo")}</button>}</form></li>;
       })}</ul>
       <div><h3>{t("Agle 14 din ki bikri ka andaaza")}</h3>
         <p>{counts.find((s) => s.productId === shown)?.item}</p>
         {curve ? <div className="curve" role="img" aria-label={curve.daily.map((d) => d.toFixed(1)).join(", ")}>{curve.daily.map((d, i) => <i key={i} style={{ height: `${(d / top) * 100}%` }} title={d.toFixed(1)} />)}</div> : <p>{t("Seekh rahi hoon")}</p>}
-        {m && <p className="fine">{t("Phone par hi seekha gaya model")}: {MODEL_NAMES[m.winner]}. {t("Aakhri 21 din chhupakar jaancha: hafte ke andaaze mein galti")} {(m.test[m.winner].weekWape * 100).toFixed(1)}%. {t("Bikri ka itihaas namoona hai, asli dukaan ka nahi.")}</p>}
+        {m && m.averageOf && <p className="fine">{t("Aapki apni bikri ka ausat, itne din ka")}: {m.averageOf}</p>}
+        {m?.winner && m.test && <p className="fine">{t("Phone par hi seekha gaya model")}: {MODEL_NAMES[m.winner]}. {t("Aakhri 21 din chhupakar jaancha: hafte ke andaaze mein galti")} {(m.test[m.winner].weekWape * 100).toFixed(1)}%. {!shop.book.own && t("Bikri ka itihaas namoona hai, asli dukaan ka nahi.")}</p>}
       </div>
     </div>
   );
@@ -126,7 +128,7 @@ export function OrdersPanel({ shop, onCall }: { shop: Shop; onCall: (supplier: s
   const { t } = useLang();
   const [edit, setEdit] = useState<Record<string, number>>({});
   const list = useMemo(() => plan(shop), [shop]).map((o) => ({ ...o, lines: o.lines.map((l) => ({ ...l, pieces: edit[l.item] ?? l.pieces })) }));
-  if (!list.length) return <p>{t(shop.model ? "Is hafte ka maal kaafi hai." : "Andaaza ban raha hai")}</p>;
+  if (!list.length) return <p>{t(shop.model ? "Is hafte ka maal kaafi hai." : waitText(shop.book))}</p>;
   return <div className="split">{list.map((o) => <div key={o.supplier}><h3>{o.known ? o.supplier : t("Supplier abhi tay nahi")}</h3>
     <ul className="lines">{o.lines.map((l) => <li key={l.item}><span>{l.item}<small>{l.why === "" ? "" : l.why === "0" ? t("Khatam") : `~${l.why} ${t("din chalega")}`}</small></span><Step name={l.item} value={l.pieces} onChange={(n) => setEdit((e) => ({ ...e, [l.item]: n }))} /></li>)}</ul>
     <div className="acts"><a className="btn main small" target="_blank" rel="noreferrer" href={`https://wa.me/?text=${encodeURIComponent(orderText(o))}`}>{t("WhatsApp par bhejo")}</a><button type="button" className="btn quiet small" onClick={() => onCall(o.supplier, `Yeh maal chahiye: ${o.lines.filter((l) => l.pieces > 0).map((l) => `${l.item} ${l.pieces}`).join(", ")}.`)}>{t("Phone lagao")}</button></div></div>)}
@@ -170,7 +172,7 @@ export function CashPanel({ shop }: { shop: Shop }) {
 export function HelperPanel({ inbox }: { inbox: Inbox & { countCode: string | null } }) {
   const { t } = useLang();
   const [copied, setCopied] = useState(false);
-  const link = inbox.countCode ? `/gino/${inbox.countCode}` : null;
+  const link = inbox.countCode ? `/gino/${inbox.countCode}${getBook().own ? "#apni" : ""}` : null;
   return (
     <div className="split">
       <div><h3>{t("Helper ki ginti")}</h3>{!inbox.counts.length && <p>{t("Abhi koi ginti nahi aayi.")}</p>}
@@ -187,7 +189,7 @@ interface Said { who: "agent" | "supplier"; text: string }
 const LIVE = new Set(["initiated", "in-progress", "processing"]);
 export function CallPanel({ shop, draft, onSay }: { shop: Shop; draft: CallDraft | null; onSay: (text: string) => void }) {
   const { t } = useLang();
-  const suppliers = [...new Set(shop.book.deliveries.map((d) => d.supplier))];
+  const suppliers = suppliersOf(shop.book);
   const [supplier, setSupplier] = useState(draft?.supplier ?? suppliers[0] ?? "");
   const [message, setMessage] = useState(draft?.message ?? "Kal ki delivery kab tak aayegi?");
   const [line, setLine] = useState<{ ready: boolean; people: string[] } | null>(null);

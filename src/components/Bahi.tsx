@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
@@ -13,11 +14,10 @@ import Orb from "@/components/voice/Orb";
 import { useRecorder } from "@/components/voice/useRecorder";
 import { useSpeaker } from "@/components/voice/useSpeaker";
 import { answer, planOffline, type Answer, type Plan } from "@/lib/shop/ask";
-import { dues, getBook, getServerBook, incoming, owed, pay, resetBook, setFinished, subscribe, undoPay, type Delivery } from "@/lib/shop/book";
+import { catalogue, dues, getBook, getServerBook, incoming, owed, pay, resetBook, setFinished, subscribe, undoPay, type Delivery } from "@/lib/shop/book";
 import { records } from "@/lib/shop/brief";
 import { KIND_NAMES } from "@/lib/shop/feedback";
 import { matchProduct } from "@/lib/engine/match";
-import { PRODUCTS } from "@/lib/shop/sample";
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
@@ -39,6 +39,7 @@ function BillCard({ d, due }: { d: Delivery; due: number }) {
 
 export default function Bahi() {
   const book = useSyncExternalStore(subscribe, getBook, getServerBook);
+  const own = !!book.own;
   const { list: feedback, code, saved } = useFeedback();
   const { voice } = usePrefs();
   const { speaking, say, quiet } = useSpeaker(voice === "silent");
@@ -56,11 +57,11 @@ export default function Bahi() {
 
   useEffect(() => {
     if (!code) return;
-    const link = `${location.origin}/bolo/${code}`;
+    const link = `${location.origin}/bolo/${code}${own ? "#apni" : ""}`;
     let live = true;
     void import("qrcode").then(async (q) => { const svg = await q.toString(link, { type: "svg", margin: 1, color: { dark: "#14211f", light: "#ffffff" } }); if (live) setQr({ svg, link }); });
     return () => { live = false; };
-  }, [code]);
+  }, [code, own]);
 
   const ask = async (text: string) => {
     setQuestion(text);
@@ -72,9 +73,9 @@ export default function Bahi() {
       const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: text }) });
       if (r.ok) plan = (await r.json()).plan;
     } catch { /* the word check above still works offline */ }
-    const found = answer(plan, getBook(), PRODUCTS);
+    const found = answer(plan, getBook(), catalogue(getBook()));
     // The shelf that the answer is about lights up.
-    setLit(plan.item ? matchProduct(plan.item, PRODUCTS).product?.id ?? null : null);
+    setLit(plan.item ? matchProduct(plan.item, catalogue(getBook())).product?.id ?? null : null);
     setReply(found);
     setBusy(false);
     void say(found);
@@ -95,7 +96,7 @@ export default function Bahi() {
       <h1>Bahi se poochiye.</h1>
       <Orb state={recording ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle"} level={level} onPress={() => { if (recording) stop(); else { quiet(); void start(); } }} label="Dabaiye aur poochiye" />
       <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim() && !busy) { quiet(); void ask(typed); setTyped(""); } }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} placeholder="Ya likhiye" aria-label="Type your question" /><button className="btn quiet">Poocho</button></form>
-      {!reply && <div className="tries">{TRY.map((t) => <button key={t} type="button" className="link" disabled={busy} onClick={() => { quiet(); void ask(t); }}>{t}</button>)}</div>}
+      {!reply && !own && <div className="tries">{TRY.map((t) => <button key={t} type="button" className="link" disabled={busy} onClick={() => { quiet(); void ask(t); }}>{t}</button>)}</div>}
       {note && <p className="note" role="alert">{note}</p>}
       {reply && <div className="answer" role="status"><p className="q">“{question}”</p><p className="a">{reply.show}</p>
         {reply.sources.length > 0 && <div className="proof"><span>Saboot</span>{[...new Set(reply.sources)].map((id) => { const d = book.deliveries.find((x) => x.id === id); return d && <button key={id} type="button" className="link" onClick={() => open(id)}>Bill {d.billNumber ?? d.supplier}</button>; })}</div>}</div>}
@@ -129,7 +130,7 @@ export default function Bahi() {
         {!saved && <p className="note">Demo: grahak ki baatein abhi thodi der hi rehti hain. Database judna baaki hai.</p>}
         <ul className="voices">{feedback.map((f) => <li key={f.id}><p>“{f.text}”</p><small>{KIND_NAMES[f.kind]}{f.item && `, ${f.item}`}{f.sample && ", sample"}</small></li>)}</ul>
       </section>}
-      <p className="fine">Bill aur hisaab isi phone mein rehte hain. Browser ka data saaf karne par mit jayenge. <button type="button" className="link" onClick={() => { if (confirm("Aapke likhe sab bill hat jayenge aur sample wapas aayega. Theek hai?")) resetBook(); }}>Sample par wapas</button></p>
+      <p className="fine">Bill aur hisaab isi phone mein rehte hain. Browser ka data saaf karne par mit jayenge. {own ? <Link className="link" href="/shuru">Saamaan jodo</Link> : <button type="button" className="link" onClick={() => { if (confirm("Aapke likhe sab bill hat jayenge aur sample wapas aayega. Theek hai?")) resetBook(); }}>Sample par wapas</button>}</p>
     </Frame>
   );
 }
