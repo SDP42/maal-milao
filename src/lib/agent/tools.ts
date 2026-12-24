@@ -8,6 +8,9 @@ import { brief } from "@/lib/shop/brief";
 import { atRisk, expiring, toDate } from "@/lib/shop/expiry";
 import { margins, profit } from "@/lib/shop/profit";
 import { dayReport, reportLine } from "@/lib/shop/report";
+import { cashAhead, eventPlans, payFirst, slow } from "@/lib/shop/ahead";
+import { advise } from "@/lib/shop/advice";
+import { canClaim, openClaims } from "@/lib/shop/care";
 import type { CustomerOrder, Post } from "@/lib/shop/inbox";
 import { GUIDE } from "./guide";
 import type { Feedback, Kind } from "@/lib/shop/feedback";
@@ -197,6 +200,41 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
       const id = await guide?.(call.query ?? "");
       const g = GUIDE.find((x) => x.id === id);
       return g ? found({ hi: g.hi, show: g.show }, { answer: g.show }, null, [{ id: `guide-${g.id}`, label: g.source ? `${g.title}: ${g.source}` : g.title }]) : none(tool);
+    }
+    case "events": {
+      const all = eventPlans(shop, 45);
+      const next = all.find((e) => !e.long && e.items.some((i) => i.order > 0)) ?? all.find((e) => !e.long) ?? all[0];
+      if (!next) return found({ hi: "डेढ़ महीने में कोई बड़ा त्योहार नहीं लिखा है।", show: "Dedh mahine mein koi bada tyohaar nahi likha hai." }, { events: 0 }, null);
+      const buy = next.items.filter((i) => i.order > 0).slice(0, 3);
+      const src = [{ id: `event-${next.event.id}`, label: `${next.event.name}, ${next.event.start}` }];
+      const when = next.days <= 0 ? { hi: T`${next.event.name_hi} अभी चल रहा है।`, show: `${next.event.name} abhi chal raha hai.` } : { hi: T`${next.event.name_hi} ${next.days} दिन में है।`, show: `${next.event.name} ${next.days} din mein hai.` };
+      return found(buy.length ? { hi: T`${when.hi} अंदाज़े से ${J(buy.map((i) => T`${hindiName(products.find((p) => p.id === i.productId)!)} ${i.order}`))} मंगाइए।`, show: `${when.show} Andaaze se ${buy.map((i) => `${i.item} ${i.order}`).join(", ")} mangaiye.` } : when,
+        all.slice(0, 6).map((e) => ({ name: e.event.name, date: e.event.start, days: e.days, buy: e.items.filter((i) => i.order > 0).map((i) => ({ item: i.item, pieces: i.order })), not_kept: e.missing })), buy.length ? "orders" : null, src, null, buy[0]?.productId ?? null);
+    }
+    case "advice": {
+      const list = advise(shop).slice(0, 3);
+      if (!list.length) return found({ hi: "अभी कोई ज़रूरी काम नहीं दिखता।", show: "Abhi koi zaroori kaam nahi dikhta." }, { advice: 0 }, null);
+      return found({ hi: J(list.slice(0, 2).map((a) => a.say.hi), " "), show: list.slice(0, 2).map((a) => a.say.show).join(" ") }, list.map((a) => a.say.show), null, [{ id: "advice", label: "Bahi aur andaaza" }]);
+    }
+    case "money_ahead": {
+      const c = cashAhead(shop);
+      const first = payFirst(shop)[0];
+      if (!c) return none(tool, { hi: "पहले बताइए अभी हाथ में कितना पैसा है। वह आगे का हिसाब पन्ने पर लिख दीजिए।", show: "Pehle bataiye abhi haath mein kitna paisa hai. Woh Aage ka hisaab panne par likh dijiye." });
+      const pay = first ? { hi: T` पहले ${first.supplier} को ${first.amount} रुपये दीजिए।`, show: ` Pehle ${first.supplier} ko ${rs(first.amount)} dijiye.` } : { hi: "", show: "" };
+      const n = c.short ? Math.round((Date.parse(c.short.day) - Date.parse(dayOf(shop.now))) / 86_400_000) : 0;
+      return found(c.short ? { hi: T`अंदाज़ा है, ${n} दिन में ${-c.lowest.left} रुपये तक कम पड़ेंगे।${pay.hi}`, show: `Andaaza hai, ${n} din mein ${rs(-c.lowest.left)} tak kam padenge.${pay.show}` } : { hi: T`अंदाज़ा है, दो हफ़्ते पैसे पूरे पड़ेंगे।${pay.hi}`, show: `Andaaza hai, do hafte paise poore padenge.${pay.show}` }, { lowest: c.lowest, short: c.short, first }, "dues", [{ id: "cash", label: "Haath ka paisa aur andaaza" }]);
+    }
+    case "slow_stock": {
+      const all = slow(shop);
+      if (!all.length) return found({ hi: "कोई माल डेढ़ महीने से ज़्यादा का नहीं है।", show: "Koi maal dedh mahine se zyada ka nahi hai." }, { slow: 0 }, "stock", [{ id: "forecast", label: "Bikri ka andaaza" }]);
+      const s = all[0];
+      return found({ hi: T`${all.length} चीज़ें धीरे बिक रही हैं। सबसे ज़्यादा ${hindiName(products.find((p) => p.id === s.productId)!)}, ${s.spare} फालतू हैं।`, show: `${all.length} cheezein dheere bik rahi hain. Sabse zyada ${s.item}, ${s.spare} faltu hain.` }, all, "stock", [{ id: "forecast", label: "Bikri ka andaaza" }], null, s.productId);
+    }
+    case "claims": {
+      const open = openClaims(book, call.supplier);
+      if (open.length) return found({ hi: T`${open.length} क्लेम बाकी हैं। पहला ${open[0].supplier} से, ${open[0].pieces} ${hindiName(products.find((p) => p.id === open[0].productId) ?? { id: "", name: open[0].item, aliases: [], color: "", shape: "box" })}।`, show: `${open.length} claim baaki hain. Pehla ${open[0].supplier} se, ${open[0].pieces} ${open[0].item}.` }, open, "expiry", [{ id: "claims", label: "Likhe hue claim" }]);
+      const can = canClaim(shop)[0];
+      return found(can ? { hi: T`कोई क्लेम बाकी नहीं है। पर ${hindiName(products.find((p) => p.id === can.productId)!)} ${can.pieces} के लिए ${can.supplier} से कह सकते हैं।`, show: `Koi claim baaki nahi hai. Par ${can.item} ${can.pieces} ke liye ${can.supplier} se keh sakte hain.` } : { hi: "सप्लायर से कोई क्लेम बाकी नहीं है।", show: "Supplier se koi claim baaki nahi hai." }, { open: 0, can }, "expiry", [{ id: "claims", label: "Likhe hue claim" }]);
     }
     case "automate": return call.job
       ? found({ hi: "ठीक है, शुरू करती हूं।", show: "Theek hai, shuru karti hoon." }, {}, null, [], { do: "run", job: call.job, supplier: call.supplier })

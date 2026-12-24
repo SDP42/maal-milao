@@ -1,13 +1,13 @@
 import { z } from "zod";
 import type { Line } from "@/lib/speech/lines";
 
-export const READS = ["dues", "last_rate", "last_delivery", "problems", "stock", "forecast", "order_plan", "sales", "khata", "search_notes", "brief", "profit", "expiry", "customer_orders", "day_report", "how_to"] as const;
+export const READS = ["dues", "last_rate", "last_delivery", "problems", "stock", "forecast", "order_plan", "sales", "khata", "search_notes", "brief", "profit", "expiry", "customer_orders", "day_report", "how_to", "events", "advice", "money_ahead", "slow_stock", "claims"] as const;
 export const WRITES = ["sell", "credit", "finished", "shelf_count", "note_expiry"] as const;
 export const OPENS = ["new_delivery", "dashboard", "count_cash", "call_supplier", "show_customers", "automate"] as const;
 export const TOOLS = [...READS, ...WRITES, ...OPENS] as const;
 export type Tool = (typeof TOOLS)[number];
 
-export const JOB_IDS = ["open_day", "restock", "reminders", "clear_old", "delivery_prep", "close_day"] as const;
+export const JOB_IDS = ["open_day", "restock", "reminders", "clear_old", "delivery_prep", "close_day", "festival_prep", "money_plan", "stop_leaks"] as const;
 export type JobId = (typeof JOB_IDS)[number];
 
 const text = z.string().max(120).nullish().transform((v) => v || null);

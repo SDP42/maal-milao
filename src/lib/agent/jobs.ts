@@ -1,5 +1,8 @@
 
-import { T } from "@/lib/i18n/say";
+import { J, T } from "@/lib/i18n/say";
+import { cashAhead, eventPlans, slow } from "@/lib/shop/ahead";
+import { broughtBy, canClaim, claimText, countToday, openClaims, unconfirmed } from "@/lib/shop/care";
+import { CATEGORY } from "@/lib/shop/events";
 import { dues, TOLD, type Run } from "@/lib/shop/book";
 import { atRisk, expiring } from "@/lib/shop/expiry";
 import { margins, profit } from "@/lib/shop/profit";
@@ -136,11 +139,56 @@ const prepare = (supplier: string | null): Job => ({
   steps: [
     look("Pichhle farak dekhna", { tool: "problems", supplier }),
     look("Baaki dena dekhna", { tool: "dues", supplier }),
+    look("Purane claim dekhna", { tool: "claims", supplier }, (s) => count(openClaims(s.book, supplier).length, "baaki")),
     { name: "Ginti kholna", run: () => ({ say: plain("अब माल गिनिए, मैं बिल से मिलाऊंगी।", "Ab maal giniye, main bill se milaungi."), result: "Ginti shuru", go: "delivery" }) },
   ],
 });
 
-export const JOBS: Record<JobId, (supplier: string | null) => Job> = { open_day: openDay, restock, reminders, clear_old: clearOld, delivery_prep: prepare, close_day: closeDay };
+/** From the calendar to a message for each supplier. */
+const festivalPrep = (): Job => {
+  const next = (shop: Shop) => eventPlans(shop, 45).find((e) => !e.long && e.items.some((i) => i.order > 0)) ?? null;
+  const none = (): Out => ({ say: plain("आने वाले त्योहार के लिए माल काफ़ी है।", "Aane wale tyohaar ke liye maal kaafi hai."), result: "Zaroorat nahi" });
+  return { id: "festival_prep", name: "Tyohaar ki taiyari", about: "Calendar se supplier ke message tak",
+    start: plain("ठीक है, आने वाला त्योहार देखती हूं।", "Theek hai, aane wala tyohaar dekhti hoon."),
+    steps: [
+      look("Tyohaar dekhna", { tool: "events" }, (s) => next(s)?.event.name ?? "Koi nahi"),
+      { name: "Zyada kitna bikega, jodna", run: (shop) => { needModel(shop); const e = next(shop); if (!e) return none(); const extra = e.items.reduce((n, i) => n + Math.max(0, i.extra), 0);
+        return { say: { hi: T`आपकी योजना से करीब ${extra} पीस ज़्यादा बिकेंगे। यह मानी हुई बढ़त है, इसे आप बदल सकते हैं।`, show: `Aapki yojana se kareeb ${extra} piece zyada bikenge. Yeh maani hui badhat hai, ise aap badal sakte hain.` }, result: `+${extra}`, panel: "orders" }; } },
+      { name: "Jo dukaan mein nahi hai", run: (shop) => { const e = next(shop); if (!e?.missing.length) return { say: plain("ज़रूरी तरह का माल दुकान में है।", "Zaroori tarah ka maal dukaan mein hai."), result: "Koi nahi" };
+        const names = e.missing.slice(0, 3).map((c) => CATEGORY[c] ?? c).join(", "); return { say: { hi: T`लोग ${names} भी खरीदते हैं, जो आपकी लिस्ट में नहीं है।`, show: `Log ${names} bhi khareedte hain, jo aapki list mein nahi hai.` }, result: names }; } },
+      { name: "Message likhna", run: (shop) => { needModel(shop); const e = next(shop); if (!e) return none();
+        const groups = new Map<string, string[]>(); for (const i of e.items.filter((x) => x.order > 0)) { const who = broughtBy(shop.book, i.productId)?.supplier ?? "Supplier nahi pata"; groups.set(who, [...(groups.get(who) ?? []), `${i.item}: ${i.order}`]); }
+        const ready = [...groups].map(([label, lines]) => ({ label, text: `Namaste${label === "Supplier nahi pata" ? "" : ` ${label}`}, ${e.event.name} ke liye yeh maal ${e.late ? "jaldi" : `${e.orderBy} tak`} chahiye:\n${lines.join("\n")}\nDhanyavaad.` }));
+        return { say: { hi: T`${ready.length} ऑर्डर तैयार हैं। देखकर भेज दीजिए।`, show: `${ready.length} order taiyar hain. Dekhkar bhej dijiye.` }, result: `${ready.length} message taiyar`, panel: "orders", ready }; } },
+    ] };
+};
+
+const moneyPlan = (): Job => ({
+  id: "money_plan", name: "Paise ka plan", about: "Do hafte ka paisa, kise pehle dena hai",
+  start: plain("ठीक है, आगे के पैसे का हिसाब देखती हूं।", "Theek hai, aage ke paise ka hisaab dekhti hoon."),
+  steps: [
+    look("Supplier ka dena dekhna", { tool: "dues" }, (s) => rs(dues(s.book).reduce((n, d) => n + Math.round(d.amount * 100), 0) / 100)),
+    look("Do hafte ka paisa dekhna", { tool: "money_ahead" }, (s) => { const c = cashAhead(s); return !c ? "Haath ka paisa likhiye" : c.short ? `${rs(-c.lowest.left)} kam` : "Poora padega"; }),
+    look("Dheema maal dekhna", { tool: "slow_stock" }, (s) => { const n = slow(s).reduce((a, d) => a + (d.stuck ?? 0), 0); return n ? rs(n) : "Koi nahi"; }),
+    { name: "Udhaar wapas maangna", run: (shop) => { const late = lateAccounts(shop); const ready = late.map((a) => ({ label: a.customer, text: `Namaste ${a.customer} ji, dukaan par aapke ${rs(a.amount)} baaki hain. Jab suvidha ho, de dijiyega. Dhanyavaad.` })); return ready.length
+      ? { say: { hi: T`${ready.length} संदेश तैयार हैं। भेजने से पहले पढ़ लीजिए।`, show: `${ready.length} message taiyar hain. Bhejne se pehle padh lijiye.` }, result: `${ready.length} message taiyar`, panel: "khata", ready }
+      : { say: plain("किसी को याद दिलाने की ज़रूरत नहीं है।", "Kisi ko yaad dilane ki zaroorat nahi hai."), result: "Zaroorat nahi", panel: "khata" }; } },
+  ],
+});
+
+/** Small amounts that slip away because nobody checked. */
+const stopLeaks = (): Job => ({
+  id: "stop_leaks", name: "Nuksaan roko", about: "UPI, claim, rate aur ginti ki jaanch",
+  start: plain("ठीक है, देखती हूं पैसा कहां छूट रहा है।", "Theek hai, dekhti hoon paisa kahan chhoot raha hai."),
+  steps: [
+    { name: "UPI pakka karna", run: (shop) => { const n = unconfirmed(shop).length; return n ? { say: { hi: T`${n} यूपीआई बिक्री पक्की नहीं हुई। बैंक ऐप में देखकर निशान लगाइए।`, show: `${n} UPI bikri pakki nahi hui. Bank app mein dekhkar nishaan lagaiye.` }, result: `${n} baaki`, panel: "sales" } : { say: plain("सब यूपीआई पक्के हैं।", "Sab UPI pakke hain."), result: "Sab theek", panel: "sales" }; } },
+    { ...look("Claim dekhna", { tool: "claims" }), run: async (shop) => { const f = await runTool(Call.parse({ tool: "claims" }), shop); const can = canClaim(shop); return { say: f.say, result: can.length || openClaims(shop.book).length ? `${can.length + openClaims(shop.book).length} claim` : "Koi nahi", panel: "expiry", ready: can.map((c) => ({ label: c.supplier, text: claimText(c) })) }; } },
+    { name: "Badhe hue rate dekhna", run: (shop) => { const m = margins(shop.book, shop.products).filter((x) => x.lost > 0); const p = m[0] && shop.products.find((x) => x.id === m[0].productId)!; return p ? { say: { hi: T`${m.length} चीज़ों का रेट बढ़ा है। ${hindiName(p)} पर अब ${m[0].margin} रुपये बचते हैं।`, show: `${m.length} cheezon ka rate badha hai. ${p.name} par ab ${rs(m[0].margin)} bachte hain.` }, result: `${m.length} rate badhe`, panel: "profit", lit: p.id } : { say: plain("कोई रेट नहीं बढ़ा।", "Koi rate nahi badha."), result: "Koi nahi", panel: "profit" }; } },
+    { name: "Aaj kya ginna hai", run: (shop) => { const c = countToday(shop); return c.length ? { say: { hi: T`आज यह गिन लीजिए: ${J(c.slice(0, 3).map((x) => hindiName(shop.products.find((p) => p.id === x.productId)!)))}।`, show: `Aaj yeh gin lijiye: ${c.slice(0, 3).map((x) => x.item).join(", ")}.` }, result: `${c.length} shelf`, panel: "stock", lit: c[0].productId } : { say: plain("आज गिनने की ज़रूरत नहीं है।", "Aaj ginne ki zaroorat nahi hai."), result: "Zaroorat nahi" }; } },
+  ],
+});
+
+export const JOBS: Record<JobId, (supplier: string | null) => Job> = { open_day: openDay, restock, reminders, clear_old: clearOld, delivery_prep: prepare, close_day: closeDay, festival_prep: festivalPrep, money_plan: moneyPlan, stop_leaks: stopLeaks };
 
 const CALLS: Partial<Record<string, string>> = { sell: "Bikri likhna", credit: "Khata likhna", finished: "Khatam likhna", shelf_count: "Shelf ginti likhna", note_expiry: "Tareekh likhna", order_plan: "Order dekhna", sales: "Bikri dekhna", khata: "Khata dekhna", dues: "Supplier ka dena dekhna", stock: "Shelf dekhna", forecast: "Bikri ka andaaza lagana", profit: "Munafa nikaalna", expiry: "Expiry dekhna", day_report: "Hisaab dekhna" };
 /** Several things asked in one breath: "Maggi khatam likho, phir Ramesh ka khata batao". Each write still waits for its own "haan". */
@@ -158,6 +206,9 @@ export const isMany = (calls: Call[]) => calls.length >= 2 && calls.some((c) => 
 const PHRASES: [JobId, RegExp][] = [
   ["close_day", /(dukaan|dukan|shop)\s+(ab\s+)?(band|close)\s*(kar|karo|karni|karna|ka kaam|kardo)|दुकान\s+(अब\s+)?बंद\s*(कर|का)|close (the |my )?shop/i],
   ["open_day", /subah ka (kaam|round)|subah ki shuruaat|din shuru kar|सुबह का (काम|राउंड)|दिन शुरू कर|start (the|my) day/i],
+  ["festival_prep", /(tyohaar|tyohar|festival|diwali|holi|eid|christmas|sankranti|navratri)( ki| ke liye| ka)* (taiyari|tayyari|order|maal)|(त्योहार|दिवाली|होली|ईद|क्रिसमस|संक्रांति|नवरात्रि)( की| के लिए| का)* (तैयारी|ऑर्डर|माल)|(festival|event) prep/i],
+  ["money_plan", /pais[ae] ka (plan|intezaam|hisaab lagao)|पैसे का (प्लान|इंतज़ाम|इंतजाम)|(cash|money) plan/i],
+  ["stop_leaks", /nuksaan (roko|dekho|bachao)|नुकसान (रोको|देखो|बचाओ)|stop (the )?loss/i],
   ["restock", /order (taiyar|tayyar|bana ?do|bana ?kar|banao)|ऑर्डर (तैयार|बना)|(prepare|make) (the |an? )?order/i],
   ["reminders", /(udhaar|udhar|khata)( wale| walon| ko| ka| ki)* (yaad|message|sandesh)|उधार.{0,12}(याद|मैसेज|संदेश)|remind .{0,20}(credit|customers|owe)/i],
   ["clear_old", /purana (maal|saamaan) (bacha|bech|nikaal|nikal)|पुराना (माल|सामान) (बचा|बेच|निकाल)|clear (the )?old stock/i],
