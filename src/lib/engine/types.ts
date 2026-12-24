@@ -34,6 +34,8 @@ export interface Bill {
   date: string | null;
   lines: BillLine[];
   total: number | null;
+  /** Days allowed to pay, only when printed on the bill. */
+  creditDays?: number | null;
 }
 
 export interface PastRate {

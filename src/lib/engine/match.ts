@@ -32,7 +32,8 @@ function similar(a: string, b: string): number {
   return (2 * same) / size;
 }
 
-function score(text: string, name: string): number {
+/** How alike two names are, from 0 to 1. */
+export function closeness(text: string, name: string): number {
   const a = normalise(text);
   const b = normalise(name);
   const whole = similar(a, b);
@@ -57,7 +58,7 @@ const MARGIN = 0.08;
 /** Links a spoken or printed name to a product, or offers choices when unsure. */
 export function matchProduct(text: string, products: Product[]): Match {
   const ranked = products
-    .map((product) => ({ product, score: Math.max(...[product.name, ...product.aliases].map((n) => score(text, n))) }))
+    .map((product) => ({ product, score: Math.max(...[product.name, ...product.aliases].map((n) => closeness(text, n))) }))
     .sort((a, b) => b.score - a.score);
   const [best, second] = ranked;
   if (!best || best.score < 0.5) return { product: null, score: best?.score ?? 0, choices: [] };

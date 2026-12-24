@@ -1,20 +1,154 @@
-import type { Bill, CheckResult } from "@/lib/engine/types";
+import { normalise } from "@/lib/engine/match";
+import type { Bill, CheckResult, FindingKind, PastRate } from "@/lib/engine/types";
 
-export interface Saved { id: string; at: string; supplier: string; billNumber: string | null; billTotal: number | null; agreed: number; missing: number }
+export interface Item { productId: string | null; item: string; pieces: number; rate: number | null }
+export interface Issue { kind: FindingKind; item: string; rupees: number | null; missing: number | null }
+export interface Delivery {
+  id: string;
+  /** When it was checked. */
+  at: string;
+  supplier: string;
+  billNumber: string | null;
+  billDate: string | null;
+  billTotal: number | null;
+  agreed: number;
+  /** Null when the bill does not print any credit days. */
+  due: string | null;
+  items: Item[];
+  issues: Issue[];
+  /** Small copy of the bill photo, kept as proof on this phone. */
+  photo: string | null;
+  sample?: boolean;
+}
+export interface Payment { id: string; deliveryId: string; at: string; amount: number }
+/** The owner said this item is finished. It clears when more arrives. */
+export interface Finished { item: string; productId: string | null; at: string }
+export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[] }
 
-const KEY = "maal-milao-book";
+export const SAMPLE_BOOK: Book = {
+  deliveries: [
+    {
+      id: "sample-st-412", at: "2026-12-18T05:30:00.000Z", supplier: "Shree Traders", billNumber: "ST-412", billDate: "2026-12-18", billTotal: 1224, agreed: 1200, due: "2026-12-26", photo: null, sample: true,
+      items: [{ productId: "tata-salt", item: "Tata Salt 1kg", pieces: 24, rate: 24 }, { productId: "colgate", item: "Colgate 100g", pieces: 12, rate: 52 }],
+      issues: [{ kind: "short", item: "Tata Salt 1kg", rupees: 24, missing: 1 }],
+    },
+    {
+      id: "sample-ga-1182", at: "2026-12-10T06:10:00.000Z", supplier: "Gupta Agency", billNumber: "GA-1182", billDate: "2026-12-10", billTotal: 1992, agreed: 1992, due: "2026-12-17", photo: null, sample: true,
+      items: [{ productId: "surf", item: "Surf 1kg", pieces: 10, rate: 120 }, { productId: "maggi", item: "Maggi 70g", pieces: 48, rate: 12 }, { productId: "parle", item: "Parle-G 80g", pieces: 24, rate: 9 }],
+      issues: [],
+    },
+  ],
+  payments: [{ id: "sample-pay-1", deliveryId: "sample-ga-1182", at: "2026-12-16T09:00:00.000Z", amount: 1992 }],
+  finished: [{ item: "Colgate 100g", productId: "colgate", at: "2026-12-23T14:00:00.000Z" }],
+};
 
-export function readBook(): Saved[] {
-  try { return JSON.parse(localStorage.getItem(KEY) ?? "[]"); } catch { return []; }
+const paise = (n: number) => Math.round(n * 100);
+const sameSupplier = (a: string, b: string) => normalise(a) === normalise(b);
+
+export function owed(book: Book, delivery: Delivery): number {
+  const paid = book.payments.filter((p) => p.deliveryId === delivery.id).reduce((n, p) => n + paise(p.amount), 0);
+  return Math.max(0, paise(delivery.agreed) - paid) / 100;
 }
 
-export function saveDelivery(bill: Bill, result: CheckResult, agreed: number): boolean {
-  const entry: Saved = {
-    id: crypto.randomUUID(), at: new Date().toISOString(), supplier: bill.supplier ?? "Supplier", billNumber: bill.number,
-    billTotal: bill.total, agreed, missing: result.findings.reduce((n, f) => n + (f.kind === "short" ? Number(f.evidence.missing) : 0), 0),
+export interface Due { supplier: string; amount: number; next: string | null; deliveries: Delivery[] }
+
+export function dues(book: Book): Due[] {
+  const all: Due[] = [];
+  for (const d of book.deliveries) {
+    const amount = owed(book, d);
+    if (!amount) continue;
+    let row = all.find((r) => sameSupplier(r.supplier, d.supplier));
+    if (!row) all.push((row = { supplier: d.supplier, amount: 0, next: null, deliveries: [] }));
+    row.amount = (paise(row.amount) + paise(amount)) / 100;
+    row.deliveries.push(d);
+    if (d.due && (!row.next || d.due < row.next)) row.next = d.due;
+  }
+  return all.sort((a, b) => (a.next ?? "9").localeCompare(b.next ?? "9"));
+}
+
+export function pastRates(book: Book): PastRate[] {
+  return book.deliveries.flatMap((d) => d.items.filter((i) => i.productId && i.rate !== null).map((i) => ({
+    productId: i.productId!, supplier: d.supplier, rate: i.rate!, date: d.billDate ?? d.at.slice(0, 10), billNumber: d.billNumber ?? "",
+  })));
+}
+
+export interface Incoming { item: string; productId: string | null; pieces: number; at: string; supplier: string; deliveryId: string; finished: boolean }
+
+/** The last arrival of each item. It is not a stock count, because counter sales are not recorded. */
+export function incoming(book: Book): Incoming[] {
+  const latest = new Map<string, Incoming>();
+  for (const d of [...book.deliveries].sort((a, b) => a.at.localeCompare(b.at))) for (const i of d.items) {
+    if (i.pieces <= 0) continue;
+    const key = i.productId ?? normalise(i.item);
+    const done = book.finished.some((f) => (f.productId ?? normalise(f.item)) === key && f.at > d.at);
+    latest.set(key, { item: i.item, productId: i.productId, pieces: i.pieces, at: d.at, supplier: d.supplier, deliveryId: d.id, finished: done });
+  }
+  return [...latest.values()].sort((a, b) => Number(b.finished) - Number(a.finished) || b.at.localeCompare(a.at));
+}
+
+export const alreadySaved = (book: Book, bill: Bill) =>
+  !!bill.number && !!bill.supplier && book.deliveries.some((d) => !!d.billNumber && normalise(d.billNumber) === normalise(bill.number!) && sameSupplier(d.supplier, bill.supplier!));
+
+export function makeDelivery(bill: Bill, result: CheckResult, photo: string | null, now = new Date()): Delivery {
+  let due: string | null = null;
+  if (bill.creditDays != null && bill.date && !Number.isNaN(Date.parse(bill.date))) {
+    const day = new Date(`${bill.date}T00:00:00Z`);
+    day.setUTCDate(day.getUTCDate() + bill.creditDays);
+    due = day.toISOString().slice(0, 10);
+  }
+  return {
+    id: crypto.randomUUID(), at: now.toISOString(), supplier: bill.supplier ?? "Supplier", billNumber: bill.number, billDate: bill.date,
+    billTotal: bill.total, agreed: result.payable ?? 0, due, photo,
+    items: result.lines.filter((l) => l.counted !== null).map((l) => ({ productId: l.product?.id ?? null, item: l.item, pieces: l.counted!, rate: l.rate })),
+    issues: result.findings.map((f) => ({ kind: f.kind, item: f.item, rupees: f.rupees, missing: f.kind === "short" ? Number(f.evidence.missing) : null })),
   };
-  try {
-    localStorage.setItem(KEY, JSON.stringify([entry, ...readBook()].slice(0, 100)));
-    return true;
-  } catch { return false; }
 }
+
+/* Browser storage. One small store, so every open screen stays in step. */
+const KEY = "maal-milao-book-v2";
+let cache: Book | null = null;
+const listeners = new Set<() => void>();
+
+export function getBook(): Book {
+  if (cache) return cache;
+  try {
+    const raw = localStorage.getItem(KEY);
+    if (raw) return (cache = JSON.parse(raw) as Book);
+  } catch { /* unreadable storage falls back to the sample */ }
+  return (cache = SAMPLE_BOOK);
+}
+export const getServerBook = () => SAMPLE_BOOK;
+
+export function subscribe(listener: () => void) {
+  listeners.add(listener);
+  const other = (e: StorageEvent) => { if (e.key === KEY) { cache = null; listener(); } };
+  addEventListener("storage", other);
+  return () => { listeners.delete(listener); removeEventListener("storage", other); };
+}
+
+/** Returns false when the phone refuses to store it, and changes nothing. */
+export function change(edit: (book: Book) => Book): boolean {
+  const next = edit(getBook());
+  try { localStorage.setItem(KEY, JSON.stringify(next)); } catch { return false; }
+  cache = next;
+  listeners.forEach((l) => l());
+  return true;
+}
+
+export const addDelivery = (d: Delivery) =>
+  // Only the newest photos are kept, because phone storage is small.
+  change((b) => ({ ...b, deliveries: [{ ...d, supplier: b.deliveries.find((x) => sameSupplier(x.supplier, d.supplier))?.supplier ?? d.supplier }, ...b.deliveries].map((x, i) => (i < 25 ? x : { ...x, photo: null })) }));
+export const undoPay = (deliveryId: string) => change((b) => {
+  const last = b.payments.findLast((p) => p.deliveryId === deliveryId);
+  return { ...b, payments: b.payments.filter((p) => p !== last) };
+});
+export const pay = (d: Delivery) => change((b) => {
+  const amount = owed(b, d);
+  return amount ? { ...b, payments: [...b.payments, { id: crypto.randomUUID(), deliveryId: d.id, at: new Date().toISOString(), amount }] } : b;
+});
+export const setFinished = (i: Incoming, on: boolean) => change((b) => {
+  const key = i.productId ?? normalise(i.item);
+  const rest = b.finished.filter((f) => (f.productId ?? normalise(f.item)) !== key);
+  return { ...b, finished: on ? [...rest, { item: i.item, productId: i.productId, at: new Date().toISOString() }] : rest };
+});
+export const resetBook = () => change(() => SAMPLE_BOOK);
