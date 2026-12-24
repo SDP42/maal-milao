@@ -34,6 +34,7 @@ function Settings() {
         </fieldset>
         <Shops />
         <label className="switch"><input type="checkbox" checked={prefs.big} onChange={(e) => setPrefs({ big: e.target.checked })} /><span>Bade akshar</span></label>
+        <label className="switch"><input type="checkbox" checked={prefs.wake} onChange={(e) => setPrefs({ wake: e.target.checked })} /><span>App khulte hi sunna shuru karo</span></label>
         <InstallButton />
       </div>
     </details>

@@ -2,6 +2,8 @@
 
 import { useMemo, useState } from "react";
 import type { Shop } from "@/lib/agent/tools";
+import { useHost } from "@/components/munshi/Host";
+import type { Look } from "@/lib/agent/types";
 import { useLang } from "@/lib/i18n/local";
 import { ahead, raise, scheme } from "@/lib/shop/ahead";
 import { addClaim, addPack, broughtBy, canClaim, claimText, coldStock, countToday, freshOrder, losses, openClaims, setClaim, shrunk, type ClaimKind } from "@/lib/shop/care";
@@ -9,6 +11,7 @@ import { costAt, margins } from "@/lib/shop/profit";
 import { setShelf } from "@/lib/shop/till";
 import { Card, day, each, Message, Num, rs } from "./parts";
 
+type Fill = NonNullable<Look["fill"]>;
 const KINDS: [ClaimKind, string][] = [["damage", "Toota ya kharab"], ["expiry", "Expiry paas hai"], ["free", "Free maal nahi mila"]];
 
 function Pick({ shop, value, onChange }: { shop: Shop; value: string; onChange: (id: string) => void }) {
@@ -16,12 +19,12 @@ function Pick({ shop, value, onChange }: { shop: Shop; value: string; onChange: 
   return <label className="num-field"><span>{t("Saamaan")}</span><select value={value} onChange={(e) => onChange(e.target.value)}>{shop.products.map((p) => <option key={p.id} value={p.id}>{p.name}</option>)}</select></label>;
 }
 
-function SchemeCheck({ shop }: { shop: Shop }) {
+function SchemeCheck({ shop, said }: { shop: Shop; said?: Fill }) {
   const { t } = useLang();
-  const [item, setItem] = useState(shop.products[0].id);
-  const [buy, setBuy] = useState<number | undefined>(10);
-  const [free, setFree] = useState<number | undefined>(1);
-  const [sets, setSets] = useState<number | undefined>(5);
+  const [item, setItem] = useState(said?.item ?? shop.products[0].id);
+  const [buy, setBuy] = useState<number | undefined>(said?.buy ?? 10);
+  const [free, setFree] = useState<number | undefined>(said?.free ?? 1);
+  const [sets, setSets] = useState<number | undefined>(said ? 1 : 5);
   const rate = costAt(shop.book, item, shop.now.toISOString());
   const s = useMemo(() => (rate && buy && free !== undefined && sets ? scheme(shop, item, buy, free, rate, sets) : null), [shop, item, buy, free, rate, sets]);
   return <Card title="Scheme leni chahiye?">
@@ -74,12 +77,12 @@ function SpotCount({ shop }: { shop: Shop }) {
   </Card>;
 }
 
-function Raise({ shop }: { shop: Shop }) {
+function Raise({ shop, said }: { shop: Shop; said?: Fill }) {
   const { t } = useLang();
   const list = margins(shop.book, shop.products).filter((m) => m.margin > 0);
-  const [item, setItem] = useState(list[0]?.productId ?? "");
+  const [item, setItem] = useState(said?.item ?? list[0]?.productId ?? "");
   const m = list.find((x) => x.productId === item) ?? list[0];
-  const [next, setNext] = useState<number | undefined>(m ? m.price + 1 : undefined);
+  const [next, setNext] = useState<number | undefined>(said?.price ?? (m ? m.price + 1 : undefined));
   const r = m && next ? raise(m.price, m.cost, next) : null;
   if (!m) return null;
   return <Card title="Daam badhaun toh?">
@@ -134,16 +137,20 @@ function Power({ shop }: { shop: Shop }) {
 
 export function Goods({ shop }: { shop: Shop }) {
   const { t } = useLang();
+  const { fill } = useHost();
+  const said = (mark: string) => (fill?.mark === mark ? { key: fill.key, said: fill.values } : { key: 0 });
+  const scheme_ = said("Scheme leni chahiye?");
+  const raise_ = said("Daam badhaun toh?");
   const all = useMemo(() => ahead(shop, 30).map((a) => { const month = a.plain.reduce((n, x) => n + x, 0); return { ...a, month: Math.round(month), lasts: month > 0 ? Math.round((a.have / month) * 30) : null }; }).sort((x, y) => (y.lasts ?? 999) - (x.lasts ?? 999)), [shop]);
   return <div className="charts">
     <Claims shop={shop} />
-    <SchemeCheck shop={shop} />
+    <SchemeCheck shop={shop} {...scheme_} key={`scheme-${scheme_.key}`} />
     <Card title="Kitne din ka maal pada hai">
       {all.length > 0 && <table className="rows"><thead><tr><th>{t("Saamaan")}</th><th>{t("Hai")}</th><th>{t("Din")}</th><th>{t("Laga paisa")}</th></tr></thead><tbody>{all.map((a) => <tr key={a.productId}><th scope="row">{a.item}<i style={{ width: `${Math.min(100, ((a.lasts ?? 60) / 60) * 100)}%` }} /></th><td>{a.have}</td><td>{a.lasts === null ? "?" : a.lasts > 45 ? <b className="lost">{a.lasts}</b> : a.lasts}</td><td>{a.cost === null ? "?" : rs(a.cost * a.have)}</td></tr>)}</tbody></table>}
       <p className="fine">{t("45 din se zyada ka maal laal dikhta hai. Use abhi mat mangaiye.")}</p>
     </Card>
     <SpotCount shop={shop} />
-    <Raise shop={shop} />
+    <Raise shop={shop} {...raise_} key={`raise-${raise_.key}`} />
     <Fresh />
     <Packets shop={shop} />
     <Power shop={shop} />

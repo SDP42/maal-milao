@@ -5,24 +5,20 @@ import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import Frame from "@/components/app/Frame";
-import { usePrefs } from "@/components/app/prefs";
 import { useBays } from "@/components/app/useBays";
 import { setWorld, useWorld } from "@/components/world/store";
-import { useFeedback } from "@/components/useFeedback";
-import { listen } from "@/components/voice/listen";
-import Orb from "@/components/voice/Orb";
-import { useRecorder } from "@/components/voice/useRecorder";
-import { useSpeaker } from "@/components/voice/useSpeaker";
-import { answer, planOffline, type Answer, type Plan } from "@/lib/shop/ask";
-import { catalogue, dues, getBook, getServerBook, incoming, owed, pay, resetBook, setFinished, subscribe, undoPay, type Delivery } from "@/lib/shop/book";
+import { useHost, type BahiPart } from "@/components/munshi/Host";
+import type { Mode } from "@/components/munshi/useMunshi";
+import Orb, { type OrbState } from "@/components/voice/Orb";
+import { useLang } from "@/lib/i18n/local";
+import { dues, getBook, getServerBook, incoming, owed, pay, resetBook, setFinished, subscribe, undoPay, type Delivery } from "@/lib/shop/book";
 import { records } from "@/lib/shop/brief";
 import { KIND_NAMES } from "@/lib/shop/feedback";
-import { matchProduct } from "@/lib/engine/match";
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
 const day = (iso: string) => new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("en-IN", { day: "numeric", month: "short", timeZone: "Asia/Kolkata" });
-type Part = "dena" | "maal" | "supplier" | "grahak";
-const PARTS: [Part, string][] = [["dena", "Dena hai"], ["maal", "Maal"], ["supplier", "Supplier"], ["grahak", "Grahak"]];
+const ORB: Record<Mode, OrbState> = { asleep: "idle", waiting: "listening", listening: "listening", thinking: "thinking", speaking: "speaking" };
+const PARTS: [BahiPart, string][] = [["dena", "Dena hai"], ["maal", "Maal"], ["supplier", "Supplier"], ["grahak", "Grahak"]];
 const NONE: never[] = [];
 const TRY = ["Shree Traders ko kitna dena hai?", "Surf ka rate kya tha?", "Kya mangana hai?"];
 
@@ -38,20 +34,15 @@ function BillCard({ d, due }: { d: Delivery; due: number }) {
 }
 
 export default function Bahi() {
+  const { m, bahi: part, setBahi: setPart, feedback: { list: feedback, code, saved } } = useHost();
+  const { t, show } = useLang();
   const book = useSyncExternalStore(subscribe, getBook, getServerBook);
   const own = !!book.own;
-  const { list: feedback, code, saved } = useFeedback();
-  const { voice } = usePrefs();
-  const { speaking, say, quiet } = useSpeaker(voice === "silent");
-  const [part, setPart] = useState<Part>("dena");
-  const [lit, setLit] = useState<string | null>(null);
+  const lit = m.talk?.reply.lit ?? null;
   const bays = useBays(book);
   useWorld({ shot: part === "grahak" ? "door" : "shelves", free: "left", stacks: NONE, hasBill: false, bays, lit });
-  const [busy, setBusy] = useState(false);
-  const [question, setQuestion] = useState("");
   const [typed, setTyped] = useState("");
   const [note, setNote] = useState("");
-  const [reply, setReply] = useState<Answer | null>(null);
   const [paid, setPaid] = useState<Delivery | null>(null);
   const [qr, setQr] = useState<{ svg: string; link: string } | null>(null);
 
@@ -63,28 +54,7 @@ export default function Bahi() {
     return () => { live = false; };
   }, [code, own]);
 
-  const ask = async (text: string) => {
-    setQuestion(text);
-    setNote("");
-    setReply(null);
-    setBusy(true);
-    let plan: Plan = planOffline(text);
-    try {
-      const r = await fetch("/api/ask", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ question: text }) });
-      if (r.ok) plan = (await r.json()).plan;
-    } catch { /* the word check above still works offline */ }
-    const found = answer(plan, getBook(), catalogue(getBook()));
-    // The shelf that the answer is about lights up.
-    setLit(plan.item ? matchProduct(plan.item, catalogue(getBook())).product?.id ?? null : null);
-    setReply(found);
-    setBusy(false);
-    void say(found);
-  };
-  const { recording, start, stop, level } = useRecorder(async (clip) => {
-    setBusy(true);
-    try { await ask(await listen(clip)); } catch (e) { setNote((e as Error).message); setBusy(false); }
-  }, setNote);
-
+  const proof = [...new Set(m.talk?.reply.sources.map((x) => x.id))].flatMap((id) => book.deliveries.find((d) => d.id === id) ?? []);
   const owing = dues(book);
   const goods = incoming(book);
   const total = owing.reduce((n, d) => n + Math.round(d.amount * 100), 0) / 100;
@@ -94,16 +64,16 @@ export default function Bahi() {
   return (
     <Frame tab="/bahi">
       <h1>Bahi se poochiye.</h1>
-      <Orb state={recording ? "listening" : busy ? "thinking" : speaking ? "speaking" : "idle"} level={level} onPress={() => { if (recording) stop(); else { quiet(); void start(); } }} label="Dabaiye aur poochiye" />
-      <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim() && !busy) { quiet(); void ask(typed); setTyped(""); } }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} placeholder="Ya likhiye" aria-label="Type your question" /><button className="btn quiet">Poocho</button></form>
-      {!reply && !own && <div className="tries">{TRY.map((t) => <button key={t} type="button" className="link" disabled={busy} onClick={() => { quiet(); void ask(t); }}>{t}</button>)}</div>}
+      <Orb state={ORB[m.mode]} level={m.level} onPress={() => void m.toggle()} label={t("Dabaiye, phir bolte rahiye")} />
+      <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim() && m.mode !== "thinking") { void m.hear(typed.trim()); setTyped(""); } }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} placeholder={t("Likhkar poochhiye")} aria-label={t("Likhkar poochhiye")} /><button className="btn quiet">{t("Poochho")}</button></form>
+      {!m.talk && !own && <div className="tries">{TRY.map((q) => <button key={q} type="button" className="link" onClick={() => void m.hear(q, t(q))}>{t(q)}</button>)}</div>}
       {note && <p className="note" role="alert">{note}</p>}
-      {reply && <div className="answer" role="status"><p className="q">“{question}”</p><p className="a">{reply.show}</p>
-        {reply.sources.length > 0 && <div className="proof"><span>Saboot</span>{[...new Set(reply.sources)].map((id) => { const d = book.deliveries.find((x) => x.id === id); return d && <button key={id} type="button" className="link" onClick={() => open(id)}>Bill {d.billNumber ?? d.supplier}</button>; })}</div>}</div>}
+      {m.talk && <div className="answer" role="status">{m.talk.q && <p className="q">“{m.talk.q}”</p>}<p className="a">{show(m.talk.reply.say)}</p>
+        {proof.length > 0 && <div className="proof"><span>Saboot</span>{proof.map((d) => <button key={d.id} type="button" className="link" onClick={() => open(d.id)}>Bill {d.billNumber ?? d.supplier}</button>)}</div>}</div>}
 
       <div className="tabs" role="tablist" aria-label="Bahi">{PARTS.map(([id, name]) => <button key={id} role="tab" type="button" aria-selected={part === id} onClick={() => setPart(id)}>{name}</button>)}</div>
 
-      {part === "dena" && <section className="block" role="tabpanel">
+      {part === "dena" && <section data-mark="dena" className="block" role="tabpanel">
         <p className="total"><span>Kul dena hai</span><b>{rs(total)}</b></p>
         {paid && <p className="note" role="status">{paid.supplier}, {paid.billNumber}: chuka diya likha. <button type="button" className="link" onClick={() => { undoPay(paid.id); setPaid(null); }}>Wapas lo</button></p>}
         {!owing.length && <p>Kisi ka kuch baaki nahi hai.</p>}
@@ -112,20 +82,20 @@ export default function Bahi() {
         <h2>Sab bill</h2>{book.deliveries.filter((d) => !d.opening || d.agreed > 0).map((d) => <BillCard key={d.id} d={d} due={owed(book, d)} />)}
       </section>}
 
-      {part === "maal" && <section className="block" role="tabpanel">
+      {part === "maal" && <section data-mark="maal" className="block" role="tabpanel">
         <p>Shelf par aakhri baar aaya maal dikhta hai. Counter par kitna bika, woh yahan nahi likha jaata, isliye khatam hone par khud batana hai.</p>
         <ul className="goods">{goods.map((g) => <li key={g.item} data-done={g.finished || undefined} onPointerEnter={() => setWorld({ lit: g.productId ?? g.item })} onPointerLeave={() => setWorld({ lit })}><div><b>{g.item}</b><small>{g.pieces} aaye, {day(g.at)}, {g.supplier}</small></div><button type="button" className="btn quiet" aria-pressed={g.finished} onClick={() => setFinished(g, !g.finished)}>Khatam</button></li>)}</ul>
         {wanted.length > 0 && <div className="heard-from"><h3>Grahak ne maanga, mila nahi</h3>{wanted.map((f) => <p key={f.id}>“{f.text}”{f.sample && <small> sample</small>}</p>)}</div>}
       </section>}
 
-      {part === "supplier" && <section className="block" role="tabpanel">
+      {part === "supplier" && <section data-mark="supplier" className="block" role="tabpanel">
         <p>Yeh sirf aapki bahi ka record hai. Kam maal galti se bhi aa sakta hai.</p>
         {records(book).map((r) => <div key={r.supplier} className="record"><h3>{r.supplier}</h3>
           <dl><div><dt>Delivery</dt><dd>{r.deliveries}</dd></div><div><dt>Maal kam</dt><dd>{r.short}</dd></div><div><dt>Pakda gaya</dt><dd>{rs(r.rupees)}</dd></div></dl>
           {r.rates.map((x) => <p key={x.item + x.at}>{x.item}: {rs(x.from)} se {rs(x.to)}, {day(x.at)}</p>)}</div>)}
       </section>}
 
-      {part === "grahak" && <section className="block" role="tabpanel">
+      {part === "grahak" && <section data-mark="grahak" className="block" role="tabpanel">
         {qr && <div className="qr"><div aria-hidden dangerouslySetInnerHTML={{ __html: qr.svg }} /><p>Yeh QR counter par lagaiye. Grahak scan karke bolega. Naam ya number nahi poocha jaata. <a href={qr.link} target="_blank" rel="noreferrer">Grahak ka page dekho</a></p></div>}
         {!saved && <p className="note">Demo: grahak ki baatein abhi thodi der hi rehti hain. Database judna baaki hai.</p>}
         <ul className="voices">{feedback.map((f) => <li key={f.id}><p>“{f.text}”</p><small>{KIND_NAMES[f.kind]}{f.item && `, ${f.item}`}{f.sample && ", sample"}</small></li>)}</ul>

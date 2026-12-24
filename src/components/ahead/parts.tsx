@@ -13,7 +13,7 @@ export const send = (text: string) => `https://wa.me/?text=${encodeURIComponent(
 
 export function Card({ title, wide, children }: { title: string; wide?: boolean; children: ReactNode }) {
   const { t } = useLang();
-  return <section className={wide ? "wide" : undefined}><h2>{t(title)}</h2>{children}</section>;
+  return <section className={wide ? "wide" : undefined} data-mark={title}><h2>{t(title)}</h2>{children}</section>;
 }
 /** A number box. Empty means not told, which is never treated as zero. */
 export function Num({ label, value, onChange, unit }: { label: string; value: number | undefined; onChange: (n: number | undefined) => void; unit?: string }) {

@@ -4,9 +4,9 @@ import { useSyncExternalStore } from "react";
 import type { LangId } from "@/lib/i18n/langs";
 import type { Persona } from "@/lib/speech/lines";
 
-export interface Prefs { voice: Persona; big: boolean; lang: LangId }
+export interface Prefs { voice: Persona; big: boolean; lang: LangId; /** Open the microphone when the app opens. */ wake: boolean }
 const KEY = "maal-milao-prefs";
-const START: Prefs = { voice: "busy", big: false, lang: "hinglish" };
+const START: Prefs = { voice: "busy", big: false, lang: "hinglish", wake: false };
 let cache: Prefs | null = null;
 const listeners = new Set<() => void>();
 

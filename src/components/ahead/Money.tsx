@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import type { Shop } from "@/lib/agent/tools";
+import { useHost } from "@/components/munshi/Host";
 import { useLang } from "@/lib/i18n/local";
 import { basket, cashAhead, payFirst, planOf } from "@/lib/shop/ahead";
 import { confirmUpi, unconfirmed } from "@/lib/shop/care";
@@ -25,16 +26,24 @@ function CashLine({ days }: { days: { day: string; left: number; pays: string[];
 }
 
 export function Money({ shop }: { shop: Shop }) {
+  const { fill } = useHost();
+  // Figures said aloud land in the boxes, so the screen shows the same sum that is being spoken.
+  return <MoneyCards key={fill?.values.budget ? fill.key : "own"} shop={shop} start={fill?.values.budget ?? 5000} />;
+}
+function MoneyCards({ shop, start }: { shop: Shop; start: number }) {
   const { t } = useLang();
   const plan = planOf(shop.book);
-  const [budget, setBudget] = useState<number | undefined>(5000);
+  // Typing keeps its own box. A figure written by voice starts the box again.
+  const { m } = useHost();
+  const heardCash = m.wrote;
+  const [budget, setBudget] = useState<number | undefined>(start);
   const cash = useMemo(() => cashAhead(shop), [shop]);
   const pay = useMemo(() => payFirst(shop), [shop]);
   const best = useMemo(() => (budget && shop.model ? basket(shop, budget) : null), [shop, budget]);
   const upi = unconfirmed(shop);
   return <div className="charts">
     <Card title="Do hafte ka paisa" wide>
-      <div className="setup-row"><Num label="Abhi haath mein kitna hai?" unit="₹" value={plan.cash} onChange={(cash) => setPlan({ cash })} /><Num label="Roz ka kharcha, ghar samet" unit="₹" value={plan.spend} onChange={(spend) => setPlan({ spend })} /></div>
+      <div className="setup-row"><Num key={`cash-${heardCash}`} label="Abhi haath mein kitna hai?" unit="₹" value={plan.cash} onChange={(cash) => setPlan({ cash })} /><Num label="Roz ka kharcha, ghar samet" unit="₹" value={plan.spend} onChange={(spend) => setPlan({ spend })} /></div>
       {cash ? <><p className={cash.short ? "note bad" : "note"}>{cash.short ? `${day(cash.short.day)} ${t("ko paisa kam padega. Itna chahiye hoga")}: ${rs(-cash.lowest.left)}` : `${t("Paisa poora padega. Sabse kam")}: ${rs(cash.lowest.left)}, ${day(cash.lowest.day)}`}</p><CashLine days={cash.days} /><p className="fine">{t("Khatam hua maal pichhle rate par dobara khareedna maana hai. Udhaar ki bikri ismein nahi hai.")} {t("Nakad aur UPI ka hissa")}: {Math.round(cash.share * 100)}%</p></> : <p>{t("Haath ka paisa likhiye, phir agle 14 din dikhenge.")}</p>}
     </Card>
     <Card title="Itne paise mein kya mangaun?">

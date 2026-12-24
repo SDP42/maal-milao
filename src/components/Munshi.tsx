@@ -3,31 +3,27 @@
 import { LIVE_LANGS } from "@/lib/agent/voice";
 import dynamic from "next/dynamic";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Bar } from "@/components/app/Frame";
 import { usePrefs } from "@/components/app/prefs";
-import { useInbox } from "@/components/app/useInbox";
 import Halo from "@/components/munshi/Halo";
-import { CallPanel, CashPanel, CustomersPanel, DuesPanel, HelperPanel, KhataPanel, OrdersPanel, plan, rs, SalesPanel, StockPanel, type CallDraft } from "@/components/munshi/Panels";
+import { CallPanel, CashPanel, CustomersPanel, DuesPanel, HelperPanel, KhataPanel, OrdersPanel, plan, rs, SalesPanel, StockPanel } from "@/components/munshi/Panels";
 import { ExpiryPanel, ProfitPanel, ReportPanel, RequestsPanel } from "@/components/munshi/MorePanels";
 import { Beam, JobRow, JobsPanel, Work } from "@/components/munshi/Work";
-import Room from "@/components/munshi/Room";
-import { useModel, waitText } from "@/components/munshi/useModel";
-import { useMunshi, type Mode } from "@/components/munshi/useMunshi";
-import { useFeedback } from "@/components/useFeedback";
+import { waitText } from "@/components/munshi/useModel";
+import { useHost, type Open } from "@/components/munshi/Host";
+import type { Mode } from "@/components/munshi/useMunshi";
 import { useWorld, type Bay, type Shot } from "@/components/world/store";
-import type { Wish } from "@/lib/agent/contact";
-import { hindiName, outlook, type Shop } from "@/lib/agent/tools";
+import { hindiName, outlook } from "@/lib/agent/tools";
 import { JOBS } from "@/lib/agent/jobs";
-import { JOB_IDS, type JobId, type Panel, type Tool } from "@/lib/agent/types";
+import { JOB_IDS, type JobId, type Tool } from "@/lib/agent/types";
 import { RTL } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { advise } from "@/lib/shop/advice";
-import { catalogue, dues, getBook, getServerBook, subscribe } from "@/lib/shop/book";
-import { brief, daysTo } from "@/lib/shop/brief";
+import { catalogue, dues } from "@/lib/shop/book";
+import { daysTo } from "@/lib/shop/brief";
 import { atRisk, expiring } from "@/lib/shop/expiry";
-import { profit, withPrices } from "@/lib/shop/profit";
+import { profit } from "@/lib/shop/profit";
 import { dayReport, reportLine } from "@/lib/shop/report";
 import { accounts, dayOf, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
@@ -35,13 +31,12 @@ import type { Line } from "@/lib/speech/lines";
 /** Loaded only when someone chooses it, so weak phones never download it. */
 const Live = dynamic(() => import("@/components/munshi/Live"), { ssr: false });
 
-type Open = Panel | "helper";
 const NONE: never[] = [];
 const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", expiry: "shelves", profit: "scale", requests: "door", report: "night", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
 const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper", profit: "Munafa", expiry: "Expiry", requests: "Grahak ke order", report: "Aaj ka hisaab", jobs: "Munshi ke kaam" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
-const LOOKED: Record<Tool, string> = { dashboard: "dashboard", dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan", events: "tyohaar ka calendar", advice: "poori dukaan", money_ahead: "aage ka paisa", slow_stock: "shelf", claims: "claim" };
-const TRIES = ["Gupta Agency ko phone karke order do", "Do Maggi aur ek Surf becha"];
+const LOOKED: Record<Tool, string> = { dashboard: "dashboard", dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan", events: "tyohaar ka calendar", advice: "poori dukaan", money_ahead: "aage ka paisa", slow_stock: "shelf", claims: "claim", show_screen: "poori dukaan", scheme_check: "purane bill", raise_check: "purane bill", spend_plan: "order ka andaaza", credit_check: "udhaar khata", count_list: "shelf", set_price: "daam", cash_in_hand: "aage ka paisa", drawer: "galla", paid_supplier: "supplier ka hisaab", claim: "claim", upi_arrived: "aaj ki bikri", paper: "kaagaz", order_given: "grahak ke order", missed: "grahak ki baatein" };
+const TRIES = ["Forecast dikhao", "Gupta Agency ko phone karke order do", "Do Maggi aur ek Surf becha"];
 
 /** A side panel. It lights up when the conversation is about it, and opens on a tap. */
 function Side({ hot, title, onOpen, children }: { hot: boolean; title: string; onOpen: () => void; children: ReactNode }) {
@@ -49,29 +44,15 @@ function Side({ hot, title, onOpen, children }: { hot: boolean; title: string; o
 }
 
 export default function Munshi() {
-  const router = useRouter();
-  const book = useSyncExternalStore(subscribe, getBook, getServerBook);
-  const { list: feedback, code } = useFeedback();
-  const inbox = useInbox();
-  const model = useModel(book);
+  const { m, shop, now, greeting, inbox, feedback: { list: feedback, code }, open, setOpen, draft, setDraft, room, onOpen, onContact } = useHost();
+  const { book, model } = shop;
   const goods = catalogue(book);
   const { big } = usePrefs();
   const { lang, t, show } = useLang();
-  const [now, setNow] = useState<Date | null>(null);
-  const [open, setOpen] = useState<Open | null>(null);
-  const [room, setRoom] = useState<{ wish: Wish | null } | null>(null);
-  const [draft, setDraft] = useState<CallDraft | null>(null);
   const [typed, setTyped] = useState("");
   const [eleven, setEleven] = useState<"no" | "ready" | "on">("no");
   useEffect(() => { void fetch("/api/live").then((r) => r.json()).then((x) => { if (x.ready) setEleven("ready"); }).catch(() => {}); }, []);
   const sheet = useRef<HTMLDivElement>(null);
-  useEffect(() => { const first = setTimeout(() => setNow(new Date()), 0); const every = setInterval(() => setNow(new Date()), 60_000); return () => { clearTimeout(first); clearInterval(every); }; }, []);
-
-  const shop: Shop = useMemo(() => ({ book, feedback, products: withPrices(book, goods), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, goods, feedback, model, now, inbox.counts.length, inbox.orders]);
-  const greeting = useMemo(() => (now ? brief(book, feedback, inbox.counts.length, goods, now) : null), [book, goods, feedback, inbox.counts.length, now]);
-  const onOpen = useCallback((panel: Panel | "delivery" | "dashboard") => { if (panel === "delivery") router.push("/dukaan"); else if (panel === "dashboard") router.push("/dashboard"); else if (panel === "call") { setOpen(null); setRoom({ wish: null }); } else { setDraft(null); setOpen(panel === "suppliers" ? "dues" : panel); } }, [router]);
-  const onContact = useCallback((wish: Wish | null) => { setOpen(null); setRoom({ wish }); }, []);
-  const m = useMunshi({ shop, greeting, onOpen, onContact });
 
   const run = (id: JobId) => { setOpen(null); void m.runJob(JOBS[id](null)); };
   // "Do it" on the Aage page lands here and starts the job once the forecast is ready.
@@ -81,13 +62,13 @@ export default function Munshi() {
   useEffect(() => {
     if (!ready) return;
     const asked = new URLSearchParams(location.search);
-    if (asked.has("baat")) { history.replaceState(null, "", "/aaj"); const wait = setTimeout(() => setRoom({ wish: null }), 0); return () => clearTimeout(wait); }
+    if (asked.has("baat")) { history.replaceState(null, "", "/aaj"); const wait = setTimeout(() => onContact(null), 0); return () => clearTimeout(wait); }
     const id = asked.get("job");
     if (!id || !(JOB_IDS as readonly string[]).includes(id)) return;
     history.replaceState(null, "", "/aaj");
     const wait = setTimeout(() => startJob.current(id as JobId), 0);
     return () => clearTimeout(wait);
-  }, [ready]);
+  }, [ready, onContact]);
   const going = !!m.live && !m.live.over;
   const at = m.live?.steps.findIndex((s) => s.state === "now" || s.state === "ask") ?? -1;
   const hot = m.talk?.reply.panel ?? null;
@@ -96,19 +77,7 @@ export default function Munshi() {
   const bays: Bay[] = useMemo(() => shelf.map((s) => { const p = goods.find((x) => x.id === s.productId)!; return { id: p.id, label: p.name.replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p.color, pieces: s.pieces, finished: !s.pieces }; }), [shelf, goods]);
   useWorld({ shot: open ? SHOTS[open] ?? "desk" : going && hot ? SHOTS[hot] ?? "desk" : lit ? "shelves" : "desk", free: "middle", stacks: NONE, hasBill: false, bays, lit });
   useEffect(() => { if (open) sheet.current?.focus(); }, [open]);
-  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, []);
-
-  // On a laptop the space bar is the microphone, unless someone is typing or on a button.
-  const { toggle } = m;
-  useEffect(() => {
-    const space = (e: KeyboardEvent) => {
-      if (e.code !== "Space" || e.repeat || (e.target as HTMLElement).closest("input, textarea, select, button, a, summary, [role=button]")) return;
-      e.preventDefault();
-      void toggle();
-    };
-    addEventListener("keydown", space);
-    return () => removeEventListener("keydown", space);
-  }, [toggle]);
+  useEffect(() => { const esc = (e: KeyboardEvent) => { if (e.key === "Escape") setOpen(null); }; addEventListener("keydown", esc); return () => removeEventListener("keydown", esc); }, [setOpen]);
 
   const d = now ? today(book, dayOf(now)) : null;
   const khata = accounts(book);
@@ -180,7 +149,6 @@ export default function Munshi() {
 
       <nav className="tiles" aria-label={t("Dukaan ke kaam")}>{tiles.map((x) => <button type="button" key={x.id} aria-expanded={x.id === "delivery" ? undefined : open === x.id} data-hot={hot === x.id || undefined} onClick={() => (open === x.id ? setOpen(null) : x.id === "helper" ? setOpen("helper") : onOpen(x.id))}><b>{t(x.name)}</b><span>{x.now}</span></button>)}</nav>
 
-      {room && <Room key={JSON.stringify(room.wish)} m={m} shop={shop} wish={room.wish} onClose={() => setRoom(null)} onNumber={() => { setRoom(null); setDraft(null); setOpen("call"); }} />}
       {open && <div className="sheet-over" ref={sheet} tabIndex={-1} role="region" aria-label={t(TITLES[open])} key={open}>
         <div className="sheet-top"><h2>{t(TITLES[open])}</h2><button type="button" className="btn quiet small" onClick={() => setOpen(null)}>{t("Band karo")}</button></div>
         {open === "sales" && <SalesPanel shop={shop} />}
