@@ -1,5 +1,6 @@
 import { z } from "zod";
-import { addPost, listPosts } from "@/lib/server/inbox";
+import { eraseFeedback } from "@/lib/server/feedback";
+import { addPost, erasePosts, listPosts } from "@/lib/server/inbox";
 import { fail, tooMany } from "@/lib/server/limit";
 import { shopCode } from "@/lib/shop/feedback";
 import { CustomerOrder, HelperCount, SlipReply } from "@/lib/shop/inbox";
@@ -31,5 +32,20 @@ export async function GET(request: Request) {
   } catch (error) {
     console.error("inbox", error);
     return fail("Could not load the inbox.", 502);
+  }
+}
+
+/** Erases everything others sent to this shop. Only the phone with the private key can ask. */
+export async function DELETE(request: Request) {
+  if (tooMany(request, "inbox-erase", 5)) return fail("Thoda rukiye.", 429);
+  const key = request.headers.get("x-shop-key");
+  if (!key || key.length < 40 || key.length > 100) return fail("Shop key is missing.", 401);
+  try {
+    const codes = await Promise.all([shopCode(key), shopCode(key, "count"), shopCode(key, "slip")]);
+    await Promise.all([eraseFeedback(codes), erasePosts(codes)]);
+    return Response.json({ ok: true });
+  } catch (error) {
+    console.error("erase", error);
+    return fail("Could not erase.", 502);
   }
 }

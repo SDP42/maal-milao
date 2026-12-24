@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRef, useState } from "react";
 import { useLang } from "@/lib/i18n/local";
-import { makeCopy, putBack, readCopy, wipe } from "@/lib/shop/backup";
+import { KEYS, makeCopy, putBack, readCopy, wipe } from "@/lib/shop/backup";
 
 /** The book lives on this device, so its owner can take a copy, bring one back, or erase it all. */
 export function Keep() {
@@ -25,6 +25,11 @@ export function Keep() {
   };
   const erase = async () => {
     if (!sure) return setSure(true);
+    // The messages others sent go first: without this phone's key nobody could reach them again.
+    for (const slot of KEYS) {
+      const key = localStorage.getItem(slot);
+      if (key && !(await fetch("/api/inbox", { method: "DELETE", headers: { "x-shop-key": key } }).then((r) => r.ok).catch(() => false))) return setNote("Server ke sandesh nahi mite. Internet aane par phir dabaiye.");
+    }
     wipe(localStorage);
     for (const k of (await globalThis.caches?.keys()) ?? []) if (k.startsWith("maal-milao")) await caches.delete(k);
     again();

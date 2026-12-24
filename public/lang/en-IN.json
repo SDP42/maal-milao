@@ -1030,5 +1030,6 @@
  "Is phone se sab mitao": "Erase all from this phone",
  "Pakka? Sab mit jayega": "Sure? All will be erased",
  "Aapki jaankari kahan jati hai": "Where your data goes",
- "Yeh copy is app ki nahi hai.": "This copy is not from this app."
+ "Yeh copy is app ki nahi hai.": "This copy is not from this app.",
+ "Server ke sandesh nahi mite. Internet aane par phir dabaiye.": "Messages on the server were not erased. Press again when the internet is back."
 }

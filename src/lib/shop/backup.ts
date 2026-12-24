@@ -1,6 +1,8 @@
 /** Everything this app keeps on a device starts with this. */
 const MINE = "maal-milao";
 const BOOKS = ["maal-milao-book-v4", "maal-milao-own-v1"];
+/** The private keys of the two shops' inboxes. */
+export const KEYS = ["maal-milao-shop-key", "maal-milao-shop-key-own"];
 type Shelf = Pick<Storage, "getItem" | "setItem" | "removeItem" | "key" | "length">;
 const names = (s: Shelf) => Array.from({ length: s.length }, (_, i) => s.key(i)!).filter((k) => k.startsWith(MINE));
 
