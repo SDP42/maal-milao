@@ -5,7 +5,7 @@ import { GUIDE } from "@/lib/agent/guide";
 import { DIMS, embed } from "./embed";
 
 /** Below this the question is not covered, and the assistant says it does not know. Set from 30 test questions. */
-export const SURE = 0.63;
+export const SURE = 0.66;
 export interface Hit { id: string; score: number; from: "supabase" | "file" | "words" }
 
 /** Finds the guide entry that means the same as the question: Supabase first, then the copy in this repo, then plain words. */
