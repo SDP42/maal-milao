@@ -21,22 +21,21 @@ This flow must work before anything else is added.
 
 ## 3. Features
 
-Priority: **P0** must work, **P1** makes us stand out, **P2** only if P0 and P1 are stable.
+The list is fixed at seven, so each one can be finished and tested. No feature is added unless one is removed.
 
-| # | Feature | What it does | Priority |
+| # | Feature | What it does | Order |
 |---|---|---|---|
-| 1 | Spoken count | Turns "Surf 18, Maggi 40" into a list, in Hindi or Hinglish | P0 |
-| 2 | Bill reader | Reads items, quantity, rate and total from a photo | P0 |
-| 3 | Three-way match | Compares the count, this bill and the last bill | P0 |
-| 4 | Spoken result and polite line | Says the problem, then one sentence to say to the delivery person | P0 |
-| 5 | Delivery twin | A 3D counter showing this delivery. Missing packs appear as empty outlines | P1 |
-| 6 | Blind count | Hides the bill's quantity until counting ends, so the owner is not influenced | P1 |
-| 7 | Case and pack check | Notices when "2 box" and "48 pieces" may be the same thing, and asks | P1 |
-| 8 | Scheme check | If the bill or a saved offer says "10 + 1 free", checks that the free pack came | P1 |
-| 9 | Ask your bills | Answers "HUL ko kitna dena hai?" and shows the bill used | P1 |
-| 10 | Supplier phone call | After "haan", an AI voice calls the supplier to ask for the missing packs or a corrected bill | P1 |
-| 11 | Call-in line | The owner phones a number and asks about dues, with no internet needed | P2 |
-| 12 | Supplier pattern | Shows how often a supplier's deliveries did not match, only after enough deliveries | P2 |
+| 1 | Spoken count | Turns "Surf 18, Maggi 40" into a list, in Hindi or Hinglish | First |
+| 2 | Bill photo | Reads items, quantity, rate and total from a photo | First |
+| 3 | Three-way check and polite line | Compares the count, this bill and the last bill, then gives one sentence to say | First |
+| 4 | Taraazu twin | A 3D balance scale. Goods on one side, the bill's claim on the other. Missing packs appear as empty outlines | Second |
+| 5 | Box and free-pack checks | Turns boxes into pieces, checks "10 + 1 free", and asks when unsure | Second |
+| 6 | Ask your bills | Answers "HUL ko kitna dena hai?" and shows the bill used | Third |
+| 7 | Supplier phone call | After "haan", an AI voice asks the supplier for the missing packs | Third |
+
+Part of the design, not extra features: the landing page, personas, typing in place of voice, and a flat view for cheap phones.
+
+**Dropped:** the call-in line and supplier patterns. The second needs months of real data to be honest.
 
 ### Personas
 
@@ -138,7 +137,7 @@ The twin shows the *recorded* delivery. It is not a live camera view, and we wil
 | 5-8 AM | Video, README, freeze | Both ready |
 | 9 AM | Submit | Links open in a private window |
 
-**If late, cut in this order:** 12, 11, 8, 10, 9. Never cut features 1 to 4.
+**If late, cut in this order:** 7, then 6. Never cut features 1 to 4.
 
 ## 10. Test results
 

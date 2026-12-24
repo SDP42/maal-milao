@@ -21,3 +21,4 @@ Maal-Milao-*.pdf
 Shop-Visit-Sheet.pdf
 # real supplier bills must never be published
 /private-bills/
+.claude/
