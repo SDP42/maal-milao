@@ -983,5 +983,239 @@
  },
  "Ramesh par kitna udhaar hai?": {
   "en": "How much does Ramesh owe?"
+ },
+ "Ek piece par kitna bachta hai": {
+  "en": "Profit on one piece"
+ },
+ "Khareed": {
+  "en": "Bought at"
+ },
+ "rate badha, munafa ghata": {
+  "en": "rate went up, profit fell by"
+ },
+ "Bikri ka daam": {
+  "en": "Selling price"
+ },
+ "Inka khareed bill nahi hai": {
+  "en": "No purchase bill for these"
+ },
+ "Aaj maal par munafa": {
+  "en": "Profit on goods today"
+ },
+ "pehle jitna bachane ke liye daam": {
+  "en": "to earn as much as before, the price would be"
+ },
+ "Par packet ke MRP se upar mat bechiye.": {
+  "en": "But never sell above the MRP printed on the packet."
+ },
+ "Munafa = bikri ka daam minus aakhri bill ka rate. Kiraya, bijli aur mazdoori ismein nahi hai.": {
+  "en": "Profit = selling price minus the rate on the last bill. Rent, electricity and wages are not included."
+ },
+ "Kisi maal ki tareekh nahi likhi hai.": {
+  "en": "No expiry dates are written yet."
+ },
+ "Tareekh nikal gayi, shelf se hatao": {
+  "en": "Expired, remove from the shelf"
+ },
+ "Andaaza nahi hai": {
+  "en": "No estimate"
+ },
+ "Samay par bik jayega": {
+  "en": "Should sell in time"
+ },
+ "bach sakte hain": {
+  "en": "may be left unsold"
+ },
+ "Andaaza bikri ke forecast se hai, jo namoona bikri par seekha hai. Purana maal pehle bikta hai, yeh maan kar.": {
+  "en": "The estimate uses the sales forecast, which learned from sample sales. It assumes older stock is sold first."
+ },
+ "Packet ki tareekh likho": {
+  "en": "Write the date on the packet"
+ },
+ "Expiry ki tareekh": {
+  "en": "Expiry date"
+ },
+ "Kitne packet? Khaali matlab saare": {
+  "en": "How many packets? Leave empty for all"
+ },
+ "Abhi koi order nahi hai.": {
+  "en": "No orders right now."
+ },
+ "Daam nahi pata, alag se jodiye": {
+  "en": "Price not known, add it separately"
+ },
+ "Grahak QR scan karke bolta hai ki kya chahiye. Bikri tabhi likhi jati hai jab aap saamaan de kar cash, UPI ya udhaar dabate hain.": {
+  "en": "The customer scans the QR and says what they want. A sale is written only when you hand over the goods and press cash, UPI or credit."
+ },
+ "Udhaar wapas aaya": {
+  "en": "Credit paid back"
+ },
+ "Supplier ko diya": {
+  "en": "Paid to suppliers"
+ },
+ "Galle ka farak": {
+  "en": "Cash box difference"
+ },
+ "Abhi nahi gina": {
+  "en": "Not counted yet"
+ },
+ "Sabse zyada bika": {
+  "en": "Sold the most"
+ },
+ "Agla dena": {
+  "en": "Next payment due"
+ },
+ "Sirf woh jo aaj likha gaya. Jo bikri nahi likhi, woh ismein nahi hai.": {
+  "en": "Only what was written today. Sales that were not written are not included."
+ },
+ "Samajh nahi aaya. Aise boliye: do Maggi, ek Surf.": {
+  "en": "I did not understand. Say it like this: two Maggi, one Surf."
+ },
+ "Order dukaan tak pahunch gaya.": {
+  "en": "The shop has your order."
+ },
+ "Counter par apna naam bata dijiye. Paise wahin dene hain.": {
+  "en": "Say your name at the counter. You pay there."
+ },
+ "Aur mangana hai": {
+  "en": "Order more"
+ },
+ "Kya chahiye? Bol dijiye.": {
+  "en": "What do you need? Just say it."
+ },
+ "Jodo": {
+  "en": "Add"
+ },
+ "Kis naam se pukaarein?": {
+  "en": "What name should we call out?"
+ },
+ "Dukaan ko bhejo": {
+  "en": "Send to the shop"
+ },
+ "Sirf naam likhiye. Phone number, pata ya bank details nahi chahiye. Yahan paise nahi kat-te.": {
+  "en": "Write only a name. We do not need a phone number, address or bank details. No money is taken here."
+ },
+ "Saamaan mangao": {
+  "en": "Order goods"
+ },
+ "Baat batao": {
+  "en": "Tell us something"
+ },
+ "Munafa": {
+  "en": "Profit"
+ },
+ "Expiry": {
+  "en": "Expiry"
+ },
+ "Grahak ke order": {
+  "en": "Customer orders"
+ },
+ "Aaj ka hisaab": {
+  "en": "Today's account"
+ },
+ "bill aur bikri": {
+  "en": "bills and sales"
+ },
+ "likhi hui tareekh": {
+  "en": "written dates"
+ },
+ "grahak ke order": {
+  "en": "customer orders"
+ },
+ "aaj ki entry": {
+  "en": "today's entries"
+ },
+ "order taiyar karne hain": {
+  "en": "orders to pack"
+ },
+ "aaj": {
+  "en": "today"
+ },
+ "Kis maal par kitna bachta hai": {
+  "en": "What you earn on each item"
+ },
+ "cheez bach sakti hai": {
+  "en": "item may be left unsold"
+ },
+ "Sab theek": {
+  "en": "All fine"
+ },
+ "Sunkar dukaan band karo": {
+  "en": "Listen, then close the shop"
+ },
+ "Ab ek par bachega": {
+  "en": "You will now earn on each"
+ },
+ "{0} का खरीद भाव किसी बिल में नहीं है।": {
+  "en": "The buying rate of {0} is not on any bill.",
+  "note": "0=product"
+ },
+ "एक {0} पर {1} रुपये बचते हैं। खरीद {2}, बिक्री {3}।": {
+  "en": "You earn {1} rupees on one {0}. Bought at {2}, sold at {3}.",
+  "note": "0=product, 1=profit, 2=buying rate, 3=selling price"
+ },
+ "{0} मुनाफ़ा नहीं बता सकती, कोई बिक्री नहीं लिखी गई।": {
+  "en": "{0}: I cannot give the profit, because no sale was written.",
+  "note": "0=today, yesterday or in seven days"
+ },
+ "{0} माल पर {1} रुपये मुनाफ़ा हुआ।": {
+  "en": "{0}, the profit on goods was {1} rupees.",
+  "note": "0=today, yesterday or in seven days, 1=amount"
+ },
+ "{0} की तारीख़ नहीं लिखी है।": {
+  "en": "No date is written for {0}.",
+  "note": "0=product"
+ },
+ "{0} की तारीख़ निकल चुकी है। शेल्फ से हटा दीजिए।": {
+  "en": "{0} has expired. Please remove it from the shelf.",
+  "note": "0=product"
+ },
+ "{0} की तारीख़ {1} है। अंदाज़ा है {2} बच जाएंगे।": {
+  "en": "{0} expires on {1}. My estimate is that {2} will be left unsold.",
+  "note": "0=product, 1=date, 2=quantity"
+ },
+ "{0} की तारीख़ {1} है।": {
+  "en": "{0} expires on {1}.",
+  "note": "0=product, 1=date"
+ },
+ "{0} ऑर्डर बाकी हैं। पहले {1} का, {2} चीज़ें।": {
+  "en": "{0} orders are waiting. First is {1}'s, with {2} items.",
+  "note": "0=number, 1=customer, 2=number"
+ },
+ "{0} की तारीख़ {1}। लिख दूं?": {
+  "en": "{0} expires on {1}. Shall I write it?",
+  "note": "0=product, 1=date"
+ },
+ "किसी माल की तारीख़ नहीं लिखी है।": {
+  "en": "No expiry dates are written yet."
+ },
+ "किसी ग्राहक का ऑर्डर बाकी नहीं है।": {
+  "en": "No customer orders are waiting."
+ },
+ "कौन सा माल, और कौन सी तारीख़?": {
+  "en": "Which item, and what date?"
+ },
+ "आज {0} रुपये की बिक्री लिखी है।": {
+  "en": "Sales of {0} rupees are written today.",
+  "note": "0=amount"
+ },
+ "माल पर मुनाफ़ा {0} रुपये।": {
+  "en": "Profit on goods is {0} rupees.",
+  "note": "0=amount"
+ },
+ "उसमें {0} रुपये उधार गए।": {
+  "en": "Of that, {0} rupees went on credit.",
+  "note": "0=amount customers will pay later"
+ },
+ "सबसे ज़्यादा {0} बिका, {1}।": {
+  "en": "{0} sold the most, {1}.",
+  "note": "0=product, 1=quantity"
+ },
+ "गल्ले में {0} रुपये का फ़र्क है।": {
+  "en": "The cash box differs by {0} rupees.",
+  "note": "0=amount"
+ },
+ "आज कोई बिक्री नहीं लिखी गई। लिखेंगे तो हिसाब बता दूंगी।": {
+  "en": "No sale was written today. If you write them, I will tell you the account."
  }
 }

@@ -18,7 +18,7 @@ function templates(src) {
   }
   return out;
 }
-const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
+const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
 const speech = new Set(lib.flatMap((f) => { const s = readFileSync(f, "utf8"); return [...templates(s), ...[...s.matchAll(/(?:hi: |\? |: |\[)"([^"\n]*[\u0900-\u097F][^"\n]*)"/g)].map((m) => m[1].trim())]; }).filter((x) => x.length > 3));
 const ui = new Set();
 for (const f of walk("src/components")) {
@@ -28,7 +28,7 @@ for (const f of walk("src/components")) {
 const munshi = readFileSync("src/components/Munshi.tsx", "utf8");
 for (const name of ["TITLES", "SAYS", "LOOKED", "TABS"]) for (const m of (munshi + readFileSync("src/components/app/Frame.tsx", "utf8")).matchAll(new RegExp(`const ${name}[^\\n]*`, "g"))) for (const q of m[0].matchAll(/: "([^"]+)"|", "([^"]+)"\]/g)) ui.add(q[1] ?? q[2]);
 for (const m of munshi.matchAll(/name: "([^"]+)"/g)) ui.add(m[1]);
-for (const x of ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha", "Is hafte kya mangana hai?", "Ramesh par kitna udhaar hai?", "Count", "Bill", "Rate", "Rukiye", "Sab sahi", "Grahak", "Cash", "UPI", "Udhaar", "Kharab ya phata", "Purana maal", "Nahi mila", "Daam ki baat", "Tareef", "Aur baat", "Bill theek kar denge", "Baaki maal bhej denge", "Phone par baat karni hai", "Kiske khaate mein?", "Likh diya.", "Phone mein jagah nahi hai.", "Mic ki permission chahiye. Ya neeche likhiye.", "Awaaz nahi aayi. Phir se boliye.", "Internet nahi mila. Neeche type kijiye."]) ui.add(x);
+for (const x of ["Saamaan mangao", "Baat batao", "Udhaar wapas aaya", "Supplier ko diya", "Galle ka farak", "Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha", "Is hafte kya mangana hai?", "Ramesh par kitna udhaar hai?", "Count", "Bill", "Rate", "Rukiye", "Sab sahi", "Grahak", "Cash", "UPI", "Udhaar", "Kharab ya phata", "Purana maal", "Nahi mila", "Daam ki baat", "Tareef", "Aur baat", "Bill theek kar denge", "Baaki maal bhej denge", "Phone par baat karni hai", "Kiske khaate mein?", "Likh diya.", "Phone mein jagah nahi hai.", "Mic ki permission chahiye. Ya neeche likhiye.", "Awaaz nahi aayi. Phir se boliye.", "Internet nahi mila. Neeche type kijiye."]) ui.add(x);
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));
@@ -82,8 +82,22 @@ Return a JSON array of exactly ${part.length} strings, in order.\n${JSON.stringi
   }));
   save(l, dict);
 }
+/** Fills what is still missing with Sarvam's model, which covers all 22 languages. Slower, one line at a time. */
+async function fill(l) {
+  const dict = read(l);
+  for (const k of keys.filter((x) => !dict[x])) {
+    try {
+      const r = await fetch("https://api.sarvam.ai/translate", { method: "POST", headers: { "api-subscription-key": process.env.SARVAM_API_KEY, "Content-Type": "application/json" }, signal: AbortSignal.timeout(20_000), body: JSON.stringify({ input: english[k].en, source_language_code: "en-IN", target_language_code: l, model: "sarvam-translate:v1", mode: "formal", numerals_format: "international" }) });
+      const out = r.ok ? (await r.json()).translated_text : null;
+      if (good(k, out, LANGS[l][1])) dict[k] = out.trim();
+      if (r.status === 429) await wait(5000);
+    } catch { /* stays missing */ }
+  }
+  save(l, dict);
+}
 
 mkdirSync("public/lang", { recursive: true });
 writeFileSync(file("en-IN"), JSON.stringify(Object.fromEntries(keys.map((k) => [k, english[k].en])), null, 1));
-const only = process.argv.slice(2);
-for (const group of chunks(only.length ? only : Object.keys(LANGS), 3)) await Promise.all(group.map((l, i) => build(l, i)));
+const only = process.argv.slice(2).filter((x) => x !== "--fill");
+const step = process.argv.includes("--fill") ? fill : build;
+for (const group of chunks(only.length ? only : Object.keys(LANGS), 3)) await Promise.all(group.map((l, i) => step(l, i)));

@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import Mangao from "@/components/Mangao";
 import { Guest } from "@/components/app/Frame";
 import { useLang } from "@/lib/i18n/local";
 import { useWorld } from "@/components/world/store";
@@ -21,6 +22,7 @@ export default function Bolo({ code }: { code: string }) {
   const [busy, setBusy] = useState(false);
   const [note, setNote] = useState("");
   const [sent, setSent] = useState(false);
+  const [side, setSide] = useState<"mangao" | "bolo">("mangao");
 
   const read = async (words: string) => {
     const short = words.trim().slice(0, 300);
@@ -52,7 +54,8 @@ export default function Bolo({ code }: { code: string }) {
 
   return (
     <Guest who="Grahak">
-      {sent ? <div className="done-big"><h1>{t("Shukriya. Dukaandar tak baat pahunch gayi.")}</h1><button type="button" className="btn main" onClick={() => { setSent(false); setKind(null); setText(""); setItem(""); }}>{t("Aur kuch kehna hai")}</button></div> : <>
+      <div className="choose two" role="group">{([["mangao", "Saamaan mangao"], ["bolo", "Baat batao"]] as const).map(([id, name]) => <button type="button" key={id} aria-pressed={side === id} onClick={() => setSide(id)}>{t(name)}</button>)}</div>
+      {side === "mangao" ? <Mangao code={code} /> : sent ? <div className="done-big"><h1>{t("Shukriya. Dukaandar tak baat pahunch gayi.")}</h1><button type="button" className="btn main" onClick={() => { setSent(false); setKind(null); setText(""); setItem(""); }}>{t("Aur kuch kehna hai")}</button></div> : <>
         <h1>{t("Kya nahi mila? Kya kharab nikla?")}</h1>
         <Orb state={recording ? "listening" : busy ? "thinking" : "idle"} level={level} onPress={() => (recording ? stop() : void start())} label={t("Dabaiye aur boliye")} />
         <label className="field">{t("Ya likhiye")}<textarea ref={box} value={text} maxLength={300} rows={3} onChange={(e) => { setText(e.target.value); setKind(null); }} /></label>

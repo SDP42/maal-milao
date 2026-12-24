@@ -7,26 +7,30 @@ import { usePrefs } from "@/components/app/prefs";
 import { useInbox } from "@/components/app/useInbox";
 import Halo from "@/components/munshi/Halo";
 import { CallPanel, CashPanel, CustomersPanel, DuesPanel, HelperPanel, KhataPanel, OrdersPanel, plan, rs, SalesPanel, StockPanel, type CallDraft } from "@/components/munshi/Panels";
+import { ExpiryPanel, ProfitPanel, ReportPanel, RequestsPanel } from "@/components/munshi/MorePanels";
 import { useModel } from "@/components/munshi/useModel";
 import { useMunshi, type Mode } from "@/components/munshi/useMunshi";
 import { useFeedback } from "@/components/useFeedback";
 import { useWorld, type Bay, type Shot } from "@/components/world/store";
-import { outlook, type Shop } from "@/lib/agent/tools";
+import { hindiName, outlook, type Shop } from "@/lib/agent/tools";
 import type { Panel, Tool } from "@/lib/agent/types";
 import { RTL } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { dues, getBook, getServerBook, subscribe } from "@/lib/shop/book";
 import { brief, daysTo } from "@/lib/shop/brief";
+import { atRisk, expiring } from "@/lib/shop/expiry";
+import { profit, withPrices } from "@/lib/shop/profit";
+import { dayReport, reportLine } from "@/lib/shop/report";
 import { PRODUCTS } from "@/lib/shop/sample";
 import { accounts, dayOf, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
 
 type Open = Panel | "helper";
 const NONE: never[] = [];
-const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
-const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper" };
+const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", expiry: "shelves", profit: "scale", requests: "door", report: "night", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
+const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper", profit: "Munafa", expiry: "Expiry", requests: "Grahak ke order", report: "Aaj ka hisaab" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
-const LOOKED: Record<Tool, string> = { dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak" };
+const LOOKED: Record<Tool, string> = { dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf" };
 const TRIES = ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha", "Is hafte kya mangana hai?", "Ramesh par kitna udhaar hai?"];
 
 /** A side panel. It lights up when the conversation is about it, and opens on a tap. */
@@ -49,7 +53,7 @@ export default function Munshi() {
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => { const first = setTimeout(() => setNow(new Date()), 0); const every = setInterval(() => setNow(new Date()), 60_000); return () => { clearTimeout(first); clearInterval(every); }; }, []);
 
-  const shop: Shop = useMemo(() => ({ book, feedback, products: PRODUCTS, model, now: now ?? new Date(0), waiting: inbox.counts.length }), [book, feedback, model, now, inbox.counts.length]);
+  const shop: Shop = useMemo(() => ({ book, feedback, products: withPrices(book, PRODUCTS), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, feedback, model, now, inbox.counts.length, inbox.orders]);
   const greeting = useMemo(() => (now ? brief(book, feedback, inbox.counts.length, PRODUCTS, now) : null), [book, feedback, inbox.counts.length, now]);
   const onOpen = useCallback((panel: Panel | "delivery") => { if (panel === "delivery") router.push("/dukaan"); else { setDraft(null); setOpen(panel === "suppliers" ? "dues" : panel); } }, [router]);
   const m = useMunshi({ shop, greeting, onOpen });
@@ -78,6 +82,13 @@ export default function Munshi() {
     { id: "helper", name: "Helper", now: inbox.counts.length ? `${inbox.counts.length} ${t("ginti ruki hai")}` : t("Apne phone se ginega") },
     { id: "cash", name: "Cash milao", now: book.cash?.[0] && now && dayOf(book.cash[0].at) === dayOf(now) ? t("Aaj ho gaya") : t("Dukaan band karte waqt") },
   ];
+  const report = useMemo(() => dayReport(shop), [shop]);
+  const risk = useMemo(() => (now ? atRisk(expiring(book, PRODUCTS, model, now)).length : 0), [book, model, now]);
+  const waiting = inbox.orders.filter((o) => !book.closed?.includes(o.id)).length;
+  const earned = now ? profit(book, [dayOf(now)]) : null;
+  tiles.splice(3, 0, { id: "requests", name: "Grahak ke order", now: waiting ? `${waiting} ${t("order taiyar karne hain")}` : t("Abhi khaali") });
+  tiles.splice(6, 0, { id: "profit", name: "Munafa", now: earned?.covered ? `${rs(earned.profit)} ${t("aaj")}` : t("Kis maal par kitna bachta hai") }, { id: "expiry", name: "Expiry", now: risk ? `${risk} ${t("cheez bach sakti hai")}` : t("Sab theek") });
+  tiles.push({ id: "report", name: "Aaj ka hisaab", now: t("Sunkar dukaan band karo") });
   const send = () => { const q = typed.trim(); if (q) { setTyped(""); void m.hear(q); } };
 
   return (
@@ -129,6 +140,10 @@ export default function Munshi() {
         {open === "customers" && <CustomersPanel shop={shop} code={code} />}
         {open === "cash" && <CashPanel shop={shop} />}
         {open === "helper" && <HelperPanel inbox={inbox} />}
+        {open === "profit" && <ProfitPanel shop={shop} />}
+        {open === "expiry" && <ExpiryPanel shop={shop} />}
+        {open === "requests" && <RequestsPanel shop={shop} code={code} />}
+        {open === "report" && <ReportPanel shop={shop} onSay={() => m.speak(reportLine(report, (item) => { const p = PRODUCTS.find((x) => x.name === item); return p ? hindiName(p) : item; }))} />}
         {open === "call" && <CallPanel shop={shop} draft={draft} onSay={m.rehearse} />}
       </div>}
     </main>

@@ -6,7 +6,7 @@ import type { Inbox } from "@/lib/shop/inbox";
 
 /** Counts from helpers and answers from suppliers, checked every 10 seconds while the page is open. */
 export function useInbox() {
-  const [state, setState] = useState<Inbox & { countCode: string | null; slipCode: string | null }>({ counts: [], replies: [], countCode: null, slipCode: null });
+  const [state, setState] = useState<Inbox & { countCode: string | null; slipCode: string | null }>({ counts: [], replies: [], orders: [], countCode: null, slipCode: null });
   useEffect(() => {
     let live = true;
     const key = shopKey();

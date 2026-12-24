@@ -56,7 +56,7 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
     const back = perform(action);
     if (!back) return answer(q, plain(REFUSED));
     setTakeBack(() => back);
-    const panel = action.do === "sell" ? "sales" : action.do === "credit" ? "khata" : "stock";
+    const panel = action.do === "note_expiry" ? "expiry" : action.do === "sell" ? "sales" : action.do === "credit" ? "khata" : "stock";
     answer(q, { ...plain(DONE), panel, lit: action.do === "sell" ? action.lines[0].productId : action.do === "credit" ? null : action.productId });
   }, [answer]);
 
@@ -117,6 +117,8 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
   /** Reads out a phone script. The Latin-script text goes to the Hindi voice as it is. */
   const rehearse = useCallback((text: string) => void say({ hi: text, show: text }), [say]);
 
+  const speak = useCallback((line: Line) => void say(line), [say]);
+
   const mode: Mode = busy ? "thinking" : speaking ? "speaking" : !on ? "asleep" : talking ? "listening" : "waiting";
-  return { mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse };
+  return { mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak };
 }
