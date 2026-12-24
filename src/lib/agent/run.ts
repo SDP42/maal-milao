@@ -4,6 +4,7 @@ import { closeness, matchProduct } from "@/lib/engine/match";
 import { planOffline } from "@/lib/shop/ask";
 import { parseCount } from "@/lib/engine/count";
 import { toLatinDigits } from "@/lib/engine/numbers";
+import { isHindi, spokenIn } from "@/lib/i18n/follow";
 import type { LangId } from "@/lib/i18n/langs";
 import { J } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
@@ -141,12 +142,12 @@ export function quickCall(question: string, shop: Shop): Call | null {
 }
 
 /** Think, look something up, think again: at most three rounds. Returns null when nobody was talking to it. */
-export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish"): Promise<Reply | null> {
+export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish", /** The same sentence in the owner's language, when `question` is a translation of it. */ own?: string): Promise<Reply | null> {
   const quick = quickCall(question, shop);
   if (quick) { const f = await runTool(quick, shop); return last([f], f.say, true); }
   const found: Found[] = [];
   for (let round = 0; round < 3; round++) {
-    const step = await help.think({ question, past, lang, found: found.map((f) => ({ tool: f.tool, facts: f.facts, sources: f.sources.map((s) => s.id) })) });
+    const step = await help.think({ question: own && own !== question ? `${question} (own words: ${own})`.slice(0, 400) : question, past, lang, found: found.map((f) => ({ tool: f.tool, facts: f.facts, sources: f.sources.map((s) => s.id) })) });
     if (!step) {
       if (found.length) break;
       const call = offlineCall(question);
@@ -156,7 +157,10 @@ export async function ask(question: string, past: Turn[], shop: Shop, help: Help
     }
     if (step.kind === "ignore" && !found.length) return null;
     if (step.kind !== "calls" || !step.calls.length) {
-      const say: Line = { hi: step.hi, show: step.show, ...(step.own && lang !== "hinglish" && lang !== "hi-IN" ? { own: { [lang]: step.own } } : {}) };
+      const plain = isHindi(lang);
+      const say: Line = { hi: step.hi, show: step.show, ...(step.own && !plain ? { own: { [lang]: step.own } } : {}) };
+      // Not in the owner's language: the tools' own sentences, which are already translated, are better than Hindi.
+      if (!plain && found.length && (!step.own || (lang !== "en-IN" && spokenIn(step.own, lang) !== lang))) break;
       // An answer is accepted only when it rests on lookups and invents no figure.
       if (found.length && say.hi && say.show && isGrounded(say, question, found)) return last(found, say, true);
       break;

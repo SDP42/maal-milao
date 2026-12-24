@@ -153,6 +153,12 @@ Hindi sentences come from fixed patterns such as "{supplier} को {amount} र
 
 A line is dropped if it loses a blank, uses the wrong script or adds a figure. A second model then reads each line for reversed meaning. The app shows Hinglish where a line was dropped. **No native speaker has read them yet.** The first attempt was thrown away because it reversed who owed whom.
 
+**Answers in the language you speak (24 December, 6:15 PM).** The hearing service says which language it heard. If the letters it wrote agree, the app turns to that language, labels and voice too, and shows one tap to go back.
+- It stays put for short words, for goods and numbers ("Surf 18"), and for talk not meant for Munshi.
+- Nepali, Assamese, Maithili and other close neighbours need two sentences. Spoken Hindi is never turned into Urdu, because they sound the same. Both can still be chosen by hand.
+- Tried with this Mac's voices, one sentence each: Tamil, Telugu, Bengali, Kannada, Hindi and English were all recognised (6 of 6). In the browser, a spoken Tamil question got a spoken Tamil answer, and a Hindi one brought Hinglish back. No real speaker has tried it. The other languages have not been tried by voice.
+- With Sarvam out of credit, the voice comes from the phone. If the phone has no voice for a language, the answer is shown as text.
+
 **A second look, 24 December, 5:40 PM.** We read the delivery lines again in 14 languages. 22 were wrong: in Tamil, Malayalam, Urdu and Maithili, "2 Surf are short" had become "2 Surf are small". 68 other lines had a letter from another script inside a word. All are corrected or removed, and a test now stops mixed letters. The newest 24 lines were written by our coding assistant in 19 languages, so no AI limit was spent. It is still a machine's work, and the other lines have not been read again.
 
 The ledger (`/bahi`) and the supplier's slip (`/parchi`) are translated into 15 languages, also by our coding assistant. In the other languages they stay in Hinglish. The first page is in English only.

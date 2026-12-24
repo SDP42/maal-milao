@@ -13,8 +13,9 @@ const Body = z.object({
   found: z.array(z.object({ tool: z.enum(TOOLS), facts: z.unknown(), sources: z.array(z.string().max(80)).max(20) })).max(10),
 });
 const str = { type: "STRING", nullable: true };
-const schema = {
-  type: "OBJECT", required: ["kind"],
+/** In another language the owner's own sentence may not be left out. */
+const schema = (own: boolean) => ({
+  type: "OBJECT", required: own ? ["kind", "own"] : ["kind"],
   properties: {
     kind: { type: "STRING", enum: ["calls", "answer", "ignore"] },
     calls: { type: "ARRAY", nullable: true, items: { type: "OBJECT", required: ["tool"], properties: {
@@ -23,9 +24,9 @@ const schema = {
       job: { type: "STRING", enum: [...JOB_IDS], nullable: true }, direction: { type: "STRING", enum: ["took", "paid"], nullable: true }, pay: { type: "STRING", enum: ["cash", "upi", "khata"], nullable: true },
       lines: { type: "ARRAY", nullable: true, items: { type: "OBJECT", required: ["item", "pieces"], properties: { item: { type: "STRING" }, pieces: { type: "NUMBER" } } } },
     } } },
-    enough: { type: "BOOLEAN", nullable: true }, hi: str, show: str, own: str, sources: { type: "ARRAY", nullable: true, items: { type: "STRING" } },
+    enough: { type: "BOOLEAN", nullable: true }, hi: str, show: str, own: own ? { type: "STRING" } : str, sources: { type: "ARRAY", nullable: true, items: { type: "STRING" } },
   },
-};
+});
 
 const RULES = `You run lookups for the owner of a small Indian kirana shop. They speak Hindi, Hinglish, English or another Indian language.
 Reply with kind "calls" to look things up, "answer" when the results below are enough, or "ignore" when the words are plainly customers chatting and not meant for you.
@@ -54,6 +55,7 @@ export async function POST(request: Request) {
   if (!body.success || JSON.stringify(body.data.found).length > 9000) return fail("Sawaal nahi mila.", 400);
   const { question, past, found, lang, items } = body.data;
   const language = LANGS.find((l) => l[0] === lang)![2];
-  const step = await askJson("agent", [{ text: `${RULES}\nItems sold: ${JSON.stringify(items ?? PRODUCTS.map((p) => p.name))}\nToday: ${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}\nEarlier turns: ${JSON.stringify(past)}\nResults so far: ${JSON.stringify(found)}${lang === "hinglish" || lang === "hi-IN" ? "" : `\nAn answer also has "own": the same sentences in simple spoken ${language}, in its usual script, with figures as 0-9 digits and product names in Latin letters.`}\nOwner's words: ${JSON.stringify(question)}` }], schema, (v) => Step.safeParse(v).data ?? null, 9_000);
+  const plain = lang === "hinglish" || lang === "hi-IN";
+  const step = await askJson("agent", [{ text: `${RULES}\nItems sold: ${JSON.stringify(items ?? PRODUCTS.map((p) => p.name))}\nToday: ${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}\nEarlier turns: ${JSON.stringify(past)}\nResults so far: ${JSON.stringify(found)}${plain ? "" : `\nAlways give "own". With an answer it is the same sentences in simple spoken ${language}, in its usual script, with figures as 0-9 digits and product names in Latin letters. With calls or ignore it is an empty string.`}\nOwner's words: ${JSON.stringify(question)}` }], schema(!plain), (v) => Step.safeParse(v).data ?? null, 9_000);
   return step ? Response.json({ step: step.value, ms: step.ms }) : fail("The assistant is slow.", 502);
 }

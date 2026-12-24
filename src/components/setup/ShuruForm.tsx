@@ -4,7 +4,7 @@ import { useMemo, useRef, useState } from "react";
 import Frame from "@/components/app/Frame";
 import { shrink } from "@/components/app/photo";
 import { usePrefs } from "@/components/app/prefs";
-import { listenFull } from "@/components/voice/listen";
+import { listen } from "@/components/voice/listen";
 import Orb from "@/components/voice/Orb";
 import { useRecorder } from "@/components/voice/useRecorder";
 import { useSpeaker } from "@/components/voice/useSpeaker";
@@ -96,7 +96,7 @@ export default function ShuruForm() {
   };
   const { recording, start, stop, level } = useRecorder(async (clip) => {
     setBusy(true);
-    try { const { text } = await listenFull(clip, lang); await hear(text); } catch (e) { setNote((e as Error).message); }
+    try { await hear(await listen(clip, lang)); } catch (e) { setNote((e as Error).message); }
     setBusy(false);
   }, setNote);
 

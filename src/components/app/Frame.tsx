@@ -8,6 +8,8 @@ import { isLang, LANGS } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { InstallButton } from "./Install";
 import { Leaf, Screen, turn } from "./Leaf";
+import { PhoneEars, useEarsReady } from "./PhoneEars";
+import { pick } from "./follow";
 import { setPrefs, usePrefs } from "./prefs";
 import { useWorld } from "@/components/world/store";
 import { useBays } from "./useBays";
@@ -42,6 +44,8 @@ function Settings() {
         <label className="switch"><input type="checkbox" checked={prefs.big} onChange={(e) => setPrefs({ big: e.target.checked })} /><span>{t("Bade akshar")}</span></label>
         <label className="switch"><input type="checkbox" checked={prefs.wake} onChange={(e) => setPrefs({ wake: e.target.checked })} /><span>{t("App khulte hi sunna shuru karo")}</span></label>
         <label className="switch"><input type="checkbox" checked={prefs.auto} onChange={(e) => setPrefs({ auto: e.target.checked })} /><span>{t("Bikri bolte hi likh do")}</span></label>
+        <label className="switch"><input type="checkbox" checked={prefs.follow} onChange={(e) => setPrefs({ follow: e.target.checked })} /><span>{t("Jis bhasha mein boliye, usi mein jawab")}</span></label>
+        <PhoneEars />
         <InstallButton />
       </div>
     </details>
@@ -50,10 +54,11 @@ function Settings() {
 
 function Language() {
   const { lang } = usePrefs();
-  return <select className="lang" aria-label="Language" value={lang} onChange={(e) => isLang(e.target.value) && setPrefs({ lang: e.target.value })}>{LANGS.map(([id, own, english]) => <option key={id} value={id}>{own === english ? own : `${own} · ${english}`}</option>)}</select>;
+  return <select className="lang" aria-label="Language" value={lang} onChange={(e) => isLang(e.target.value) && pick(e.target.value)}>{LANGS.map(([id, own, english]) => <option key={id} value={id}>{own === english ? own : `${own} · ${english}`}</option>)}</select>;
 }
 
 export function Bar({ tab }: { tab: (typeof TABS)[number][0] }) {
+  useEarsReady();
   const { t } = useLang();
   return (
     <header className="bar">

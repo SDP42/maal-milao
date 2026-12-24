@@ -1,5 +1,6 @@
 "use client";
 
+import { Turned } from "@/components/app/Turned";
 import { LIVE_LANGS } from "@/lib/agent/voice";
 import dynamic from "next/dynamic";
 import Link from "next/link";
@@ -126,6 +127,7 @@ export default function Munshi() {
         <Halo steps={m.live?.steps.map((s) => s.state) ?? null} mode={going && m.mode === "asleep" ? "thinking" : m.mode} level={m.level} onPress={() => void m.toggle()} label={t(m.on ? "Mic band karo" : "Munshi ko jagao")} />
         <p className="state" role="status">{m.message ? t(m.message) : m.passed && m.mode === "waiting" ? t("Suna, par mujhse nahi kaha") : going && at >= 0 ? `${at + 1} / ${m.live!.steps.length}: ${t(m.live!.steps[at].name)}` : t(SAYS[m.mode])}{!m.on && !m.message && <kbd>Space</kbd>}</p>
         {m.talk?.q && <p className="you" key={m.talk.q}>“{m.talk.q}”</p>}
+        <Turned />
         <p className="reply" aria-live="polite" key={line?.hi}>{show(line) || "\u00a0"}</p>
         {m.pending && <div className="acts"><button type="button" className="btn main" onClick={() => m.settle(true, t("Haan"))}>{t("Haan, likh do")}</button><button type="button" className="btn light" onClick={() => m.settle(false, t("Nahi"))}>{t("Nahi")}</button></div>}
         {m.talk && !m.pending && (m.talk.reply.trail.length > 0 || m.canUndo) && <p className="seen">{m.talk.reply.trail.length > 0 && <>{t("Dekha")}: {[...new Set(m.talk.reply.trail)].map((x) => t(LOOKED[x])).join(" → ")}</>}{m.talk.reply.sources.length > 0 && <span>{m.talk.reply.sources.slice(0, 3).map((s) => s.label).join(", ")}</span>}{m.canUndo && <button type="button" className="link" onClick={() => m.revert(t("Wapas lo"))}>{t("Wapas lo")}</button>}</p>}

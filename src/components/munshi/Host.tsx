@@ -3,6 +3,7 @@
 import { turn } from "@/components/app/Leaf";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
+import { pick } from "@/components/app/follow";
 import { setPrefs, usePrefs } from "@/components/app/prefs";
 import { useInbox } from "@/components/app/useInbox";
 import Dock from "@/components/munshi/Dock";
@@ -113,7 +114,7 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
       case "scroll": { const sheet = [...document.querySelectorAll(".sheet-over, .room, .app .sheet")].find((e) => seen(e) && e.scrollHeight > e.clientHeight + 8 && getComputedStyle(e).overflowY !== "visible"); (sheet ?? window).scrollBy({ top: steer.by * innerHeight * 0.7, behavior: "smooth" }); return null; }
       case "big": setPrefs({ big: steer.on }); return { hi: "ठीक है।", show: "Theek hai." };
       case "quiet": setPrefs({ voice: steer.on ? "silent" : "busy" }); return { hi: "ठीक है।", show: "Theek hai." };
-      case "lang": setPrefs({ lang: steer.lang }); return canSpeak(steer.lang) ? { hi: "ठीक है, अब इसी भाषा में बात करते हैं।", show: "Theek hai, ab isi bhasha mein baat karte hain." } : { hi: "यह भाषा लिखकर दिखाऊंगी। इसे अभी बोल नहीं सकती।", show: "Yeh bhasha likhkar dikhaungi. Ise abhi bol nahi sakti." };
+      case "lang": pick(steer.lang); return canSpeak(steer.lang) ? { hi: "ठीक है, अब इसी भाषा में बात करते हैं।", show: "Theek hai, ab isi bhasha mein baat karte hain." } : { hi: "यह भाषा लिखकर दिखाऊंगी। इसे अभी बोल नहीं सकती।", show: "Yeh bhasha likhkar dikhaungi. Ise abhi bol nahi sakti." };
       default: return null;
     }
   }, [go]);

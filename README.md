@@ -80,7 +80,7 @@ No login is needed. The opening shop, its suppliers and its bills are sample dat
 
 An answer is thrown away if it contains a figure that no lookup returned. A clear cash or UPI sale is written when it is said, and "wapas lo" removes it. Everything else waits for "haan".
 
-**Languages:** a picker with Hinglish, English and the 22 scheduled languages. Munshi hears all of them and speaks 11. The rest are shown as text. The translations are by machine and have not been read by native speakers.
+**Languages:** speak in any of them and Munshi answers in the same one, with one tap to go back. There is also a picker with Hinglish, English and the 22 scheduled languages. Munshi hears all of them and speaks 11. The rest are shown as text. The translations are by machine and have not been read by native speakers.
 
 What is real, mocked and tested, with scores, is in [the build report](docs/BUILD-REPORT.md).
 

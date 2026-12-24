@@ -26,3 +26,7 @@ describe("intent on the phone", () => {
     expect(sure.length).toBeGreaterThan(8);
   });
 });
+
+describe("the total for today", () => {
+  it.each(["मुंशी, आज की कुल बिक्री कितनी हुई?", "आज कुल कितनी बिक्री हुई", "Aaj tak total bikri kitni hai", "How much are the total sales today?"])("%s", (q) => { const r = readIntent(q); expect(r.intent).toBe("sales"); expect(r.sure).toBeGreaterThan(0.62); });
+});

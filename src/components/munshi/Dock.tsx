@@ -1,11 +1,14 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { useHost } from "@/components/munshi/Host";
 import { HINTS } from "@/lib/agent/screens";
 import { TILE } from "@/lib/agent/tiles";
 import type { Mode } from "@/components/munshi/useMunshi";
+import { EarsOffer } from "@/components/app/PhoneEars";
+import { Turned } from "@/components/app/Turned";
 import { useLang } from "@/lib/i18n/local";
+import { heardHere, onEarState } from "@/lib/speech/device";
 
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
 
@@ -31,6 +34,7 @@ function Bars({ mode }: { mode: Mode }) {
 
 /** Munshi on every screen: what she heard, what she says, and where she is in a reading. On her own page it shows only a reading. */
 export default function Dock({ path, inside }: { path: string; inside?: boolean }) {
+  const own = useSyncExternalStore(onEarState, heardHere, () => false);
   const { m, open } = useHost();
   const { t, show } = useLang();
   const [typed, setTyped] = useState<string | null>(null);
@@ -45,7 +49,9 @@ export default function Dock({ path, inside }: { path: string; inside?: boolean 
     <aside className="dock" data-side={screen === "bahi" || screen === "dukaan" || undefined} data-mode={mode} data-inside={inside || undefined} aria-label="Munshi">
       <button type="button" className="dock-mic" onClick={() => void m.toggle()} aria-pressed={m.on} aria-label={t(m.on ? "Mic band karo" : "Munshi ko jagao")}><Bars mode={mode} /></button>
       <div className="dock-words">
-        <small role="status">{m.message ? t(m.message) : m.passed && mode === "waiting" ? t("Suna, par mujhse nahi kaha") : t(SAYS[mode])}{talk?.q && !tour && <>. “{talk.q}”</>}</small>
+        <small role="status">{m.message ? t(m.message) : m.passed && mode === "waiting" ? t("Suna, par mujhse nahi kaha") : t(SAYS[mode])}{talk?.q && !tour && <>. “{talk.q}”</>}{own && talk?.q && !tour && <b className="own-ear">{t("Phone ne khud suna")}</b>}</small>
+        <EarsOffer />
+        <Turned />
         {say && <p aria-live="polite">{show(say)}</p>}
         {(!say || (inside && !pending && !tour)) && <ul className="dock-try">{((inside && open && TILE[open]?.try) || (HINTS[screen] ?? HINTS.aaj)).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}</ul>}
         {pending && <div className="acts"><button type="button" className="btn main small" onClick={() => m.settle(true, t("Haan"))}>{t("Haan, likh do")}</button><button type="button" className="btn light small" onClick={() => m.settle(false, t("Nahi"))}>{t("Nahi")}</button></div>}

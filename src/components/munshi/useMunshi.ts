@@ -1,7 +1,10 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
-import { usePrefs } from "@/components/app/prefs";
+import { follow, heardIn } from "@/components/app/follow";
+import { prefsNow, usePrefs } from "@/components/app/prefs";
+import { isHindi } from "@/lib/i18n/follow";
+import type { LangId } from "@/lib/i18n/langs";
 import { listenFull } from "@/components/voice/listen";
 import { useEars } from "@/components/voice/useEars";
 import { useSpeaker } from "@/components/voice/useSpeaker";
@@ -44,7 +47,7 @@ const MISSED: Line = { hi: "कितने हैं? सिर्फ़ गि
 const plain = (say: Line): Reply => ({ say, sources: [], panel: null, lit: null, action: null, trail: [], grounded: true });
 
 export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, onSteer }: { shop: Shop; greeting: Line | null; /** True on the counter screen, where "1 Maggi" alone is a sale. */ counter: boolean; /** Turns the app to a place, and is done once it can be seen. */ onLook: (look: Look | null) => Promise<void>; onSteer: (steer: Steer) => Line | null; onContact: (wish: Wish) => void; onOpen: (panel: Extract<Action, { do: "open" }>["panel"]) => void }) {
-  const { voice, lang, auto } = usePrefs();
+  const { voice, auto } = usePrefs();
   const { speaking, say: ownVoice, quiet } = useSpeaker(voice === "silent");
   /** The automation on now: how to answer its question, and how to stop it. */
   const job = useRef<{ stopped: boolean; answer: ((yes: boolean) => void) | null } | null>(null);
@@ -77,8 +80,11 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const past = useRef<Turn[]>([]);
   const openUntil = useRef(0);
   const working = useRef(false);
-  const state = useRef({ shop, pending, takeBack, onOpen, onContact, onLook, onSteer, lang, talk, round, auto, counter });
-  useEffect(() => { state.current = { shop, pending, takeBack, onOpen, onContact, onLook, onSteer, lang, talk, round, auto, counter }; });
+  /** The language of the sentence now being answered. Other people's talk must not turn the app, so it waits for a reply. */
+  const tongue = useRef<{ to: LangId | null } | null>(null);
+  const tune = useCallback(() => { if (tongue.current) follow(tongue.current.to); tongue.current = null; }, []);
+  const state = useRef({ shop, pending, takeBack, onOpen, onContact, onLook, onSteer, talk, round, auto, counter });
+  useEffect(() => { state.current = { shop, pending, takeBack, onOpen, onContact, onLook, onSteer, talk, round, auto, counter }; });
 
   const endTour = useCallback(() => { const w = touring.current; if (w) { w.stopped = true; touring.current = null; } setTour(null); }, []);
   /** Goes from stop to stop: turns the screen first, then says what is there. A new sentence can jump, repeat or end it. */
@@ -109,11 +115,12 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const hop = useCallback((by: number) => { const w = touring.current; if (!w) return; w.jump = w.at + by; quiet(); }, [quiet]);
 
   const answer = useCallback((q: string, reply: Reply) => {
+    tune();
     if (reply.look && !other.current) void state.current.onLook(reply.look);
     setTalk({ q, reply });
     openUntil.current = Date.now() + OPEN_MS;
     void say(reply.say).then(() => { openUntil.current = Math.max(openUntil.current, Date.now() + OPEN_MS); });
-  }, [say]);
+  }, [say, tune]);
 
   const halt = useCallback(() => { const j = job.current; if (!j) return; j.stopped = true; quiet(); j.answer?.(false); }, [quiet]);
 
@@ -227,12 +234,13 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   }, [answer, askNext]);
 
   /** One full turn. `heard` is what to show, `text` is what our rules read. */
-  const hear = useCallback(async (text: string, heard = text) => {
+  const hear = useCallback(async (text: string, heard = text, said?: LangId) => {
     if (working.current) return;
     working.current = true;
     setBusy(true); setMessage(null); setPassed(false);
     try {
       const now = state.current;
+      tongue.current = { to: heardIn(heard, said) };
       const choice = now.pending ? yesNo(text) ?? yesNo(heard) : null;
       if (choice) return settle(choice === "yes", heard);
       // While steps are running only "stop", "haan" and "nahi" count, so shop talk cannot derail them.
@@ -269,7 +277,7 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
         return;
       }
       const took = page.current?.ear(question, heard, called);
-      if (took === true) return;
+      if (took === true) return tune();
       // "Haan" with nothing to confirm is not a question for the model.
       if (!now.pending && yesNo(question) && question.trim().split(/\s+/).length <= 2) { setPassed(true); return; }
       const sale = saleIn(question);
@@ -277,9 +285,10 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
       // The microphone stays open for a page. Other people's talk is let pass and never sent on.
       if (took === "pass" || (page.current?.always && !called && Date.now() >= openUntil.current && !quickCall(question, now.shop) && !contactIn(question, now.shop))) { setPassed(true); return; }
       const wish = contactIn(question, now.shop);
-      if (wish) { setLive(null); setTalk(null); return now.onContact(wish); }
-      const got = await ask(question, past.current, now.shop, helpers, now.lang);
+      if (wish) { tune(); setLive(null); setTalk(null); return now.onContact(wish); }
+      const got = await ask(question, past.current, now.shop, helpers, tongue.current?.to ?? prefsNow().lang, isHindi(tongue.current?.to ?? prefsNow().lang) ? undefined : heard);
       if (!got) { setPassed(true); return; }
+      tune();
       const { action } = got;
       if (action?.do === "run" || action?.do === "many") {
         past.current = [...past.current, { q: question, a: "" }].slice(-3);
@@ -293,8 +302,8 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
       past.current = [...past.current, { q: question, a: got.say.show }].slice(-3);
       answer(heard, got);
       if (action?.do === "open") now.onOpen(action.panel);
-    } finally { working.current = false; setBusy(false); }
-  }, [answer, askNext, counted, saleIn, sellNow, endTour, hop, quiet, revert, say, settle, start_, halt, walkOn]);
+    } finally { working.current = false; tongue.current = null; setBusy(false); }
+  }, [answer, askNext, counted, saleIn, sellNow, endTour, hop, quiet, revert, say, settle, start_, halt, walkOn, tune]);
 
   const stopRef = useRef<() => void>(() => {});
   const onClip = useCallback(async (clip: Blob) => {
@@ -303,12 +312,12 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
     const open = !!guest.current || !!page.current?.always || !!touring.current || !!state.current.round || !!job.current || Date.now() < openUntil.current || !!state.current.pending;
     if (open) setBusy(true);
     try {
-      const { text, heard } = await listenFull(clip, state.current.lang);
+      const { text, heard, lang } = await listenFull(clip, prefsNow().lang);
       if (guest.current) { setMessage(null); return guest.current(text, heard); }
       if (isBye(text) || isBye(heard)) return stopRef.current();
       if (!open && !isCalled(text, heard) && !saleIn(text)) return setPassed(true);
       setBusy(false);
-      await hear(text, heard);
+      await hear(text, heard, lang);
     } catch (e) { if (open) setMessage(e instanceof Error ? e.message : "Phir se boliye."); } finally {
       holdRef.current = false; if (!working.current) setBusy(false); }
   }, [hear, saleIn]);

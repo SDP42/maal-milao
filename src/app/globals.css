@@ -287,6 +287,8 @@ blockquote { border-top: 1px solid var(--rule); margin-top: 1.4rem; padding-top:
 @media (prefers-reduced-motion: reduce) { .dock, [data-said] { animation: none; } }
 
 .more-of { margin-top: 2.4rem; } .more-of summary { cursor: pointer; font-size: 1.3rem; font-weight: 700; min-height: 48px; display: list-item; padding-block: .5rem; } .more-of .who-does { margin-top: 1.4rem; } .more-of .acts { margin-top: 1.4rem; }
+.turned { display: inline-flex; align-items: center; gap: .7rem; margin: .25rem 0; padding: .1rem .7rem; border: 1px solid currentColor; border-radius: 99px; font-size: .95rem; }
+.own-ear { display: inline-block; margin-left: .5rem; padding: .05rem .5rem; border-radius: 99px; background: var(--green); color: #fff; font-weight: 600; }
 
 /* Turning a leaf. The page being left swings over its spine and the next one is already lying underneath. */
 .bar { view-transition-name: site-header; }

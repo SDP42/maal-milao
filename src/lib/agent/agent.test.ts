@@ -58,3 +58,13 @@ describe("a plain sale needs no model", () => {
   it.each(["Maggi kitna becha?", "Ramesh ko do Maggi becha udhaar", "Kal do Maggi becha", "do jhadu becha", "Maggi becha", "do case Maggi becha", "do Maggi nahi becha"])("%s is left for the model", (q) => expect(read(q)).toBeNull());
   it("knows how it was paid", () => { expect(plainSale("3 Maggi becha UPI se", PRODUCTS)?.pay).toBe("upi"); expect(plainSale("3 Maggi becha", PRODUCTS)?.pay).toBe("cash"); });
 });
+
+describe("an answer in the owner's own language", () => {
+  const sales = { kind: "calls", calls: [{ tool: "sales", period: "today" }], enough: false };
+  const end = { kind: "answer", hi: "आज की कुल बिक्री 0 रुपये है।", show: "Aaj ki kul bikri 0 hai." };
+  const tell = (own: string | null) => ask("total of the day for me", [], shop, { ...scripted(sales, { ...end, own }), similar: async () => [], guide: async () => null } as never, "ta-IN");
+  it("is used when it is really in that language", async () => { expect((await tell("இன்று மொத்த விற்பனை 0 ரூபாய்."))?.say.own?.["ta-IN"]).toContain("விற்பனை"); });
+  it("is replaced by our own translated sentence when it is missing or in other letters", async () => {
+    for (const own of [null, "Aaj kul bikri 0 hai."]) { const r = await tell(own); expect(r?.say.show).not.toBe(end.show); expect(r?.say.own).toBeUndefined(); }
+  });
+});
