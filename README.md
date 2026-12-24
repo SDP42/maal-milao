@@ -20,7 +20,8 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 **Munshi** (`/aaj`). Tap the microphone once and keep talking.
 
 - "Munshi, Shree Traders ko kitna dena hai?" gives the amount and the bill it came from.
-- "Do Maggi aur ek Surf becha" repeats the sale back. It is written only after "haan", and "wapas lo" undoes it.
+- "1 Maggi", or "bhaiya do Maggi dena", is written at once: today's sales go up and the shelf goes down. "Wapas lo" takes it back. Udhaar, and anything unclear, still waits for "haan". The *Awaaz* menu can turn this off.
+- Every tile listens for its own words: "500 ke 4, 200 ke 3, sikke 35" fills the cash count, and "Maggi 12 March, 10 packet" notes an expiry date.
 - "Aaj kitna munafa hua?" subtracts the rate on your last bill. It names any item that has no bill.
 - "Kaunsa maal expire hone wala hai?" says what may be left unsold on its date.
 - "Din ka hisaab sunao" reads out the day when you close the shop.

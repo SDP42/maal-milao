@@ -86,7 +86,7 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 3. **On the phone first.** A softmax classifier over letter groups handles common questions. If it is under 62% sure, or a name is unknown, it passes the question on.
 4. **Lookups.** Gemini may pick from a fixed list of tools for up to three rounds. It never sees the whole book, only what a tool returned.
 5. **Check.** Every number in the answer must appear in a tool result or in the question. If not, the tool's own sentence is used.
-6. **Write.** Sales, credit and shelf changes are repeated back and wait for "haan". "Haan" and "nahi" are read by fixed rules, not a model.
+6. **Write.** A clear cash or UPI sale is written as soon as it is said, and "wapas lo" removes it (owner's choice, can be switched off). It must be read by fixed rules, with every word a known item, a number or a polite filler, and must not be more than the shelf holds. Udhaar, a sale the model had to read, credit and shelf changes are repeated back and wait for "haan". "Haan" and "nahi" are read by fixed rules, not a model.
 
 **Help questions** are answered from a small written guide, found by vector search. If nothing is close enough, it says it does not know. Embedding models on 30 unseen questions, right first and right in the top three:
 
@@ -114,6 +114,8 @@ EmbeddingGemma is the best open choice, but 309 MB is too much for a cheap phone
 - *New entries by voice:* price change, cash in hand, drawer count, supplier paid, damage claim, UPI arrived, order given, and goods a customer asked for that were not there. Each waits for "haan" and can be undone.
 - *From our research on voice in shops:* change to give back at the counter, a spoken count of five shelves, and a note of lost sales that becomes advice.
 - *Still needs a tap:* the first press of the microphone (a browser rule). A setting opens the microphone by itself once permission is given.
+
+**Every tile by voice.** The microphone and example sentences sit inside each open tile. Its boxes fill from speech: notes and coins (or "ek ek karke poochho"), sale items and payment, order quantities, shelf counts, prices, expiry dates, customer orders and reminders. These use fixed rules (`src/lib/agent/tiles.ts`), so they need no model. A PIN for a phone call is still typed, and sending on WhatsApp stays with the owner.
 
 **With no internet**, typed questions still work through plain rules. Speech does not.
 
@@ -179,9 +181,9 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 
 ## 10. Test results
 
-**Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
+**Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. The tiles and automatic sales were tried in the browser with typed words only. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
 
-**Automatic tests:** 414 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 477 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -251,6 +253,8 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | Supplier phone call | Code written, never run. Rehearsal only |
 
 ## 13. Decisions
+
+- **Sales write themselves.** At a busy counter, "haan" after every packet is too slow. The risk is a misheard sale, so only fully understood ones are written, the line is read back, and "wapas lo" removes the last one. Talk near the shop that sounds exactly like a sale could still be written.
 
 | Date and time | Decision | Reason |
 |---|---|---|
