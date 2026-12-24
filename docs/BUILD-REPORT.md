@@ -157,9 +157,20 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 7. Design, structure and phone calls
 
-**Design:** one 3D lane with one shop, which stays alive between pages. Each page is a different place to stand. On the Munshi screen it is dusk, and the camera moves to the shelf being discussed. The ring round the microphone is a clock of recent sound. Green means matched, marigold is the voice, and red is only a mismatch. Weak phones get a still picture.
+**Design:** one 3D lane with one shop, which stays alive between pages. Each page is a different place to stand. On the Munshi screen it is dusk, and the camera moves to the shelf being discussed. The ring round the microphone is a clock of recent sound. Green means matched, marigold is the voice, and red is only a mismatch.
 
-**One app, three layouts:** a laptop shows the whole shop on one screen, and the space bar is the microphone. An upright tablet puts the voice and every tool together, with the figures in pairs below. A phone keeps its four screens under the thumb. It installs from the browser, with no app store. It is a web app in its own window, not a separate Mac or Windows program.
+**Materials:** plaster, wood, steel, cloth, cardboard, packet film and brass are all painted by our own code when the page opens. No model or texture was downloaded. The light on every surface comes from the lane's own sky. Laptops also get reflections, contact shadows and a lens that keeps the subject sharp.
+
+**What moves, and why:**
+- The first screen is a shop shutter. It rolls up when the 3D shop is ready.
+- The owner's screens are pages of one ledger. Next and previous turn in their own direction, and wide pages open upwards.
+- Each spoken packet drops into the pan and the scale tips. A mismatch hangs a red board from the awning, and the missing packets glow.
+- A wrong or old link shows a closed shutter and the way back.
+- People who ask their device for less motion get none of this.
+
+**Weak devices:** a phone with 2 GB of memory or less, data saver on, or no 3D support gets a still picture. Other phones draw 30 frames a second to save battery. Nothing is drawn once the shop has scrolled out of sight.
+
+**One app, three layouts:** a laptop shows the whole shop on one screen, and the space bar is the microphone. An upright tablet puts the voice and every tool together, with the figures in pairs below. A phone keeps its five screens under the thumb. It installs from the browser, with no app store. It is a web app in its own window, not a separate Mac or Windows program.
 
 **Structure:** Next.js and TypeScript, Three.js, tested code for all sums in `src/lib`, and server routes that hold the keys. The shop's book is saved in the browser. Customer comments, helper counts and supplier answers go through the server, ready for Supabase.
 
@@ -225,6 +236,8 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 
 **Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s.
 
+**3D shop, production build, 24 December, on our M1 laptop:** every screen was ready in 0.8 to 1.4 s, and it drew a steady 60 frames a second at 1440 by 800. The first page sends about 1.6 MB with everything. Phone and tablet sizes were checked in the browser only, not on a real phone.
+
 **Not tested:** a real person's voice, shop noise, a photographed paper bill, a cheap Android phone, an iPhone, a real phone call.
 
 **Known limit:** the free Gemini quota can run out. The assistant then uses its word rules, and bill reading fails with a message.
@@ -273,6 +286,8 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | 24 Dec, about noon | Keep Gemini embeddings | Best result, free, and nothing to download on a weak phone |
 | 24 Dec, 12:30 PM | Never translate the owner's words with a text translator | In a test it turned "gave Ramesh five Maggi on credit" into "took from Ramesh" |
 | 24 Dec, 12:35 PM | Check shop rules at the source before adding them | The food licence limit had changed from ₹12 lakh to ₹1.5 crore in April 2026 |
+| 24 Dec, about 5 PM | Paint every 3D surface in our own code | No licence questions, nothing heavy to download, and the shop looks like one place |
+| 24 Dec, about 5 PM | Use the browser's own page transitions | No extra library. Old browsers simply change the page |
 
 ## 14. Commit rules
 
