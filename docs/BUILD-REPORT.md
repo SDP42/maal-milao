@@ -71,7 +71,11 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 
 EmbeddingGemma is the best open choice, but 309 MB is too much for a cheap phone.
 
-**ElevenLabs agent:** the code, tools, knowledge base and setup script are written. They include a workflow map with rooms for listening, looking up, running a job, the guide, and "haan ya nahi". The requests match ElevenLabs' published format, but no key is connected, so it has never run. Sarvam is the voice today.
+**ElevenLabs agent:** created in our account on 24 December, with three tools, two knowledge documents (the guide and a list of shop words) and a workflow map. Its rules, example owner messages and languages are in `src/lib/agent/voice.ts`; `scripts/setup-elevenlabs.mjs` sends them.
+- It accepts 15 languages: Hindi, English, Bengali, Telugu, Marathi, Tamil, Gujarati, Kannada, Malayalam, Punjabi, Odia, Urdu, Assamese, Nepali and Sindhi. It refused the other eight Indian languages, so there the owner uses Munshi's own mic on Sarvam.
+- It has no figures. Our app hands it each sentence in the owner's language from the checked list.
+- ElevenLabs records conversations by default. We turned that off. The written conversation is deleted after 7 days.
+- The free plan gives about 15 minutes a month. When it runs out the app says so, and Munshi's own voice goes on.
 
 **When the voice service fails**, the phone's own voice reads the line after 7 seconds, if the phone has that language.
 
@@ -131,11 +135,11 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 9. Left to do
 
-**Live link (required to submit)**, ElevenLabs key, phone number, native-speaker check, tests on real phones, owner visits, video.
+**Live link (required to submit)**, ElevenLabs credits and a voice test, phone number, native-speaker check, tests on real phones, owner visits, video.
 
 ## 10. Test results
 
-**Automatic tests:** 193 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 230 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -147,7 +151,9 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 **Cost:** the AI services ran on free tiers and sign-up credit so far. We have not measured the cost per shop. To keep it low, common questions, sums, forecasts and clear setup sentences use no paid model.
 
-**Supabase:** connected on 24 December, in Mumbai. The three tables are locked. The 16 guide entries are in the vector table, and the app's search answers from it. A test customer comment was saved. Requests without the key get 401.
+**Supabase:** connected on 24 December, in Mumbai. The three tables are locked. The 32 guide entries are in the vector table, and the app's search answers from it. A test customer comment was saved. Requests without the key get 401.
+
+**ElevenLabs agent (24 December, by text, not by voice):** 14 saved tests ran on the live agent and 13 passed: lookups in Hindi, Tamil and Bengali, "haan" and "होय", refusing an OTP, and not claiming to send messages. The one that failed was a rule question asked in Gujarati in the middle of a Hindi talk. The agent now switches language first, but its answer after the switch is unproven, because the free credits ran out. Separate typed talks in Tamil, Bengali and Urdu gave the right figures in about 2 to 3 seconds. The full app was tested with no credits left: it shows a message, and its own voice answers.
 
 **Installed app:** Chrome found no install problems. With the server switched off, all five owner screens opened, and moving between them worked. The first try missed two screens, which is fixed. Layouts were checked at 1440×900, 1180×820, 820×1180, 768×1024 and 375×812. No real tablet or phone has been used yet.
 
@@ -187,7 +193,7 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | Own shop setup | Real, saved in this phone's browser |
 | Dashboard | Real sums. The sample shop's past is made up |
 | Guide search | Real, in Supabase |
-| ElevenLabs agent | Code written, not connected |
+| ElevenLabs agent | Real and connected, tested by text. No free credits left this month. Not yet tested by voice in the app |
 | Shop, supplier, items, past bills, comments | Sample data |
 | Saving | Real, but only in this phone's browser |
 | Helper counts, customer comments, supplier answers | Real, sent to Supabase. A comment was tested; counts and answers not yet |
@@ -207,6 +213,8 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | 24 Dec, 11:20 AM | Review translations in batches of 45 with two models | One model given 300 lines at once rejected 281 correct Hindi lines |
 | 24 Dec, about noon | Own shop setup and a dashboard | The team asked for both. The problem statement does not ask for either, but judges can now test with their own items |
 | 24 Dec, about noon | Keep Gemini embeddings | Best result, free, and nothing to download on a weak phone |
+| 24 Dec, 12:30 PM | Never translate the owner's words with a text translator | In a test it turned "gave Ramesh five Maggi on credit" into "took from Ramesh" |
+| 24 Dec, 12:35 PM | Check shop rules at the source before adding them | The food licence limit had changed from ₹12 lakh to ₹1.5 crore in April 2026 |
 
 ## 14. Commit rules
 
