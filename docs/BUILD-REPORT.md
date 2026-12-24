@@ -107,6 +107,14 @@ EmbeddingGemma is the best open choice, but 309 MB is too much for a cheap phone
 
 **When the voice service fails**, the phone's own voice reads the line after 7 seconds, if the phone has that language.
 
+**Every screen by voice.** One Munshi is shared by all the owner's pages, so she keeps listening while the page changes.
+- *Open, show, read:* "forecast dikhao" opens the page, highlights a part, reads it, then moves to the next. It works for the forecast, dashboard, book and every panel. These commands are matched by fixed rules on the phone, so they use no model quota once the words are heard.
+- *Steering:* next, back, again, scroll, close, stop, help, bigger letters, silent, and change of language.
+- *Delivery check without a tap:* count, "ginti poori", "photo lo" (a live camera inside the page), hear the result, "haan". Each count is said back.
+- *New entries by voice:* price change, cash in hand, drawer count, supplier paid, damage claim, UPI arrived, order given, and goods a customer asked for that were not there. Each waits for "haan" and can be undone.
+- *From our research on voice in shops:* change to give back at the counter, a spoken count of five shelves, and a note of lost sales that becomes advice.
+- *Still needs a tap:* the first press of the microphone (a browser rule). A setting opens the microphone by itself once permission is given.
+
 **With no internet**, typed questions still work through plain rules. Speech does not.
 
 ## 5. The forecast
@@ -171,7 +179,9 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 
 ## 10. Test results
 
-**Automatic tests:** 339 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
+
+**Automatic tests:** 414 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 

@@ -27,6 +27,15 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 - Customers scan the counter QR and say what to pack. It becomes a sale only when you hand it over.
 - "Is hafte kya mangana hai?" gives an order list from the forecast.
 
+**Every screen, by voice.** The microphone stays on while the screen changes, and a voice bar sits on the forecast, book and dashboard pages.
+
+- "Forecast dikhao" opens the forecast page, lights up each part and reads it aloud. "Agla", "pichhla" and "ruko" steer it.
+- "Dashboard kholo", "udhaar khata kholo" and "tyohaar dikhao" open, show and read those screens.
+- "5000 mein kya mangaun?" fills the box on the page and reads the answer.
+- On the delivery page, "ginti poori", "photo lo" and "haan" finish the whole check without a tap.
+- "Stock ginwao" asks for five items one by one and writes them after one "haan".
+- "Kya bol sakta hoon?" says what works on that screen. The voice bar also has a typing box for noisy shops.
+
 **One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" stops it.
 
 **Munshi makes the call.** Say "Gupta Agency ko phone karke order do", "sabse sasta rate pata karo" or "Ramesh ko udhaar ke liye phone karo". She asks first, then the talk appears live with the day and rate she was told.
