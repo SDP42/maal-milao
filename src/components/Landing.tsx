@@ -74,7 +74,6 @@ export default function Landing() {
   }, []);
 
   const linkOf = (id: string, href: string) => (id === "malik" || !codes ? "/aaj" : id === "helper" ? href + codes.count : id === "supplier" ? `${href}${codes.slip}#${sampleSlip}` : href + codes.customer);
-  const toTempo = () => document.getElementById("tempo")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <main className="land" ref={root} data-at={at}>
@@ -84,11 +83,11 @@ export default function Landing() {
         <div>
           <h1>Count it before you pay for it.</h1>
           <p>A kirana owner says what arrived and photographs the bill. Maal Milao speaks up when the two don’t match, before the money goes.</p>
-          <div className="acts"><Link transitionTypes={OPEN} className="btn light" href="/dukaan">Check a delivery</Link><button type="button" className="btn ghost" onClick={toTempo}>Watch one arrive</button></div>
+          <div className="acts"><Link transitionTypes={OPEN} className="btn light" href="/dukaan">Check a delivery</Link><Link transitionTypes={OPEN} className="btn ghost" href="/kahani">Watch the story</Link></div>
         </div>
       </section>
 
-      <section data-part id="tempo" className="scene"><div><h2>The tempo comes when the shop is full.</h2><p>Eighty-four packets, three customers at the counter, and a driver waiting for a signature. So the bill gets signed unread.</p></div></section>
+      <section data-part className="scene"><div><h2>The tempo comes when the shop is full.</h2><p>Eighty-four packets, three customers at the counter, and a driver waiting for a signature. So the bill gets signed unread.</p></div></section>
       <section data-part className="scene"><div><h2 lang="hi">“सर्फ 18, मैगी 40, पारले जी 24।”</h2><p>The owner counts aloud, in the words they already use. Every packet they say lands on the scale.</p></div></section>
       <section data-part className="scene"><div><h2>Then the bill goes on the other side.</h2><p>One photo is enough. Its numbers stay hidden until the count is finished, so the paper can’t talk anyone into a number.</p></div></section>
 

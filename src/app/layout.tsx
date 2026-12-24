@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Anek_Devanagari, Yatra_One } from "next/font/google";
 import Install from "@/components/app/Install";
+import Player from "@/components/story/Player";
 import Host from "@/components/world/Host";
 import "./globals.css";
 
@@ -16,5 +17,5 @@ export const metadata: Metadata = {
 export const viewport: Viewport = { themeColor: "#14211f", viewportFit: "cover" };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
-  return <html lang="hi-Latn" className={`${anek.variable} ${sign.variable}`}><body><Host />{children}<Install /></body></html>;
+  return <html lang="hi-Latn" className={`${anek.variable} ${sign.variable}`}><body><Host />{children}<Install /><Player /></body></html>;
 }
