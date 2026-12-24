@@ -13,6 +13,7 @@ import Dock from "@/components/munshi/Dock";
 import { Beam, JobRow, JobsPanel, Work } from "@/components/munshi/Work";
 import { waitText } from "@/components/munshi/useModel";
 import { useHost, type Open } from "@/components/munshi/Host";
+import { Screen } from "@/components/app/Leaf";
 import type { Mode } from "@/components/munshi/useMunshi";
 import { useWorld, type Bay, type Shot } from "@/components/world/store";
 import { hindiName, outlook } from "@/lib/agent/tools";
@@ -107,10 +108,10 @@ export default function Munshi() {
   const send = () => { const q = typed.trim(); if (q) { setTyped(""); void m.hear(q); } };
 
   return (
-    <main className="app munshi" data-big={big || undefined} data-open={open || (room ? "room" : undefined)} data-mode={m.mode} data-work={m.live ? (going ? "on" : "over") : undefined} lang={lang === "hinglish" ? "hi-Latn" : lang}>
+    <Screen kind="home"><main className="app munshi" data-big={big || undefined} data-open={open || (room ? "room" : undefined)} data-mode={m.mode} data-work={m.live ? (going ? "on" : "over") : undefined} lang={lang === "hinglish" ? "hi-Latn" : lang}>
       <Bar tab="/aaj" />
       <Beam target={open ? null : going || m.mode === "speaking" ? hot && `${hot}-${at}` : null} />
-      <div className="left">
+      <div className="left" data-depth>
         <Side hot={hot === "sales" || hot === "cash"} title={t("Aaj ki bikri")} onOpen={() => setOpen("sales")}>
           <p className="fig-big" key={d?.total}>{rs(d?.total ?? 0)}</p>
           <dl className="three">{([["Cash", d?.cash], ["UPI", d?.upi], ["Udhaar", d?.khata]] as const).map(([name, v]) => <div key={name}><dt>{t(name)}</dt><dd>{rs(v ?? 0)}</dd></div>)}</dl>
@@ -137,7 +138,7 @@ export default function Munshi() {
         {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.")}</p>}
       </div>
 
-      <div className="right">
+      <div className="right" data-depth>
         <Side hot={hot === "stock" || hot === "orders"} title={t("Pehle kya khatam hoga")} onOpen={() => setOpen("stock")}>
           {!model && <p className="wait">{t(waitText(book))}</p>}
           <ul className="fuel">{soon.map((o) => <li key={o.productId} data-lit={lit === o.productId || undefined}><span>{o.item}</span><b>{!o.pieces ? t("Khatam") : o.days === 0 ? t("Aaj tak") : o.days === null ? "14+" : `~${o.days} ${t("din")}`}</b><i style={{ width: `${Math.min(100, ((o.days ?? 14) / 14) * 100)}%` }} /></li>)}{!soon.length && book.own && [...shelf].sort((a, b) => a.pieces - b.pieces).slice(0, 4).map((s) => <li key={s.productId}><span>{s.item}</span><b>{s.pieces || t("Khatam")}</b></li>)}</ul>
@@ -168,6 +169,6 @@ export default function Munshi() {
         {open === "jobs" && <JobsPanel runs={book.runs ?? []} onRun={run} />}
         {open === "call" && <CallPanel shop={shop} draft={draft} onSay={m.rehearse} />}
       </div>}
-    </main>
+    </main></Screen>
   );
 }

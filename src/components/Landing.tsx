@@ -6,7 +6,7 @@ import OneSentence from "@/components/OneSentence";
 import type { Stack } from "@/components/scene/packs";
 import { useBays } from "@/components/app/useBays";
 import { useSpeaker } from "@/components/voice/useSpeaker";
-import { useWorld, type Shot } from "@/components/world/store";
+import { useWorld, walk, type Free, type Shot } from "@/components/world/store";
 import { checkDelivery } from "@/lib/engine/check";
 import { pastRates, SAMPLE_BOOK } from "@/lib/shop/book";
 import { shopCode, shopKey } from "@/lib/shop/feedback";
@@ -25,6 +25,9 @@ const SEATS = [
   { id: "grahak", hi: "ग्राहक", name: "Customer", shot: "door", text: "Scans the code on the counter and says what was torn, stale or missing.", go: "Speak as a customer", href: "/bolo/" },
 ] as const;
 
+/** Leaving this page opens the ledger. */
+const OPEN = ["change"];
+
 export default function Landing() {
   const [at, setAt] = useState(0);
   const [counts, setCounts] = useState(COUNTED);
@@ -42,31 +45,46 @@ export default function Landing() {
     return packSlip(makeSlip(SAMPLE_BILL, r, politeLine(r, PRODUCTS)));
   }, []);
 
-  const shot: Shot = (["lane", "tempo", "count", "bill", "scale", "shelves", SEATS.find((s) => s.id === seat)!.shot, "shelves", "night"] as Shot[])[at];
-  const stacks = useMemo<Stack[]>(() => ITEMS.map((p, i) => ({ id: p.id, label: p.name.replace(/\s\d+\w+$/, ""), color: p.color, counted: at < 2 ? 0 : counts[i], billed: p.billed })), [at, counts]);
-  useWorld({ shot, free: at >= 4 && at <= 6 ? "left" : "right", stacks, hasBill: at >= 3, bays, lit: null });
+  const path = useMemo(() => (["lane", "tempo", "count", "bill", "scale", "shelves", SEATS.find((s) => s.id === seat)!.shot, "shelves", "night"] as Shot[]).map((shot, i) => ({ shot, free: (i >= 4 && i <= 6 ? "left" : "right") as Free })), [seat]);
+  const stacks = useMemo<Stack[]>(() => ITEMS.map((p, i) => ({ id: p.id, label: p.name.replace(/\s\d+\w+$/, ""), color: p.color, shape: p.shape, counted: at < 2 ? 0 : counts[i], billed: p.billed })), [at, counts]);
+  useWorld({ ...path[at], stacks, hasBill: at >= 3, bays, lit: null });
 
+  // Scrolling is walking: the camera moves with the page, not after it.
+  useEffect(() => { walk.path = path; return () => { walk.path = null; }; }, [path]);
   useEffect(() => {
     const parts = [...(root.current?.querySelectorAll("[data-part]") ?? [])];
-    const see = new IntersectionObserver((seen) => { for (const e of seen) if (e.isIntersecting) setAt(parts.indexOf(e.target)); }, { rootMargin: "-50% 0px -49% 0px" });
-    parts.forEach((p) => see.observe(p));
+    let frame = 0;
+    const read = () => {
+      frame = 0;
+      const middle = innerHeight / 2, reach = innerHeight * 0.36;
+      const tops = parts.map((p) => p.getBoundingClientRect().top - middle);
+      const i = Math.max(0, tops.findLastIndex((t) => t <= 0));
+      const next = tops[i + 1] ?? parts[i].getBoundingClientRect().bottom - middle;
+      walk.at = i + 1 < parts.length && next < reach ? i + 0.5 - next / (2 * reach) : i > 0 && -tops[i] < reach ? i - 0.5 - tops[i] / (2 * reach) : i;
+      walk.drift = Math.min(1, Math.max(0, -tops[i] / Math.max(1, next - tops[i])));
+      setAt(i);
+    };
+    const ask = () => { frame ||= requestAnimationFrame(read); };
+    read();
+    addEventListener("scroll", ask, { passive: true });
+    addEventListener("resize", ask);
     const key = shopKey();
     void Promise.all([shopCode(key, "count"), shopCode(key, "slip"), shopCode(key)]).then(([count, slip, customer]) => setCodes({ count, slip, customer }));
-    return () => see.disconnect();
+    return () => { cancelAnimationFrame(frame); removeEventListener("scroll", ask); removeEventListener("resize", ask); };
   }, []);
 
   const linkOf = (id: string, href: string) => (id === "malik" || !codes ? "/aaj" : id === "helper" ? href + codes.count : id === "supplier" ? `${href}${codes.slip}#${sampleSlip}` : href + codes.customer);
-  const walk = () => document.getElementById("tempo")?.scrollIntoView({ behavior: "smooth" });
+  const toTempo = () => document.getElementById("tempo")?.scrollIntoView({ behavior: "smooth" });
 
   return (
     <main className="land" ref={root} data-at={at}>
-      <header className="land-bar"><span className="brand" lang="hi">माल मिलाओ</span><Link className="btn light small" href="/dukaan">Check a delivery</Link></header>
+      <header className="land-bar"><span className="brand" lang="hi">माल मिलाओ</span><Link transitionTypes={OPEN} className="btn light small" href="/dukaan">Check a delivery</Link></header>
 
       <section data-part className="scene hero">
         <div>
           <h1>Count it before you pay for it.</h1>
           <p>A kirana owner says what arrived and photographs the bill. Maal Milao speaks up when the two don’t match, before the money goes.</p>
-          <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><button type="button" className="btn ghost" onClick={walk}>Watch one arrive</button></div>
+          <div className="acts"><Link transitionTypes={OPEN} className="btn light" href="/dukaan">Check a delivery</Link><button type="button" className="btn ghost" onClick={toTempo}>Watch one arrive</button></div>
         </div>
       </section>
 
@@ -89,7 +107,7 @@ export default function Landing() {
       <section data-part className="scene seats"><div className="card">
         <h2>Four people touch one delivery. Each gets their own screen.</h2>
         <ul>{SEATS.map((s) => <li key={s.id} data-on={seat === s.id || undefined}><button type="button" aria-expanded={seat === s.id} onClick={() => setSeat(s.id)} onPointerEnter={() => setSeat(s.id)}><b lang="hi">{s.hi}</b><span>{s.name}</span></button>
-          <div className="more"><div><p>{s.text}</p><Link className="btn main small" href={linkOf(s.id, s.href)}>{s.go}</Link></div></div></li>)}</ul>
+          <div className="more"><div><p>{s.text}</p><Link transitionTypes={OPEN} className="btn main small" href={linkOf(s.id, s.href)}>{s.go}</Link></div></div></li>)}</ul>
       </div></section>
 
       <section data-part className="solid">
@@ -109,7 +127,7 @@ export default function Landing() {
               <div><h3>What slips away</h3><p>Expiry claims, UPI that never arrived, goods that went missing, packets that shrank at the same price.</p></div>
               <div><h3>What to do now</h3><p>One ranked list with rupees beside each line. Press “Munshi kare” and she does the whole job, asking first.</p></div>
             </div>
-            <div className="acts"><Link className="btn quiet small" href="/aaj">Talk to Munshi</Link><Link className="btn quiet small" href="/aage">See what is ahead</Link><Link className="btn quiet small" href="/dashboard">Open the dashboard</Link></div>
+            <div className="acts"><Link transitionTypes={OPEN} className="btn quiet small" href="/aaj">Talk to Munshi</Link><Link transitionTypes={OPEN} className="btn quiet small" href="/aage">See what is ahead</Link><Link transitionTypes={OPEN} className="btn quiet small" href="/dashboard">Open the dashboard</Link></div>
           </details>
           <p className="limit">It can mishear in a noisy lane. So a delivery is saved only after the owner says “haan”, every number can be corrected, and a sale it heard wrong goes away with “wapas lo”.</p>
         </div>
@@ -118,7 +136,7 @@ export default function Landing() {
       <section data-part className="scene end"><div>
         <h2>Shutter down, book settled.</h2>
         <p>No sign-up. Try the sample shop, or say your shop’s name and what you sell. Your own book opens on your phone.</p>
-        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/shuru">Set up your own shop</Link></div>
+        <div className="acts"><Link transitionTypes={OPEN} className="btn light" href="/dukaan">Check a delivery</Link><Link transitionTypes={OPEN} className="btn ghost" href="/shuru">Set up your own shop</Link></div>
         <small>Built for Hack4Hack Code Clash 2026. The shop, suppliers, prices and complaints shown are samples.</small>
       </div></section>
     </main>

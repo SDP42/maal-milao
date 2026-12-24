@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
-import { Bar } from "@/components/app/Frame";
 import { useHost } from "@/components/munshi/Host";
 import { figures } from "@/lib/agent/said";
 import type { Shop } from "@/lib/agent/tools";
@@ -47,9 +46,7 @@ export default function Board() {
   };
 
   return (
-    <main className="app board">
-      <Bar tab="/dashboard" />
-      <div className="board-in">
+    <>
         <div className="board-top"><h1>{book.own?.name ?? t("Namoona dukaan")}</h1>
           <fieldset className="spans"><legend className="sr">{t("Kitne din?")}</legend>{SPANS.map(([n, name]) => <label key={n}><input type="radio" name="span" className="sr" checked={span === n} onChange={() => setSpan(n)} />{t(name)}</label>)}</fieldset>
           <button type="button" className="btn quiet small" disabled={!i.bills} onClick={save}>{t("Excel ke liye utaaro")}</button></div>
@@ -82,7 +79,6 @@ export default function Board() {
           <section><h2>{t("Udhaar kitna purana hai")}</h2><table className="rows"><thead><tr><th>{t("Kab se")}</th><th>{t("Grahak")}</th><th>{t("Rupaye")}</th></tr></thead><tbody>{i.ages.map((a) => <tr key={a.name}><th scope="row">{t(a.name)}<i style={{ width: `${i.lend ? (a.amount / i.lend) * 100 : 0}%` }} /></th><td>{a.people}</td><td>{rs(a.amount)}</td></tr>)}</tbody></table></section>
         </div>
         <p className="fine">{t("Sab kuch aapke likhe hisaab se joda gaya hai. Koi andaaza nahi hai.")}</p>
-      </div>
-    </main>
+    </>
   );
 }

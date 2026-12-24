@@ -1,14 +1,19 @@
 "use client";
 
 import Link from "next/link";
-import { useSyncExternalStore, type ReactNode } from "react";
+import { useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { getBook, getServerBook, hasOwn, subscribe, switchShop, type Which } from "@/lib/shop/book";
 import { PERSONAS, type Persona } from "@/lib/speech/lines";
 import { isLang, LANGS } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { InstallButton } from "./Install";
+import { Leaf, Screen, turn } from "./Leaf";
 import { setPrefs, usePrefs } from "./prefs";
+import { useWorld } from "@/components/world/store";
+import { useBays } from "./useBays";
+import type { Stack } from "@/components/scene/packs";
 
+const NONE: Stack[] = [];
 const TABS = [["/aaj", "Munshi"], ["/dukaan", "Delivery"], ["/bahi", "Bahi"], ["/aage", "Aage"], ["/dashboard", "Dashboard"]] as const;
 
 /** The sample shop and the owner's own shop live side by side on this phone. */
@@ -52,7 +57,7 @@ export function Bar({ tab }: { tab: (typeof TABS)[number][0] }) {
   return (
     <header className="bar">
       <Link href="/" className="brand" lang="hi">माल मिलाओ</Link>
-      <nav aria-label="Owner screens">{TABS.map(([href, name]) => <Link key={href} href={href} aria-current={tab === href ? "page" : undefined}>{t(name)}</Link>)}</nav>
+      <nav aria-label="Owner screens">{TABS.map(([href, name]) => <Link key={href} href={href} transitionTypes={turn(tab, href)} aria-current={tab === href ? "page" : undefined}>{t(name)}</Link>)}</nav>
       <Language />
       <Settings />
     </header>
@@ -63,11 +68,27 @@ export function Bar({ tab }: { tab: (typeof TABS)[number][0] }) {
 export default function Frame({ tab, over, children }: { tab: (typeof TABS)[number][0]; over?: ReactNode; children: ReactNode }) {
   const { big } = usePrefs();
   return (
-    <main className="app" data-big={big || undefined}>
+    <Screen kind="leaf"><main className="app" data-big={big || undefined}>
       <Bar tab={tab} />
       <div className="view">{over}</div>
-      <section className="sheet">{children}</section>
-    </main>
+      <Leaf kind="leaf"><section className="sheet">{children}</section></Leaf>
+    </main></Screen>
+  );
+}
+
+/** A page as wide as the ledger lying open on the counter, with the shop still in view above it. */
+export function Spread({ tab, big, children }: { tab: (typeof TABS)[number][0]; big?: boolean; children: ReactNode }) {
+  const book = useSyncExternalStore(subscribe, getBook, getServerBook);
+  const bays = useBays(book);
+  // Once the shop has scrolled out of sight there is nothing to draw.
+  const [seen, setSeen] = useState(true);
+  useEffect(() => { const look = () => setSeen(scrollY < innerHeight * 0.4); addEventListener("scroll", look, { passive: true }); return () => removeEventListener("scroll", look); }, []);
+  useWorld({ on: seen, shot: "shelves", free: "above", stacks: NONE, hasBill: false, bays, lit: null });
+  return (
+    <Screen kind="spread"><main className="app board" data-big={big || undefined}>
+      <Bar tab={tab} />
+      <Leaf kind="spread"><div className="board-in">{children}</div></Leaf>
+    </main></Screen>
   );
 }
 

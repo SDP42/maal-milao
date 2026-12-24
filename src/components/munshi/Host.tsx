@@ -1,5 +1,6 @@
 "use client";
 
+import { turn } from "@/components/app/Leaf";
 import { usePathname, useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, useSyncExternalStore, type Dispatch, type ReactNode, type SetStateAction } from "react";
 import { setPrefs, usePrefs } from "@/components/app/prefs";
@@ -62,11 +63,14 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
   const shop: Shop = useMemo(() => ({ book, feedback: feedback.list, products: withPrices(book, catalogue(book)), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, feedback.list, model, now, inbox.counts.length, inbox.orders]);
   const greeting = useMemo(() => (now ? brief(book, feedback.list, inbox.counts.length, catalogue(book), now) : null), [book, feedback.list, inbox.counts.length, now]);
 
+  // The heavier screens are fetched while the owner is still looking at this one.
+  useEffect(() => { const t = setTimeout(() => { void import("@/components/dashboard/Board"); void import("@/components/setup/ShuruForm"); }, 2500); return () => clearTimeout(t); }, []);
+
   const at = useRef(path);
   useEffect(() => { at.current = path; }, [path]);
   const showing = useRef(open);
   useEffect(() => { showing.current = open; }, [open]);
-  const go = useCallback((to: string) => { if (at.current !== to) router.push(to); }, [router]);
+  const go = useCallback((to: string) => { if (at.current !== to) router.push(to, { transitionTypes: turn(at.current, to) }); }, [router]);
   const onOpen = useCallback((panel: Panel | "delivery" | "dashboard") => {
     if (panel === "delivery") return go("/dukaan");
     if (panel === "dashboard") return go("/dashboard");
