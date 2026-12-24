@@ -1,11 +1,12 @@
 "use client";
 
 import { useSyncExternalStore } from "react";
+import type { LangId } from "@/lib/i18n/langs";
 import type { Persona } from "@/lib/speech/lines";
 
-export interface Prefs { voice: Persona; big: boolean }
+export interface Prefs { voice: Persona; big: boolean; lang: LangId }
 const KEY = "maal-milao-prefs";
-const START: Prefs = { voice: "busy", big: false };
+const START: Prefs = { voice: "busy", big: false, lang: "hinglish" };
 let cache: Prefs | null = null;
 const listeners = new Set<() => void>();
 

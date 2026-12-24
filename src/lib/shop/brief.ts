@@ -1,4 +1,5 @@
 import { normalise } from "@/lib/engine/match";
+import { J, N, T } from "@/lib/i18n/say";
 import type { Product } from "@/lib/engine/types";
 import type { Line } from "@/lib/speech/lines";
 import { dues, incoming, type Book } from "./book";
@@ -31,20 +32,20 @@ export const orderText = (o: Order) => `Namaste ${o.supplier}, yeh maal bhejna h
 export function brief(book: Book, feedback: Feedback[], waiting: number, products: Product[], now: Date): Line {
   const hi: string[] = [];
   const show: string[] = [];
-  const name = (item: string) => products.find((p) => p.name === item)?.aliases.find((a) => /[\u0900-\u097F]/.test(a)) ?? item;
-  if (waiting) { hi.push(`${waiting} गिनती आपकी मंज़ूरी के लिए रुकी है।`); show.push(`${waiting} ginti aapki manzoori ke liye ruki hai.`); }
+  const name = (item: string) => N(products.find((p) => p.name === item)?.aliases.find((a) => /[\u0900-\u097F]/.test(a)) ?? item, item);
+  if (waiting) { hi.push(T`${waiting} गिनती आपकी मंज़ूरी के लिए रुकी है।`); show.push(`${waiting} ginti aapki manzoori ke liye ruki hai.`); }
   const next = dues(book).find((d) => d.next);
   if (next?.next) {
     const n = daysTo(next.next, now);
-    const when = n < 0 ? [`तारीख़ ${-n} दिन पहले निकल गई`, `tareekh ${-n} din pehle nikal gayi`] : n === 0 ? ["आज देने हैं", "aaj dene hain"] : n === 1 ? ["कल तक देने हैं", "kal tak dene hain"] : [`${n} दिन में देने हैं`, `${n} din mein dene hain`];
-    hi.push(`${next.supplier} के ${next.amount} रुपये, ${when[0]}।`);
+    const when = n < 0 ? [T`तारीख़ ${-n} दिन पहले निकल गई`, `tareekh ${-n} din pehle nikal gayi`] : n === 0 ? ["आज देने हैं", "aaj dene hain"] : n === 1 ? ["कल तक देने हैं", "kal tak dene hain"] : [T`${n} दिन में देने हैं`, `${n} din mein dene hain`];
+    hi.push(T`${next.supplier} के ${next.amount} रुपये, ${when[0]}।`);
     show.push(`${next.supplier} ke ${rs(next.amount)}, ${when[1]}.`);
   }
   const gone = incoming(book).filter((i) => i.finished);
-  if (gone.length) { hi.push(`${gone.map((g) => name(g.item)).join(", ")} मंगाना है।`); show.push(`${gone.map((g) => g.item).join(", ")} mangana hai.`); }
+  if (gone.length) { hi.push(T`${J(gone.map((g) => name(g.item)))} मंगाना है।`); show.push(`${gone.map((g) => g.item).join(", ")} mangana hai.`); }
   const bad = feedback.filter((f) => (f.kind === "damaged" || f.kind === "expired") && now.getTime() - Date.parse(f.at) < 7 * DAY);
-  if (bad.length) { hi.push(`इस हफ़्ते ${bad.length} ग्राहक ने ख़राब माल बताया।`); show.push(`Is hafte ${bad.length} grahak ne kharab maal bataya.`); }
-  return hi.length ? { hi: `नमस्ते। ${hi.join(" ")}`, show: show.join(" ") } : { hi: "नमस्ते। आज कोई काम बाकी नहीं है।", show: "Aaj koi kaam baaki nahi hai." };
+  if (bad.length) { hi.push(T`इस हफ़्ते ${bad.length} ग्राहक ने ख़राब माल बताया।`); show.push(`Is hafte ${bad.length} grahak ne kharab maal bataya.`); }
+  return hi.length ? { hi: T`नमस्ते। ${J(hi, " ")}`, show: show.join(" ") } : { hi: "नमस्ते। आज कोई काम बाकी नहीं है।", show: "Aaj koi kaam baaki nahi hai." };
 }
 
 export interface Record_ { supplier: string; deliveries: number; short: number; rupees: number; rates: { item: string; from: number; to: number; at: string }[] }

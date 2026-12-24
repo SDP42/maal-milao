@@ -1,4 +1,5 @@
 import { matchProduct } from "@/lib/engine/match";
+import { N, T } from "@/lib/i18n/say";
 import type { Bill, Product } from "@/lib/engine/types";
 import type { Line } from "@/lib/speech/lines";
 
@@ -21,10 +22,10 @@ export function aboutBill(feedback: Feedback[], bill: Bill, products: Product[])
 
 export function feedbackLine(f: Feedback, products: Product[]): Line {
   const p = f.item ? matchProduct(f.item, products).product : null;
-  const hi = p?.aliases.find((a) => /[\u0900-\u097F]/.test(a)) ?? f.item ?? "माल";
+  const hi = N(p?.aliases.find((a) => /[\u0900-\u097F]/.test(a)) ?? f.item ?? "माल", p?.name ?? f.item ?? "Maal");
   return f.kind === "expired"
-    ? { hi: `भैया, एक ग्राहक ने ${hi} पुराना बताया है। तारीख़ देखकर दीजिए।`, show: `Bhaiya, ek grahak ne ${f.item} purana bataya hai. Tareekh dekhkar dijiye.` }
-    : { hi: `भैया, एक ग्राहक ने ${hi} के पैकेट ख़राब बताए हैं। अच्छे पैकेट दीजिए।`, show: `Bhaiya, ek grahak ne ${f.item} ke packet kharab bataye hain. Achhe packet dijiye.` };
+    ? { hi: T`भैया, एक ग्राहक ने ${hi} पुराना बताया है। तारीख़ देखकर दीजिए।`, show: `Bhaiya, ek grahak ne ${f.item} purana bataya hai. Tareekh dekhkar dijiye.` }
+    : { hi: T`भैया, एक ग्राहक ने ${hi} के पैकेट ख़राब बताए हैं। अच्छे पैकेट दीजिए।`, show: `Bhaiya, ek grahak ne ${f.item} ke packet kharab bataye hain. Achhe packet dijiye.` };
 }
 
 const KEY = "maal-milao-shop-key";
