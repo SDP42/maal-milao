@@ -20,7 +20,7 @@ import { addDelivery, alreadySaved, catalogue, getBook, getServerBook, makeDeliv
 import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { margins, withPrices } from "@/lib/shop/profit";
 import { aboutBill, feedbackLine } from "@/lib/shop/feedback";
-import { SAMPLE_COUNT } from "@/lib/shop/sample";
+import { SAMPLE_BILL, SAMPLE_COUNT } from "@/lib/shop/sample";
 import { shrink } from "@/components/app/photo";
 import { makeSlip, packSlip } from "@/lib/shop/slip";
 import { politeLine, resultLine, type Line } from "@/lib/speech/lines";
@@ -113,7 +113,14 @@ export default function Dukaan() {
     return true;
   };
 
-  const readBill = async (file: Blob) => {
+  const savedReading = () => {
+    setBill(SAMPLE_BILL);
+    setSaved(null);
+    if (countDone) announce(counts, SAMPLE_BILL);
+    setNote(t("Live AI abhi nahi mila. Yeh is sample bill ki pehle se save ki hui reading hai."));
+  };
+  /** Only our own sample bill has a saved reading to fall back on. A photo someone took is read live or not at all. */
+  const readBill = async (file: Blob, sample = false) => {
     setBusy("bill");
     setNote("");
     try {
@@ -123,7 +130,7 @@ export default function Dukaan() {
       setProof(await asText(await shrink(small, 700, 0.6)));
       const form = new FormData();
       form.append("photo", new File([small], "bill.jpg", { type: "image/jpeg" }));
-      const reply = await fetch("/api/bill", { method: "POST", body: form });
+      const reply = await fetch("/api/bill", { method: "POST", body: form, signal: AbortSignal.timeout(sample ? 12_000 : 45_000) });
       const body = await reply.json();
       if (!reply.ok) throw new Error(body.error);
       setBill(body.bill);
@@ -131,12 +138,13 @@ export default function Dukaan() {
       if (countDone) announce(counts, body.bill);
       else setNote(t("Bill padh liya. Pehle ginti poori kijiye, phir bill ke number dikhenge."));
     } catch (e) {
+      if (sample) return savedReading();
       setNote(e instanceof Error && e.message && e.message !== "Failed to fetch" ? e.message : "Photo nahi khuli. Phir se koshish kijiye.");
     } finally { setBusy(""); }
   };
 
   const finishCount = () => { setCountDone(true); if (bill) announce(counts, bill); else say({ hi: "अब बिल दिखाइए। बोलिए, फ़ोटो लो।", show: "Ab bill dikhaiye. Boliye, photo lo." }); };
-  const sampleBill = async () => { const r = await fetch("/samples/bill.jpg"); await readBill(await r.blob()); };
+  const sampleBill = async () => { const file = await fetch("/samples/bill.jpg").then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (file) await readBill(file, true); else savedReading(); };
   const openCamera = () => { setCamera(true); say({ hi: "कैमरा खुला है। बिल सामने रखिए और बोलिए, फ़ोटो लो।", show: "Camera khula hai. Bill saamne rakhiye aur boliye, photo lo." }); };
 
   const reset = () => { hush(); setCamera(false); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setPacks({}); };
