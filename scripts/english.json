@@ -1748,5 +1748,14 @@
  },
  "7 din ki bikri ke baad andaaza aayega": {
   "en": "The forecast comes after 7 days of sales"
+ },
+ "App install karo": {
+  "en": "Install the app"
+ },
+ "Safari mein Share dabaiye, phir Add to Home Screen.": {
+  "en": "In Safari, tap Share, then Add to Home Screen."
+ },
+ "Chrome ya Edge ke menu mein Install chuniye. Mac ke Safari mein File, phir Add to Dock.": {
+  "en": "In the Chrome or Edge menu, choose Install. In Safari on a Mac, choose File, then Add to Dock."
  }
 }

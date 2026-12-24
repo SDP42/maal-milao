@@ -34,7 +34,7 @@ for (const x of ["Saamaan mangao", "Baat batao", "Udhaar wapas aaya", "Supplier 
 const jobs = readFileSync("src/lib/agent/jobs.ts", "utf8");
 for (const m of jobs.matchAll(/(?:name: |about: |look\(|result: |: |\? )"([A-Z][A-Za-z,' ]+)"/g)) ui.add(m[1]);
 for (const m of readFileSync("src/components/munshi/Work.tsx", "utf8").matchAll(/const SAID[^\n]*/g)) for (const q of m[0].matchAll(/: "([^"]+)"/g)) ui.add(q[1]);
-for (const x of ["Andaaza nahi hai", "7 din tak", "8 se 30 din", "30 din se purana", "7 din ki bikri ke baad andaaza aayega"]) ui.add(x);
+for (const x of ["Andaaza nahi hai", "7 din tak", "8 se 30 din", "30 din se purana", "7 din ki bikri ke baad andaaza aayega", "Safari mein Share dabaiye, phir Add to Home Screen.", "Chrome ya Edge ke menu mein Install chuniye. Mac ke Safari mein File, phir Add to Dock."]) ui.add(x);
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));

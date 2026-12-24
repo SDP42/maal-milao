@@ -31,6 +31,8 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 **Dashboard** (`/dashboard`). Sales, profit, mistakes caught, supplier record and credit age, for 7, 30 or 90 days. It can read itself aloud and download a file for Excel.
 
+**On a laptop, tablet or phone.** Open **Awaaz**, then **App install karo**. It gets its own window and icon. The screens, the book and typed questions then open without internet. Speech and bill photos need it. On a laptop, the space bar opens Munshi's microphone.
+
 No login is needed. The opening shop, its suppliers and its bills are sample data. Your own shop stays on your phone.
 
 ## How it works

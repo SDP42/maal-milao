@@ -71,7 +71,7 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 
 EmbeddingGemma is the best open choice, but 309 MB is too much for a cheap phone.
 
-**ElevenLabs agent:** the code, tools, knowledge base and setup script are written. The requests match ElevenLabs' published format, but no key is connected, so it has never run. Sarvam is the voice today.
+**ElevenLabs agent:** the code, tools, knowledge base and setup script are written. They include a workflow map with rooms for listening, looking up, running a job, the guide, and "haan ya nahi". The requests match ElevenLabs' published format, but no key is connected, so it has never run. Sarvam is the voice today.
 
 **When the voice service fails**, the phone's own voice reads the line after 7 seconds, if the phone has that language.
 
@@ -113,6 +113,8 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 **Design:** one 3D lane with one shop, which stays alive between pages. Each page is a different place to stand. On the Munshi screen it is dusk, and the camera moves to the shelf being discussed. The ring round the microphone is a clock of recent sound. Green means matched, marigold is the voice, and red is only a mismatch. Weak phones get a still picture.
 
+**One app, three layouts:** a laptop shows the whole shop on one screen, and the space bar is the microphone. An upright tablet puts the voice and every tool together, with the figures in pairs below. A phone keeps its four screens under the thumb. It installs from the browser, with no app store. It is a web app in its own window, not a separate Mac or Windows program.
+
 **Structure:** Next.js and TypeScript, Three.js, tested code for all sums in `src/lib`, and server routes that hold the keys. The shop's book is saved in the browser. Customer comments, helper counts and supplier answers go through the server, ready for Supabase.
 
 **Phone calls:** built for an ElevenLabs agent with an Exotel or Twilio number. No number is connected, so the screen runs a rehearsal and says so. See [the setup steps](PHONE-SETUP.md).
@@ -146,6 +148,8 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 **Cost:** the AI services ran on free tiers and sign-up credit so far. We have not measured the cost per shop. To keep it low, common questions, sums, forecasts and clear setup sentences use no paid model.
 
 **Supabase:** the three migrations ran in a throwaway Postgres, where the search worked and the public role was refused. No real project is connected.
+
+**Installed app:** Chrome found no install problems. With the server switched off, all five owner screens opened, and moving between them worked. The first try missed two screens, which is fixed. Layouts were checked at 1440×900, 1180×820, 820×1180, 768×1024 and 375×812. No real tablet or phone has been used yet.
 
 **On-phone classifier:** it answered 17 of 38 unseen questions itself and got none wrong. The rest went to the larger model.
 
