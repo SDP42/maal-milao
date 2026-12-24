@@ -27,6 +27,12 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 **One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" stops it.
 
+**Munshi makes the call.** Say "Gupta Agency ko phone karke order do", "sabse sasta rate pata karo" or "Ramesh ko udhaar ke liye phone karo". She asks first, then the talk appears live with the day and rate she was told.
+
+- *Namoona dekho* plays both sides. *Aap jawab dijiye* lets you answer as the supplier. Both are demos and write nothing.
+- *Asli phone, speaker par* works on a real call: ring them from another phone and keep it on speaker.
+- She says she is an AI, never agrees to a price, and asks who is speaking before mentioning credit.
+
 **What is coming, and what to do** (`/aage`).
 
 - **Today:** one ranked list with rupees beside each line. "Munshi kare" does the whole job and asks first.

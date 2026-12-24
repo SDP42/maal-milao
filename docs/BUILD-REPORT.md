@@ -49,6 +49,20 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 | Customers | Regulars who stopped coming | Whether to give new credit, by a rule the owner can read |
 | Papers | Licence and scale dates coming up | A record of sales to show a bank |
 
+**Munshi on the phone** (`/aaj`, "Munshi phone kare"). Say "Gupta Agency ko phone karke order do". She lists who to call, asks "shuru karoon?", and after "haan" the talk is shown live: who is speaking, each sentence, and the answer, day and rate as she notes them.
+
+| She can | She finds out |
+|---|---|
+| Give an order, ask for an expiry or damage claim | Yes or no, and by when |
+| Ask when the delivery comes, ask for more time to pay | A day |
+| Ask every supplier the rate of one item, ask for a lower rate | A rate. She names the lowest |
+| Say an order is ready, remind about credit, invite an old customer back | A day, or yes or no |
+
+- **Three ways.** *Sample*: the app speaks both sides. *You answer*: someone in the room plays the supplier, by voice. *Real*: the owner calls from another phone and keeps it on speaker, so no phone number is needed. The first two are marked as a demo on screen and write nothing.
+- **Reading a reply.** Rules on the phone read days ("parso", "28 tareekh", "do din"), rates, yes and no. If they fail, Gemini reads it, and that reading is repeated back before it counts. After two misses she hands over to the owner.
+- **Afterwards.** A real talk is written only after "haan". An accepted claim is marked as asked. When a promised day comes, the Aage page brings it back.
+- **Rules she follows.** She says first that she is an AI. She never agrees to a price or a payment. She asks who is speaking before mentioning credit. Customers are called only from 8 AM to 7 PM, reminded once in three days, and never again after they say not to call.
+
 **Limits we chose:** the app never names anyone for missing goods, never gives a credit score, never says food is safe, never suggests a price above MRP, and never pays or sends anything itself.
 
 **How the parts connect:** a customer's complaint about torn packets is shown when that supplier next delivers. A helper's count waits for the owner's approval. A forecast becomes an order, and the order becomes a WhatsApp message or a call.
@@ -157,7 +171,7 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 10. Test results
 
-**Automatic tests:** 288 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 339 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -194,6 +208,8 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 **New features, tried in the browser at phone size:** a customer ordered two Maggi and one Surf, the owner's screen showed ₹168, and the sale was written only on "Cash". The day's profit showed ₹24 (₹20 on Surf, ₹2 on each Maggi). On the sample delivery, Surf's rate rose from ₹120 to ₹125 and the note said profit fell from ₹20 to ₹15 a piece.
 
 **Aage, tried in the browser** at laptop and phone size, on the sample shop: a claim was written, marked asked and closed; a short count showed ₹240 missing; "10 free 1" on 40 boxes was refused because it takes 67 days to sell; ₹100 in hand moved the cash warning to the top. We worked out one figure, the sales at risk, by hand and it agreed. Common Aage questions are understood without internet. **None of it has been tried by a shopkeeper**, and the new questions have not been tried by voice.
+
+**Munshi on the phone** (24 December, in the browser): a computer voice said the command and then "haan ji". The right supplier was chosen and the talk began, with no touch. Hearing took about 3 to 6 seconds each time, because Gemini was standing in for Sarvam. With typed replies, "Aap robot ho kya?" and "gaadi kharab hai, do teen din lagenge" were handled correctly, and a claim in real mode was saved and brought back. **No real phone call or real supplier has been tried yet**, and the speaker method has not been tested with a second phone.
 
 **Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s.
 
