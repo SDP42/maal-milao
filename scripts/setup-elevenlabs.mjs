@@ -40,11 +40,35 @@ const tools = [
   await tool("next_step", "Moves a running job to its next step and returns what to say. Call it right after speaking the previous step, while more_steps is true."),
   await tool("owner_answer", "Tells the shop that the owner has just answered a yes or no question. The app checks the owner's own words."),
 ];
+/** The map of a conversation, drawn in ElevenLabs. Every room keeps all three tools, so a wrong turn still gives a right answer. */
+const room = (label, x, y, additional_prompt, more = {}) => ({ type: "override_agent", label, position: { x, y }, additional_prompt, ...more });
+const when = (label, condition) => ({ type: "llm", label, condition });
+const always = { type: "unconditional" };
+const workflow = {
+  nodes: {
+    start_node: { type: "start", label: "Mic on", position: { x: 0, y: 0 } },
+    listen: room("Suno: what does the owner want?", 0, 160, "Find out what the owner wants. As soon as it is clear, act on it."),
+    book: room("Bahi: look it up", -560, 400, "Call ask_shop with the owner's exact words and speak its answer."),
+    job: room("Kaam: run the steps", -190, 400, "Start the job with ask_shop. While more_steps is true, speak each step and call next_step."),
+    guide: room("Guide: how things work", 190, 400, "Answer from the knowledge base only. If it is not there, say you do not know.", { additional_knowledge_base: [{ type: "text", name: "Maal Milao guide", id: book.id, usage_mode: "auto" }] }),
+    ask: room("Haan ya nahi?", -375, 660, "Something is waiting to be written. Speak the question, wait for the owner, then call owner_answer. Never answer for them."),
+    bye: { type: "end", label: "Mic off", position: { x: 560, y: 400 } },
+  },
+  edges: {
+    begin: { source: "start_node", target: "listen", forward_condition: always },
+    to_book: { source: "listen", target: "book", forward_condition: when("Asks or tells about the shop", "The owner asks about, or reports, money, stock, sales, credit, suppliers, orders or dates."), backward_condition: when("Answered", "The answer has been spoken and nothing is waiting for a yes or no.") },
+    to_job: { source: "listen", target: "job", forward_condition: when("Gives a whole job", "The owner asks for a whole job, such as closing the shop, making the order, or preparing credit reminders."), backward_condition: when("Job over", "The last tool result had more_steps false and needs_yes false.") },
+    to_guide: { source: "listen", target: "guide", forward_condition: when("Asks how or why", "The owner asks how the app works or about a shop rule, not about their own figures."), backward_condition: when("Explained", "The question was answered, or the owner moved to something else.") },
+    book_asks: { source: "book", target: "ask", forward_condition: when("Needs a yes", "The last tool result had needs_yes true."), backward_condition: when("New question", "The owner answered, and nothing is waiting for a yes or no.") },
+    job_asks: { source: "job", target: "ask", forward_condition: when("Needs a yes", "The last tool result had needs_yes true."), backward_condition: when("More steps", "The last tool result had more_steps true.") },
+    to_bye: { source: "listen", target: "bye", forward_condition: when("Says bye", "The owner says goodbye or asks to switch the voice off.") },
+  },
+};
 const voice = { model_id: "eleven_flash_v2_5", ...(process.env.ELEVENLABS_VOICE_ID ? { voice_id: process.env.ELEVENLABS_VOICE_ID } : {}) };
 const llm = { llm: "gemini-3.5-flash-lite", temperature: 0 };
 const shop = await post("agents/create", { name: "Maal Milao: Munshi", conversation_config: {
   agent: { language: "hi", hinglish_mode: true, first_message: "नमस्ते, मैं मुंशी हूं। बोलिए, क्या काम है?", prompt: { prompt: SHOP, ...llm, tool_ids: tools.map((t) => t.id), knowledge_base: [{ type: "text", name: "Maal Milao guide", id: book.id, usage_mode: "auto" }], rag: { enabled: true, embedding_model: "multilingual_e5_large_instruct" } } },
-  tts: voice, conversation: { max_duration_seconds: 300 } } , platform_settings: { auth: { enable_auth: true } } });
+  tts: voice, conversation: { max_duration_seconds: 300 } } , workflow, platform_settings: { auth: { enable_auth: true } } });
 const call = await post("agents/create", { name: "Maal Milao: supplier call", conversation_config: {
   agent: { language: "hi", first_message: "नमस्ते, मैं माल मिलाओ की एआई सहायक हूं, दुकान की तरफ़ से बोल रही हूं। {{message}}", dynamic_variables: { dynamic_variable_placeholders: { supplier: "Shree Traders", message: "दो पैकेट कम आए हैं।" } }, prompt: { prompt: SUPPLIER, ...llm, built_in_tools: { end_call: { name: "end_call", description: "", params: { system_tool_type: "end_call" } } } } },
   tts: voice, conversation: { max_duration_seconds: 180 } } , platform_settings: { auth: { enable_auth: true } } });
