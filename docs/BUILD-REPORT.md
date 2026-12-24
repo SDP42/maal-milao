@@ -131,7 +131,7 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 9. Left to do
 
-**Live link (required to submit)**, Supabase, ElevenLabs key, phone number, native-speaker check, tests on real phones, owner visits, video.
+**Live link (required to submit)**, ElevenLabs key, phone number, native-speaker check, tests on real phones, owner visits, video.
 
 ## 10. Test results
 
@@ -147,7 +147,7 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 **Cost:** the AI services ran on free tiers and sign-up credit so far. We have not measured the cost per shop. To keep it low, common questions, sums, forecasts and clear setup sentences use no paid model.
 
-**Supabase:** the three migrations ran in a throwaway Postgres, where the search worked and the public role was refused. No real project is connected.
+**Supabase:** connected on 24 December, in Mumbai. The three tables are locked. The 16 guide entries are in the vector table, and the app's search answers from it. A test customer comment was saved. Requests without the key get 401.
 
 **Installed app:** Chrome found no install problems. With the server switched off, all five owner screens opened, and moving between them worked. The first try missed two screens, which is fixed. Layouts were checked at 1440×900, 1180×820, 820×1180, 768×1024 and 375×812. No real tablet or phone has been used yet.
 
@@ -186,10 +186,11 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | Forecast models | Real, but trained on made-up sales. An own shop gets no forecast for 7 days, then an average of its own sales |
 | Own shop setup | Real, saved in this phone's browser |
 | Dashboard | Real sums. The sample shop's past is made up |
-| ElevenLabs agent, Supabase | Code written, not connected |
+| Guide search | Real, in Supabase |
+| ElevenLabs agent | Code written, not connected |
 | Shop, supplier, items, past bills, comments | Sample data |
 | Saving | Real, but only in this phone's browser |
-| Helper counts, customer comments, supplier answers | Work, but are lost when the server restarts, until Supabase is connected |
+| Helper counts, customer comments, supplier answers | Real, sent to Supabase. A comment was tested; counts and answers not yet |
 | Supplier phone call | Code written, never run. Rehearsal only |
 
 ## 13. Decisions
