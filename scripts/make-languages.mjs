@@ -28,7 +28,7 @@ for (const f of walk("src/components")) {
 const munshi = readFileSync("src/components/Munshi.tsx", "utf8");
 for (const name of ["TITLES", "SAYS", "LOOKED", "TABS"]) for (const m of (munshi + readFileSync("src/components/app/Frame.tsx", "utf8")).matchAll(new RegExp(`const ${name}[^\\n]*`, "g"))) for (const q of m[0].matchAll(/: "([^"]+)"|", "([^"]+)"\]/g)) ui.add(q[1] ?? q[2]);
 for (const m of munshi.matchAll(/name: "([^"]+)"/g)) ui.add(m[1]);
-for (const x of ["Count", "Bill", "Rate", "Rukiye", "Sab sahi", "Grahak", "Cash", "UPI", "Udhaar", "Kharab ya phata", "Purana maal", "Nahi mila", "Daam ki baat", "Tareef", "Aur baat", "Bill theek kar denge", "Baaki maal bhej denge", "Phone par baat karni hai", "Kiske khaate mein?", "Likh diya.", "Phone mein jagah nahi hai.", "Mic ki permission chahiye. Ya neeche likhiye.", "Awaaz nahi aayi. Phir se boliye.", "Internet nahi mila. Neeche type kijiye."]) ui.add(x);
+for (const x of ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha", "Is hafte kya mangana hai?", "Ramesh par kitna udhaar hai?", "Count", "Bill", "Rate", "Rukiye", "Sab sahi", "Grahak", "Cash", "UPI", "Udhaar", "Kharab ya phata", "Purana maal", "Nahi mila", "Daam ki baat", "Tareef", "Aur baat", "Bill theek kar denge", "Baaki maal bhej denge", "Phone par baat karni hai", "Kiske khaate mein?", "Likh diya.", "Phone mein jagah nahi hai.", "Mic ki permission chahiye. Ya neeche likhiye.", "Awaaz nahi aayi. Phir se boliye.", "Internet nahi mila. Neeche type kijiye."]) ui.add(x);
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));

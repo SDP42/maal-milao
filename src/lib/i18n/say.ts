@@ -11,10 +11,12 @@ const keep = (text: string, how: Made) => { if (made.size > 800) made.delete(mad
 
 export function T(parts: TemplateStringsArray, ...values: (string | number | null | undefined)[]): string {
   const args = values.map((v) => String(v ?? ""));
-  return keep(parts.reduce((all, p, i) => all + args[i - 1] + p), { tpl: parts.reduce((all, p, i) => `${all}{${i - 1}}${p}`), args });
+  const text = parts.reduce((all, p, i) => all + args[i - 1] + p);
+  // A sentence equal to one of its own parts must keep that part's record, or it would point at itself.
+  return args.includes(text) ? text : keep(text, { tpl: parts.reduce((all, p, i) => `${all}{${i - 1}}${p}`), args });
 }
 export const D = (iso: string) => keep(new Date(iso.length === 10 ? `${iso}T00:00:00` : iso).toLocaleDateString("hi-IN", { day: "numeric", month: "long" }), { date: iso });
-export const J = (list: string[], by = ", ") => keep(list.join(by), { list, by });
+export const J = (list: string[], by = ", ") => { const text = list.join(by); return list.includes(text) ? text : keep(text, { list, by }); };
 /** A product's Hindi name, remembered with the name used in other scripts. */
 export const N = (hi: string, latin: string) => keep(hi, { name: latin.replace(/\s+\d+\s?(kg|g|l|ml)$/i, "") });
 
