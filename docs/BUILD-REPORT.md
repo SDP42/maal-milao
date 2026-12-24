@@ -28,19 +28,26 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 | `/dukaan` | Spoken count, bill photo, check against the bill and the last rate, box and free-pack checks, polite line for the supplier | Owner |
 | `/aaj` | **Munshi**, a voice that stays open: questions, sales, credit, shelf counts, undo | Owner |
 | `/aaj` | Sales, customer credit, supplier dues, shelf and forecast, order list, cash tally, supplier call | Owner |
+| `/aaj` | **Profit** per piece and per day, **expiry** dates with an estimate of what will be left, **customer orders**, **day report** read aloud | Owner |
 | `/bahi` | Every bill with its proof, supplier record, customer comments, QR code | Owner |
 | `/gino` | Count only. No rates and no bill are shown | Helper |
-| `/bolo` | Say what was missing or spoiled. No name or number is asked | Customer |
+| `/bolo` | Order goods by voice, with a name to call out. Or say what was missing or spoiled, with no name. Never a number, address or payment | Customer |
 | `/parchi` | See the mismatch and answer it | Supplier |
 
 **How the parts connect:** a customer's complaint about torn packets is shown when that supplier next delivers. A helper's count waits for the owner's approval. A forecast becomes an order, and the order becomes a WhatsApp message or a call.
+
+**How profit is worked out:** selling price minus the rate on the last bill before that sale. Rent, electricity and wages are left out, and the screen says so. An item with no bill is named, never guessed. When a new bill raises a rate, the delivery screen shows what the shop now earns on one piece.
+
+**How expiry risk is worked out:** pieces on the shelf minus what the forecast expects to sell by that date, with the older lot sold first. A date with only a month counts as the last day of that month. The owner types the date or says it; the app does not read it off the packet. The risk inherits the forecast's limit: it learned from made-up sales.
+
+**Customer orders:** an order becomes a sale only when the owner hands over the goods and presses cash, UPI or credit. The shop's price is used, and an item without a price is marked for the owner to add.
 
 ## 4. The assistant
 
 1. **Ears.** The phone listens for loudness and cuts out one sentence at a time. Speaking over the assistant stops it.
 2. **Was it meant for me?** After an answer it stays in conversation for 20 seconds. After that it needs its name, "Munshi". Other talk is ignored.
 3. **On the phone first.** A softmax classifier over letter groups handles common questions. If it is under 62% sure, or a name is unknown, it passes the question on.
-4. **Lookups.** Gemini may pick from 19 fixed tools for up to three rounds. It never sees the whole book, only what a tool returned.
+4. **Lookups.** Gemini may pick from 24 fixed tools for up to three rounds. It never sees the whole book, only what a tool returned.
 5. **Check.** Every number in the answer must appear in a tool result or in the question. If not, the tool's own sentence is used.
 6. **Write.** Sales, credit and shelf changes are repeated back and wait for "haan". "Haan" and "nahi" are read by fixed rules, not a model.
 
@@ -102,11 +109,11 @@ Live link on Vercel, Supabase, phone number, native-speaker check, tests on real
 
 ## 10. Test results
 
-**Automatic tests:** 103 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, the forecast, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 139 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
-**On-phone classifier:** it answered 12 of 30 unseen questions itself and got none wrong. The rest went to the larger model.
+**On-phone classifier:** it answered 17 of 38 unseen questions itself and got none wrong. The rest went to the larger model.
 
 **Hands-free conversation**, in the browser with a computer voice, one try each:
 
@@ -116,6 +123,8 @@ Live link on Vercel, Supabase, phone number, native-speaker check, tests on real
 | "Do Maggi aur ek Surf becha" | ₹168 repeated back, not yet written | 2.6 s |
 | "Haan, likh do" | Written | 1.2 s |
 | Talk about a birthday | Ignored | |
+
+**New features, tried in the browser at phone size:** a customer ordered two Maggi and one Surf, the owner's screen showed ₹168, and the sale was written only on "Cash". The day's profit showed ₹24 (₹20 on Surf, ₹2 on each Maggi). On the sample delivery, Surf's rate rose from ₹120 to ₹125 and the note said profit fell from ₹20 to ₹15 a piece.
 
 **Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s.
 
@@ -133,7 +142,8 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 |---|---|
 | Spoken count, bill reading, spoken result | Real |
 | Matching, sums, rate comparison | Real, in tested code |
-| Munshi, sales, credit, cash, order list | Real |
+| Munshi, sales, credit, cash, order list, profit, day report | Real |
+| Expiry risk | Real sums, on a forecast from made-up sales |
 | 3D shop and scale | Real, drawn from the book. Not a live camera |
 | Forecast models | Real, but trained on made-up sales |
 | Shop, supplier, items, past bills, comments | Sample data |
@@ -158,3 +168,5 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 - Real times only. Never backdate or change a commit time.
 - No AI co-author line, as the team prefers. The event allows AI coding assistants. If a judge asks, say openly that one was used.
 - No code copied from Galla.
+| 24 Dec, 11:15 AM | Added profit, expiry, customer orders and a day report before going live | The team chose more features first. Each one reads the same book as the delivery check |
+| 24 Dec, 11:20 AM | Review translations in batches of 45 with two models | One model given 300 lines at once rejected 281 correct Hindi lines |

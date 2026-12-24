@@ -19,6 +19,10 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 - "Munshi, Shree Traders ko kitna dena hai?" gives the amount and the bill it came from.
 - "Do Maggi aur ek Surf becha" repeats the sale back. It is written only after "haan", and "wapas lo" undoes it.
+- "Aaj kitna munafa hua?" subtracts the rate on your last bill. It names any item that has no bill.
+- "Kaunsa maal expire hone wala hai?" says what may be left unsold on its date.
+- "Din ka hisaab sunao" reads out the day when you close the shop.
+- Customers scan the counter QR and say what to pack. It becomes a sale only when you hand it over.
 - "Is hafte kya mangana hai?" gives an order list from the forecast.
 
 No login is needed. The shop, suppliers and bills are sample data.
