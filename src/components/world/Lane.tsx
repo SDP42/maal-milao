@@ -20,7 +20,7 @@ const SHOTS: Record<Shot, { look: [number, number, number]; from: [number, numbe
   bill: { look: [0.3, 1.5, -0.5], from: [0.32, 0.16, 1], w: 0.75, h: 0.72, dusk: 0 },
   scale: { look: [-0.3, 1.5, -0.5], from: [-0.1, 0.14, 1], w: 1.4, h: 0.86, dusk: 0 },
   shelves: { look: [0, 1.72, -2.6], from: [0.16, 0.06, 1], w: 2.5, h: 1.25, dusk: 0 },
-  door: { look: [1.35, 1.14, -0.2], from: [0.42, 0.14, 1], w: 0.62, h: 0.5, dusk: 0 },
+  door: { look: [1.35, 1.14, -0.2], from: [-0.22, 0.14, 1], w: 0.62, h: 0.5, dusk: 0 },
   night: { look: [0, 1.95, 0.2], from: [0.42, 0.02, 1], w: 3.9, h: 2.5, dusk: 1 },
   desk: { look: [0, 1.95, -0.4], from: [-0.14, 0.02, 1], w: 2.5, h: 1.35, dusk: 0.72 },
 };
