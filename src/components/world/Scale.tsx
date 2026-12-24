@@ -1,27 +1,33 @@
 "use client";
 
-import { RoundedBox } from "@react-three/drei";
 import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { MAX_DRAWN, PACK, packTexture, slot, targetTilt, type Stack } from "@/components/scene/packs";
+import { MAX_DRAWN, PACK, packShape, packTexture, slot, targetTilt, type Stack } from "@/components/scene/packs";
+import { box, lathe, Many, merge, useShape } from "./shapes";
+import * as stuff from "./stuff";
+import { once } from "./stuff";
 
 const ARM = 1.62;
 const BEAM_Y = 2.75;
 const DROP = 1.95;
-const TRAY_W = 3.02;
+const TRAY = { w: 3.02, d: 0.96 };
 const dummy = new THREE.Object3D();
-
-function Brass({ rough = 0.24 }: { rough?: number }) {
-  return <meshStandardMaterial color="#d9a441" metalness={1} roughness={rough} />;
-}
 
 function Packs({ stack, group, groups, paper }: { stack: Stack; group: number; groups: number; paper: boolean }) {
   const mesh = useRef<THREE.InstancedMesh>(null);
   const ages = useRef<number[]>([]);
   const want = Math.min(MAX_DRAWN, Math.max(0, Math.round(paper ? stack.billed : stack.counted)));
-  const texture = useMemo(() => packTexture(stack.label, stack.color, paper), [stack.label, stack.color, paper]);
-  useEffect(() => () => texture.dispose(), [texture]);
+  const shape = paper ? "box" : stack.shape ?? "box";
+  const pack = useMemo(() => packShape(shape, PACK.w, PACK.h, PACK.d, innerWidth >= 900), [shape]);
+  const cover = useMemo(() => new THREE.MeshPhysicalMaterial({
+    map: packTexture(stack.label, stack.color, paper, shape), normalMap: shape === "pouch" ? stuff.film() : null, normalScale: new THREE.Vector2(0.8, 0.8),
+    roughness: paper ? 0.95 : shape === "box" ? 0.42 : 0.27, clearcoat: paper ? 0 : shape === "box" ? 0.3 : 0.75, clearcoatRoughness: 0.22,
+  }), [stack.label, stack.color, paper, shape]);
+  useEffect(() => () => pack.dispose(), [pack]);
+  useEffect(() => () => { cover.map?.dispose(); cover.dispose(); }, [cover]);
+  // A new shape or label draws every pack again.
+  const drawn = useRef<THREE.BufferGeometry | null>(null);
 
   useFrame((_, delta) => {
     const m = mesh.current;
@@ -30,7 +36,8 @@ function Packs({ stack, group, groups, paper }: { stack: Stack; group: number; g
     // New packs start a little later than the one before, so they rain down.
     while (list.length < want) list.push(-(list.length % 20) * 0.035);
     if (list.length > want) list.length = want;
-    let moving = m.count !== want;
+    let moving = m.count !== want || drawn.current !== m.geometry;
+    drawn.current = m.geometry;
     m.count = want;
     for (let i = 0; i < want; i++) {
       if (list[i] >= 1 && !moving) continue;
@@ -41,7 +48,7 @@ function Packs({ stack, group, groups, paper }: { stack: Stack; group: number; g
       const bounce = t > 0.75 ? Math.sin((t - 0.75) * 4 * Math.PI) * 0.03 : 0;
       dummy.position.copy(slot(i, group, groups));
       dummy.position.y += fall + bounce;
-      dummy.rotation.set(0, ((i * 37) % 11 - 5) * 0.006, (1 - t) * 0.7);
+      dummy.rotation.set((1 - t) * -0.5, ((i * 37) % 11 - 5) * 0.014, (1 - t) * 0.7 + (((i * 23) % 9) - 4) * 0.004);
       dummy.scale.setScalar(t === 0 ? 0.0001 : 1);
       dummy.updateMatrix();
       m.setMatrixAt(i, dummy.matrix);
@@ -49,12 +56,7 @@ function Packs({ stack, group, groups, paper }: { stack: Stack; group: number; g
     if (moving) m.instanceMatrix.needsUpdate = true;
   });
 
-  return (
-    <instancedMesh ref={mesh} args={[undefined, undefined, MAX_DRAWN]} castShadow receiveShadow frustumCulled={false}>
-      <boxGeometry args={[PACK.w, PACK.h, PACK.d]} />
-      <meshPhysicalMaterial map={texture} roughness={paper ? 0.95 : 0.34} clearcoat={paper ? 0 : 0.55} clearcoatRoughness={0.3} />
-    </instancedMesh>
-  );
+  return <instancedMesh ref={mesh} args={[pack, cover, MAX_DRAWN]} castShadow receiveShadow frustumCulled={false} />;
 }
 
 /** Empty outlines where billed packs should have been. */
@@ -83,26 +85,31 @@ function Missing({ stack, group, groups }: { stack: Stack; group: number; groups
   );
 }
 
+const pan = () => { const { w, d } = TRAY; return merge([box(w, 0.03, d, 0, -0.03, 0), ...[-1, 1].flatMap((s) => [box(w + 0.03, 0.085, 0.028, 0, 0.0, (s * d) / 2), box(0.028, 0.085, d, (s * w) / 2, 0.0, 0)]), ...[-1, 1].flatMap((s) => [new THREE.CylinderGeometry(0.022, 0.022, w + 0.05, 10).rotateZ(Math.PI / 2).translate(0, 0.045, (s * d) / 2), new THREE.CylinderGeometry(0.022, 0.022, d + 0.02, 10).rotateX(Math.PI / 2).translate((s * w) / 2, 0.045, 0)])]); };
+const link = () => new THREE.TorusGeometry(0.026, 0.0068, 5, 10).scale(1, 1.55, 1);
+
+/** Four chains from the hook down to the corners of the tray. */
+const CHAINS = ([[-1, -1], [1, -1], [-1, 1], [1, 1]] as const).flatMap(([x, z]) => {
+  const end = new THREE.Vector3((x * TRAY.w) / 2.04, 0.05, z * 0.46);
+  const top = new THREE.Vector3(0, DROP - 0.06, 0);
+  const n = Math.round(end.distanceTo(top) / 0.062);
+  const along = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(end).normalize());
+  return Array.from({ length: n }, (_, i) => new THREE.Matrix4().compose(end.clone().lerp(top, (i + 0.5) / n), along.clone().multiply(new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), (i % 2) * (Math.PI / 2))), new THREE.Vector3(1, 1, 1)));
+});
+
 function Tray({ children }: { children: React.ReactNode }) {
-  const corners: [number, number][] = [[-1, -1], [1, -1], [-1, 1], [1, 1]];
   return (
     <group position={[0, -DROP, 0]}>
-      {corners.map(([x, z]) => {
-        const end = new THREE.Vector3((x * TRAY_W) / 2.1, 0, z * 0.42);
-        const top = new THREE.Vector3(0, DROP - 0.06, 0);
-        const middle = end.clone().add(top).multiplyScalar(0.5);
-        const turn = new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0, 1, 0), top.clone().sub(end).normalize());
-        return (
-          <mesh key={`${x}${z}`} position={middle} quaternion={turn}>
-            <cylinderGeometry args={[0.011, 0.011, end.distanceTo(top), 6]} /><Brass />
-          </mesh>
-        );
-      })}
-      <RoundedBox args={[TRAY_W, 0.075, 0.96]} radius={0.035} position={[0, -0.04, 0]} castShadow receiveShadow><Brass rough={0.32} /></RoundedBox>
+      <Many geometry={once("link", link)} material={stuff.brass(0.3)} at={CHAINS} />
+      <mesh position={[0, DROP - 0.03, 0]} material={stuff.brass()} castShadow><torusGeometry args={[0.055, 0.013, 8, 24]} /></mesh>
+      <mesh geometry={once("pan", pan)} material={stuff.brass(0.34)} castShadow receiveShadow />
       {children}
     </group>
   );
 }
+
+const post = () => lathe([[0, 0], [0.5, 0], [0.52, 0.03], [0.5, 0.07], [0.42, 0.1], [0.36, 0.11], [0.2, 0.15], [0.11, 0.24], [0.085, 0.36], [0.12, 0.42], [0.085, 0.48], [0.062, 0.7], [0.055, 2.5], [0.085, 2.58], [0.07, 2.66], [0.06, 2.9], [0.1, 2.96], [0.12, 3.05], [0.1, 3.14], [0.03, 3.2], [0.02, 3.3], [0, 3.32]], 36);
+const beamShape = () => lathe([[0, -ARM - 0.06], [0.03, -ARM - 0.05], [0.045, -ARM], [0.026, -ARM + 0.08], [0.03, -0.9], [0.046, -0.3], [0.075, -0.12], [0.085, 0], [0.075, 0.12], [0.046, 0.3], [0.03, 0.9], [0.026, ARM - 0.08], [0.045, ARM], [0.03, ARM + 0.05], [0, ARM + 0.06]], 24).rotateZ(Math.PI / 2);
 
 export default function Scale({ stacks, hasBill }: { stacks: Stack[]; hasBill: boolean }) {
   const beam = useRef<THREE.Group>(null);
@@ -127,14 +134,12 @@ export default function Scale({ stacks, hasBill }: { stacks: Stack[]; hasBill: b
 
   return (
     <group>
-      <mesh position={[0, 1.45, -0.72]} castShadow><cylinderGeometry args={[0.055, 0.09, 2.9, 24]} /><Brass /></mesh>
-      <mesh position={[0, 0.06, -0.72]} castShadow><cylinderGeometry args={[0.42, 0.52, 0.12, 40]} /><Brass rough={0.35} /></mesh>
-      <mesh position={[0, BEAM_Y, -0.36]} rotation={[Math.PI / 2, 0, 0]}><cylinderGeometry args={[0.045, 0.045, 0.78, 20]} /><Brass /></mesh>
-      <mesh position={[0, 3.0, -0.72]}><sphereGeometry args={[0.11, 28, 20]} /><Brass /></mesh>
+      <mesh position={[0, 0, -0.72]} geometry={useShape(post)} material={stuff.brass(0.22)} castShadow receiveShadow />
+      <mesh position={[0, BEAM_Y, -0.36]} rotation={[Math.PI / 2, 0, 0]} material={stuff.brass()}><cylinderGeometry args={[0.04, 0.04, 0.78, 20]} /></mesh>
       <group ref={beam} position={[0, BEAM_Y, 0]}>
-        <mesh rotation={[0, 0, Math.PI / 2]} castShadow><cylinderGeometry args={[0.034, 0.034, ARM * 2 + 0.08, 20]} /><Brass /></mesh>
-        <mesh position={[0, 0.2, 0]}><coneGeometry args={[0.04, 0.42, 16]} /><meshStandardMaterial color="#e6286a" roughness={0.4} /></mesh>
-        {[-ARM, ARM].map((x) => <mesh key={x} position={[x, 0, 0]}><sphereGeometry args={[0.065, 20, 16]} /><Brass /></mesh>)}
+        <mesh geometry={useShape(beamShape)} material={stuff.brass(0.22)} castShadow />
+        <mesh position={[0, 0.24, 0]} material={once("pointer", () => new THREE.MeshStandardMaterial({ color: "#e6286a", roughness: 0.35 }))}><coneGeometry args={[0.03, 0.44, 16]} /></mesh>
+        <mesh position={[0, 0, 0.07]} rotation={[Math.PI / 2, 0, 0]} material={stuff.brass(0.3)}><cylinderGeometry args={[0.075, 0.075, 0.03, 28]} /></mesh>
       </group>
       <group ref={left}><Tray>
         {stacks.map((s, i) => <Packs key={s.id} stack={s} group={i} groups={stacks.length} paper={false} />)}

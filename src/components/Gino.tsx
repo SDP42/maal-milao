@@ -27,7 +27,7 @@ export default function Gino({ code }: { code: string }) {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState(false);
   const [sent, setSent] = useState(false);
-  const stacks = useMemo<Stack[]>(() => lines.slice(0, 6).map((l) => { const p = find(l); return { id: idOf(l), label: nameOf(l).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? "#3a6ea5", counted: (l.quantity ?? 0) * (l.unit === "case" ? p?.packSize ?? 1 : 1), billed: 0 }; }), [lines, find, idOf, nameOf]);
+  const stacks = useMemo<Stack[]>(() => lines.slice(0, 6).map((l) => { const p = find(l); return { id: idOf(l), label: nameOf(l).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? "#3a6ea5", shape: p?.shape, counted: (l.quantity ?? 0) * (l.unit === "case" ? p?.packSize ?? 1 : 1), billed: 0 }; }), [lines, find, idOf, nameOf]);
   useWorld({ shot: "count", free: "left", stacks, hasBill: false });
 
   const hear = (text: string) => {

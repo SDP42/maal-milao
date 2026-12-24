@@ -23,7 +23,7 @@ async function savePage(cache, path, seen) {
   await saveFiles(cache, await reply.text(), seen);
 }
 self.addEventListener("install", (e) => {
-  e.waitUntil(caches.open(CACHE).then((c) => { const seen = new Set(); return Promise.all([...PAGES.map((p) => savePage(c, p, seen)), c.add("/lane.jpg").catch(() => {})]); }).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then((c) => { const seen = new Set(); return Promise.all([...PAGES.map((p) => savePage(c, p, seen)), c.addAll(["/lane.webp", "/lane-tall.webp"]).catch(() => {})]); }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
   e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
@@ -56,5 +56,5 @@ self.addEventListener("fetch", (e) => {
   if (url.pathname.startsWith("/_next/static/")) return e.respondWith(keptFirst(e.request));
   // Only the owner's own screens. Links with a private code are never kept.
   if (e.request.mode === "navigate") { if (PAGES.includes(url.pathname)) e.respondWith(fresh(e.request, url.pathname)); return; }
-  if (/^\/(lang|samples|icons)\/|^\/lane\.jpg$/.test(url.pathname)) e.respondWith(fresh(e.request, url.pathname));
+  if (/^\/(lang|samples|icons)\/|^\/lane(-tall)?\.webp$/.test(url.pathname)) e.respondWith(fresh(e.request, url.pathname));
 });

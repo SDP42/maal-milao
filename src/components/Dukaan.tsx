@@ -181,7 +181,7 @@ export default function Dukaan() {
     const add = (text: string, key: "counted" | "billed", amount: number) => {
       const p = matchProduct(text, products).product;
       const id = p?.id ?? normalise(text);
-      const s = map.get(id) ?? { id, label: (p?.name ?? text).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? COLOURS[map.size % COLOURS.length], counted: 0, billed: 0 };
+      const s = map.get(id) ?? { id, label: (p?.name ?? text).replace(/\s+\d+\s?(kg|g|l|ml)$/i, ""), color: p?.color ?? COLOURS[map.size % COLOURS.length], shape: p?.shape, counted: 0, billed: 0 };
       s[key] += amount;
       map.set(id, s);
     };

@@ -1,7 +1,7 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { Component, useSyncExternalStore, type ReactNode } from "react";
+import { Component, useEffect, useState, useSyncExternalStore, type ReactNode } from "react";
 import { useWorldState } from "./store";
 
 const Lane = dynamic(async () => {
@@ -29,9 +29,17 @@ function strong(): boolean {
 }
 const never = () => () => {};
 
-/** The lane sits behind every page, so moving between pages is a walk through one shop. */
+/** The lane sits behind every page, so moving between pages is a walk through one shop. The shop's own shutter hides it until it is ready. */
 export default function Host() {
-  const { on, shot } = useWorldState();
+  const { on, ready, shot } = useWorldState();
   const threeD = useSyncExternalStore(never, strong, () => false);
-  return <div className="world" data-on={on || undefined} data-shot={shot} aria-hidden>{threeD && <Guard><Lane /></Guard>}</div>;
+  const [late, setLate] = useState(false);
+  // The shutter never waits long. Behind it there is always at least a picture of the lane.
+  useEffect(() => { const t = setTimeout(() => setLate(true), threeD ? 5000 : 450); return () => clearTimeout(t); }, [threeD]);
+  return (
+    <div className="world" data-on={on || undefined} data-ready={ready || undefined} data-shot={shot} aria-hidden>
+      {threeD && <Guard><Lane /></Guard>}
+      <div className="roll" data-up={ready || late || undefined} />
+    </div>
+  );
 }
