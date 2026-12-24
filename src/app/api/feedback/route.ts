@@ -23,6 +23,7 @@ export async function POST(request: Request) {
 
 /** Only the phone holding the private shop key can read that shop's feedback. */
 export async function GET(request: Request) {
+  if (tooMany(request, "feedback-read", 60)) return fail("Thoda rukiye.", 429);
   const key = request.headers.get("x-shop-key");
   if (!key || key.length < 40 || key.length > 100) return fail("Shop key is missing.", 401);
   try {
