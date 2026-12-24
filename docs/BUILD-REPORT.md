@@ -155,7 +155,7 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 **A second look, 24 December, 5:40 PM.** We read the delivery lines again in 14 languages. 22 were wrong: in Tamil, Malayalam, Urdu and Maithili, "2 Surf are short" had become "2 Surf are small". 68 other lines had a letter from another script inside a word. All are corrected or removed, and a test now stops mixed letters. The newest 24 lines were written by our coding assistant in 19 languages, so no AI limit was spent. It is still a machine's work, and the other lines have not been read again.
 
-`/bahi`, `/parchi` and the landing page are not translated.
+The ledger (`/bahi`) and the supplier's slip (`/parchi`) are translated into 15 languages, also by our coding assistant. In the other languages they stay in Hinglish. The first page is in English only.
 
 ## 7. Design, structure and phone calls
 
