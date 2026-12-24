@@ -36,7 +36,7 @@ async function fresh(request, key) {
   const cache = await caches.open(CACHE);
   try {
     const reply = await fetch(request);
-    if (reply.ok) await cache.put(key, reply.clone());
+    if (reply.ok) cache.put(key, reply.clone()).catch(() => {});
     return reply;
   } catch (error) {
     const kept = await cache.match(key);
@@ -44,19 +44,32 @@ async function fresh(request, key) {
     throw error;
   }
 }
-async function keptFirst(request, name = CACHE) {
-  const cache = await caches.open(name);
+/** The model files are large, so each is received whole before it is stored. Storing a half-read file fails on some devices. */
+async function keptWhole(event) {
+  const cache = await caches.open(EARS);
+  const kept = await cache.match(event.request);
+  if (kept) return kept;
+  const reply = await fetch(event.request);
+  if (!reply.ok) return reply;
+  const bytes = await reply.arrayBuffer();
+  const copy = () => new Response(bytes, { headers: { "Content-Type": reply.headers.get("Content-Type") ?? "application/octet-stream" } });
+  event.waitUntil(cache.put(event.request, copy()).catch(() => {}));
+  return copy();
+}
+async function keptFirst(request) {
+  const cache = await caches.open(CACHE);
   const kept = await cache.match(request);
   if (kept) return kept;
   const reply = await fetch(request);
-  if (reply.ok) await cache.put(request, reply.clone());
+  // A phone with no room left cannot keep the file, but must still be able to use it now.
+  if (reply.ok) cache.put(request, reply.clone()).catch(() => {});
   return reply;
 }
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/_next/static/")) return e.respondWith(keptFirst(e.request));
-  if (url.pathname.startsWith("/ears/")) return e.respondWith(keptFirst(e.request, EARS));
+  if (url.pathname.startsWith("/ears/")) return e.respondWith(keptWhole(e));
   // Only the owner's own screens. Links with a private code are never kept.
   if (e.request.mode === "navigate") { if (PAGES.includes(url.pathname)) e.respondWith(fresh(e.request, url.pathname)); return; }
   if (/^\/(lang|samples|icons)\/|^\/lane(-tall)?\.webp$/.test(url.pathname)) e.respondWith(fresh(e.request, url.pathname));
