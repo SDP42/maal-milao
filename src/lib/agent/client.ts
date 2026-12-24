@@ -24,6 +24,9 @@ async function similar(query: string, notes: Note[]): Promise<Note[]> {
 
 export const helpers: Helpers = {
   similar,
+  guide: async (question) => {
+    try { const r = await post("/api/knowledge", { question: question.slice(0, 200) }); return r.ok ? (await r.json()).hit?.id ?? null : null; } catch { return null; }
+  },
   think: async (body) => {
     try {
       const reply = await post("/api/agent", body);

@@ -14,6 +14,8 @@ export interface Turn { q: string; a: string }
 export interface Helpers {
   think: (body: { question: string; past: Turn[]; lang: LangId; found: { tool: string; facts: unknown; sources: string[] }[] }) => Promise<Step | null>;
   similar?: (query: string, notes: Note[]) => Promise<Note[]>;
+  /** The id of the guide entry that answers a question, or null. */
+  guide?: (query: string) => Promise<string | null>;
 }
 
 const numbers = (text: string) => (toLatinDigits(text).replace(/(\d),(?=\d)/g, "$1").match(/\d+(?:\.\d+)?/g) ?? []).map(Number);
@@ -89,7 +91,7 @@ export async function ask(question: string, past: Turn[], shop: Shop, help: Help
       if (found.length) break;
       const call = offlineCall(question);
       if (!call) return last([], SORRY, true);
-      found.push(await runTool(call, shop, help.similar));
+      found.push(await runTool(call, shop, help.similar, help.guide));
       break;
     }
     if (step.kind === "ignore" && !found.length) return null;
@@ -102,7 +104,7 @@ export async function ask(question: string, past: Turn[], shop: Shop, help: Help
     // Several things in one breath, with something to write: done one after another, out loud.
     if (round === 0 && isMany(step.calls)) return { ...last([], { hi: "", show: "" }, true), action: { do: "many", calls: step.calls } };
     const seen = new Set(found.map((f) => f.tool + JSON.stringify(f.facts)));
-    const fresh = await Promise.all(step.calls.map((c) => runTool(c, shop, help.similar)));
+    const fresh = await Promise.all(step.calls.map((c) => runTool(c, shop, help.similar, help.guide)));
     found.push(...fresh.filter((f) => !seen.has(f.tool + JSON.stringify(f.facts))));
     // A write is only ever proposed, using the tool's own wording, and waits for "haan".
     const action = fresh.find((f) => f.action);

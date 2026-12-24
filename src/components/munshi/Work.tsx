@@ -24,9 +24,9 @@ export function Work({ live, onStop, onClose }: { live: Live; onStop: () => void
 }
 
 const PLANS = JOB_IDS.map((id) => JOBS[id](null));
-export function JobRow({ onRun, onPast }: { onRun: (id: JobId) => void; onPast: () => void }) {
+export function JobRow({ onRun }: { onRun: (id: JobId) => void }) {
   const { t } = useLang();
-  return <ul className="job-row" aria-label={t("Ek baar boliye, poora kaam")}>{PLANS.map((j) => <li key={j.id}><button type="button" onClick={() => onRun(j.id as JobId)}>{t(j.name)}</button></li>)}<li><button type="button" className="past" onClick={onPast}>{t("Pichhle kaam")}</button></li></ul>;
+  return <ul className="job-row" aria-label={t("Ek baar boliye, poora kaam")}>{PLANS.map((j) => <li key={j.id}><button type="button" onClick={() => onRun(j.id as JobId)}>{t(j.name)}</button></li>)}</ul>;
 }
 
 export function JobsPanel({ runs, onRun }: { runs: Run[]; onRun: (id: JobId) => void }) {

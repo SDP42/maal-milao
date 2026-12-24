@@ -1,5 +1,6 @@
 "use client";
 
+import dynamic from "next/dynamic";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, useSyncExternalStore, type ReactNode } from "react";
 import { Bar } from "@/components/app/Frame";
@@ -27,13 +28,16 @@ import { PRODUCTS } from "@/lib/shop/sample";
 import { accounts, dayOf, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
 
+/** Loaded only when someone chooses it, so weak phones never download it. */
+const Live = dynamic(() => import("@/components/munshi/Live"), { ssr: false });
+
 type Open = Panel | "helper";
 const NONE: never[] = [];
 const SHOTS: Partial<Record<Open, Shot>> = { stock: "shelves", expiry: "shelves", profit: "scale", requests: "door", report: "night", orders: "shelves", customers: "door", call: "lane", cash: "count", sales: "count", helper: "count" };
 const TITLES: Record<Open, string> = { sales: "Bikri", khata: "Udhaar khata", stock: "Shelf aur andaaza", dues: "Supplier ko dena", suppliers: "Supplier ko dena", orders: "Kya mangana hai", customers: "Grahak ki awaaz", cash: "Cash milao", call: "Supplier ko phone", helper: "Helper", profit: "Munafa", expiry: "Expiry", requests: "Grahak ke order", report: "Aaj ka hisaab", jobs: "Munshi ke kaam" };
 const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon. “Munshi” bolkar poochhiye", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
 const LOOKED: Record<Tool, string> = { dues: "supplier ka hisaab", last_rate: "purane bill", last_delivery: "delivery", problems: "bill ke farak", stock: "shelf", forecast: "bikri ka andaaza", order_plan: "order ka andaaza", sales: "aaj ki bikri", khata: "udhaar khata", search_notes: "grahak ki baatein", brief: "poori dukaan", sell: "daam", credit: "udhaar khata", finished: "shelf", shelf_count: "shelf", new_delivery: "delivery", count_cash: "galla", call_supplier: "supplier", show_customers: "grahak", profit: "bill aur bikri", expiry: "likhi hui tareekh", customer_orders: "grahak ke order", day_report: "aaj ki entry", note_expiry: "shelf", how_to: "Munshi ki jaankari", automate: "poori dukaan" };
-const TRIES = ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha", "Is hafte kya mangana hai?", "Ramesh par kitna udhaar hai?"];
+const TRIES = ["Munshi, aaj ki bikri kitni hui?", "Do Maggi aur ek Surf becha"];
 
 /** A side panel. It lights up when the conversation is about it, and opens on a tap. */
 function Side({ hot, title, onOpen, children }: { hot: boolean; title: string; onOpen: () => void; children: ReactNode }) {
@@ -52,6 +56,8 @@ export default function Munshi() {
   const [open, setOpen] = useState<Open | null>(null);
   const [draft, setDraft] = useState<CallDraft | null>(null);
   const [typed, setTyped] = useState("");
+  const [eleven, setEleven] = useState<"no" | "ready" | "on">("no");
+  useEffect(() => { void fetch("/api/live").then((r) => r.json()).then((x) => { if (x.ready) setEleven("ready"); }).catch(() => {}); }, []);
   const sheet = useRef<HTMLDivElement>(null);
   useEffect(() => { const first = setTimeout(() => setNow(new Date()), 0); const every = setInterval(() => setNow(new Date()), 60_000); return () => { clearTimeout(first); clearInterval(every); }; }, []);
 
@@ -120,8 +126,10 @@ export default function Munshi() {
         {m.talk && !m.pending && (m.talk.reply.trail.length > 0 || m.canUndo) && <p className="seen">{m.talk.reply.trail.length > 0 && <>{t("Dekha")}: {[...new Set(m.talk.reply.trail)].map((x) => t(LOOKED[x])).join(" → ")}</>}{m.talk.reply.sources.length > 0 && <span>{m.talk.reply.sources.slice(0, 3).map((s) => s.label).join(", ")}</span>}{m.canUndo && <button type="button" className="link" onClick={() => m.revert(t("Wapas lo"))}>{t("Wapas lo")}</button>}</p>}
         {m.live && <Work live={m.live} onStop={m.halt} onClose={m.clearLive} />}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} aria-label={t("Likhkar poochhiye")} placeholder={t("Likhkar poochhiye")} /><button className="btn light small" disabled={!typed.trim() || m.mode === "thinking"}>{t("Poochho")}</button></form>
-        {!m.live && !m.pending && <JobRow onRun={run} onPast={() => setOpen("jobs")} />}
-        {!m.talk && !m.live && <ul className="tries-row">{TRIES.map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}</ul>}
+        {!m.live && !m.pending && <JobRow onRun={run} />}
+        {!m.live && !m.pending && <ul className="tries-row">{!m.talk && TRIES.map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li></ul>}
+        {eleven === "ready" && !going && <button type="button" className="link" onClick={() => setEleven("on")}>{t("ElevenLabs se baat karo")}</button>}
+        {eleven === "on" && <Live m={m} onOver={() => setEleven("ready")} />}
         {m.on && <p className="mic-note">{t("Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.")}</p>}
       </div>
 

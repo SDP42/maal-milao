@@ -45,7 +45,7 @@ export function outlook(shop: Shop): Outlook[] {
 
 const none = (tool: Call["tool"], say: Line = { hi: "मेरे पास इसका हिसाब नहीं है।", show: "Mere paas iska hisaab nahi hai." }): Found => ({ tool, say, facts: { found: false }, sources: [], panel: null, lit: null, action: null });
 
-export async function runTool(call: Call, shop: Shop, similar?: (query: string, notes: Note[]) => Promise<Note[]>): Promise<Found> {
+export async function runTool(call: Call, shop: Shop, similar?: (query: string, notes: Note[]) => Promise<Note[]>, guide?: (query: string) => Promise<string | null>): Promise<Found> {
   const { book, products } = shop;
   const { tool } = call;
   const product = call.item ? matchProduct(call.item, products).product : null;
@@ -193,9 +193,8 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
       return p && n !== null && Number.isInteger(n) ? found({ hi: T`शेल्फ पर ${hindiName(p)} ${n}। लिख दूं?`, show: `Shelf par ${p.name} ${n}. Likh doon?` }, {}, "stock", [], { do: "shelf_count", productId: p.id, pieces: n }, p.id) : none(tool, { hi: "कौन सा माल, और कितने?", show: "Kaun sa maal, aur kitne?" });
     }
     case "how_to": {
-      const all = GUIDE.map((g) => ({ id: g.id, label: g.title, text: `${g.ask}. ${g.show}` }));
-      const hit = (similar ? await similar(call.query ?? "", all) : all.map((n) => ({ n, s: closeness(call.query ?? "", n.text) })).filter((x) => x.s >= 0.6).sort((a, b) => b.s - a.s).map((x) => x.n))[0];
-      const g = GUIDE.find((x) => x.id === hit?.id);
+      const id = await guide?.(call.query ?? "");
+      const g = GUIDE.find((x) => x.id === id);
       return g ? found({ hi: g.hi, show: g.show }, { answer: g.show }, null, [{ id: `guide-${g.id}`, label: g.source ? `${g.title}: ${g.source}` : g.title }]) : none(tool);
     }
     case "automate": return call.job

@@ -31,7 +31,13 @@ const plain = (say: Line): Reply => ({ say, sources: [], panel: null, lit: null,
 
 export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Line | null; onOpen: (panel: Extract<Action, { do: "open" }>["panel"]) => void }) {
   const { voice, lang } = usePrefs();
-  const { speaking, say, quiet } = useSpeaker(voice === "silent");
+  const { speaking, say: ownVoice, quiet } = useSpeaker(voice === "silent");
+  /** The automation on now: how to answer its question, and how to stop it. */
+  const job = useRef<{ stopped: boolean; answer: ((yes: boolean) => void) | null } | null>(null);
+  /** While another voice is lent the mouth, our own stays quiet. */
+  const other = useRef<((line: Line, hold: boolean) => Promise<boolean>) | null>(null);
+  const lend = useCallback((mouth: ((line: Line, hold: boolean) => Promise<boolean>) | null) => { other.current = mouth; if (!mouth && job.current) job.current.stopped = true; }, []);
+  const say = useCallback((line: Line, hold = false) => (other.current ? other.current(line, hold) : ownVoice(line)), [ownVoice]);
   const [talk, setTalk] = useState<Talk | null>(null);
   const [pending, setPending] = useState<Write | null>(null);
   const [takeBack, setTakeBack] = useState<(() => boolean) | null>(null);
@@ -41,9 +47,7 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
   /** The words of someone else in the shop, shown as heard but not answered. */
   const [passed, setPassed] = useState(false);
   const [live, setLive] = useState<Live | null>(null);
-  /** The automation on now: how to answer its question, and how to stop it. */
-  const job = useRef<{ stopped: boolean; answer: ((yes: boolean) => void) | null } | null>(null);
-  const hold = useRef(false);
+  const holdRef = useRef(false);
   const past = useRef<Turn[]>([]);
   const openUntil = useRef(0);
   const working = useRef(false);
@@ -79,11 +83,11 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
         if (job.current !== me) return;
         setTalk({ q: "", reply: { ...plain(line), ...at } });
         const began = Date.now();
-        const heard = await say(line);
+        const heard = await say(line, true);
         // Without a voice the words still stay long enough to be read.
-        if (!heard && !me.stopped && !hold.current) await pause(Math.max(0, Math.min(3200, 900 + line.show.length * 22) - (Date.now() - began)));
+        if (!heard && !me.stopped && !holdRef.current) await pause(Math.max(0, Math.min(3200, 900 + line.show.length * 22) - (Date.now() - began)));
         // Someone is talking: wait for their words before going on.
-        for (let i = 0; i < 60 && hold.current && !me.stopped; i++) await pause(200);
+        for (let i = 0; i < 60 && holdRef.current && !me.stopped; i++) await pause(200);
       },
       confirm: (action) => new Promise<boolean>((done) => { setPending(action); me.answer = (yes) => { me.answer = null; setPending(null); done(yes); }; }),
       write: (action) => { const back = perform(action); if (back) undos.push(back); return !!back; },
@@ -134,7 +138,7 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
       const { action } = reply;
       if (action?.do === "run" || action?.do === "many") {
         past.current = [...past.current, { q: question, a: "" }].slice(-3);
-        void start_(action.do === "run" ? JOBS[action.job](action.supplier) : custom(action.calls, helpers.similar));
+        void start_(action.do === "run" ? JOBS[action.job](action.supplier) : custom(action.calls, helpers));
         return;
       }
       setLive(null);
@@ -148,7 +152,7 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
   const stopRef = useRef<() => void>(() => {});
   const onClip = useCallback(async (clip: Blob) => {
     setTalking(false);
-    if (working.current) { hold.current = false; return; }
+    if (working.current) { holdRef.current = false; return; }
     const open = !!job.current || Date.now() < openUntil.current || !!state.current.pending;
     if (open) setBusy(true);
     try {
@@ -158,10 +162,10 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
       setBusy(false);
       await hear(text, heard);
     } catch (e) { if (open) setMessage(e instanceof Error ? e.message : "Phir se boliye."); } finally {
-      hold.current = false; if (!working.current) setBusy(false); }
+      holdRef.current = false; if (!working.current) setBusy(false); }
   }, [hear]);
   // Talking over it always wins.
-  const onTalk = useCallback(() => { hold.current = true; quiet(); setTalking(true); }, [quiet]);
+  const onTalk = useCallback(() => { holdRef.current = true; quiet(); setTalking(true); }, [quiet]);
   const { on, start, stop, level } = useEars({ onClip: (c) => void onClip(c), onTalk, onError: setMessage, loudOnly: speaking });
   useEffect(() => { stopRef.current = () => { halt(); quiet(); stop(); }; }, [halt, quiet, stop]);
   useEffect(() => () => { if (job.current) job.current.stopped = true; }, []);
@@ -180,5 +184,5 @@ export function useMunshi({ shop, greeting, onOpen }: { shop: Shop; greeting: Li
   const speak = useCallback((line: Line) => void say(line), [say]);
 
   const mode: Mode = busy ? "thinking" : speaking ? "speaking" : !on ? "asleep" : talking ? "listening" : "waiting";
-  return { mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, live, runJob: start_, halt, clearLive: () => setLive(null) };
+  return { mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, live, lend, runJob: start_, halt, clearLive: () => setLive(null) };
 }

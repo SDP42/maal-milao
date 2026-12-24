@@ -1,12 +1,13 @@
 
 import { T } from "@/lib/i18n/say";
-import type { Run } from "@/lib/shop/book";
+import { dues, type Run } from "@/lib/shop/book";
 import { atRisk, expiring } from "@/lib/shop/expiry";
-import { margins } from "@/lib/shop/profit";
+import { margins, profit } from "@/lib/shop/profit";
 import { dayReport, reportText } from "@/lib/shop/report";
-import { accounts, dayOf, today } from "@/lib/shop/till";
+import { accounts, dayOf, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
-import { hindiName, outlook, runTool, type Note, type Shop } from "./tools";
+import type { Helpers } from "./run";
+import { hindiName, outlook, runTool, type Shop } from "./tools";
 import type { Write } from "./act";
 import { Call, WRITES, type JobId, type Panel } from "./types";
 
@@ -23,20 +24,25 @@ const look = (name: string, call: Record<string, unknown>, result?: (shop: Shop)
   name, run: async (shop) => { const f = await runTool(Call.parse(call), shop); return { say: f.say, result: result?.(shop) ?? f.say.show, panel: f.panel, lit: f.lit }; },
 });
 
+const count = (n: number, word: string) => (n ? `${n} ${word}` : "Koi nahi");
+const credit = (s: Shop) => rs(accounts(s.book).reduce((n, a) => n + Math.round(a.amount * 100), 0) / 100);
+const short = (s: Shop) => count(outlook(s).filter((o) => o.order > 0).length, "mangana hai");
+const risky = (s: Shop) => count(atRisk(expiring(s.book, s.products, s.model, s.now)).length, "bach sakta hai");
+
 const closeDay = (): Job => ({
   id: "close_day", name: "Dukaan band karo", about: "Bikri, cash, munafa, udhaar aur kal ka kaam",
   start: plain("ठीक है, दुकान बंद करने का काम शुरू करती हूं।", "Theek hai, dukaan band karne ka kaam shuru karti hoon."),
   steps: [
-    look("Aaj ki bikri jodna", { tool: "sales", period: "today" }),
+    look("Aaj ki bikri jodna", { tool: "sales", period: "today" }, (s) => rs(today(s.book, dayOf(s.now)).total)),
     { name: "Galla dekhna", run: ({ book, now }) => {
       const count = book.cash?.find((c) => dayOf(c.at) === dayOf(now));
       const gap = count ? Math.round((count.counted - count.expected) * 100) / 100 : 0;
       if (!count) { const { cash } = today(book, dayOf(now)); return { say: { hi: T`गल्ला अभी नहीं गिना गया। नकद बिक्री ${cash} रुपये लिखी है, गिनकर मिला लीजिए।`, show: `Galla abhi nahi gina gaya. Cash bikri ${rs(cash)} likhi hai, ginkar mila lijiye.` }, result: "Ginna baaki hai", panel: "cash" }; }
       return gap ? { say: { hi: T`गल्ले में ${Math.abs(gap)} रुपये का फ़र्क है।`, show: `Galle mein ${rs(Math.abs(gap))} ka farak hai.` }, result: `${rs(gap)} ka farak`, panel: "cash" } : { say: plain("गल्ला पूरा मिल गया।", "Galla poora mil gaya."), result: "Mil gaya", panel: "cash" };
     } },
-    look("Munafa nikaalna", { tool: "profit", period: "today" }),
-    look("Udhaar dekhna", { tool: "khata" }),
-    look("Kal ka order dekhna", { tool: "order_plan" }),
+    look("Munafa nikaalna", { tool: "profit", period: "today" }, (s) => { const p = profit(s.book, [dayOf(s.now)]); return p.covered ? rs(p.profit) : "Bikri nahi likhi"; }),
+    look("Udhaar dekhna", { tool: "khata" }, credit),
+    look("Kal ka order dekhna", { tool: "order_plan" }, short),
     { name: "Hisaab taiyar karna", run: (shop) => ({ say: plain("आज का हिसाब तैयार है। भेजना हो तो बटन दबाइए।", "Aaj ka hisaab taiyar hai. Bhejna ho toh button dabaiye."), result: "Taiyar", panel: "report", ready: [{ label: "Aaj ka hisaab", text: reportText(dayReport(shop)) }] }) },
   ],
 });
@@ -44,7 +50,7 @@ const closeDay = (): Job => ({
 const openDay = (): Job => ({
   id: "open_day", name: "Subah ki shuruaat", about: "Order, dena, shelf aur expiry ek baar mein",
   start: plain("नमस्ते, सुबह का काम देखती हूं।", "Namaste, subah ka kaam dekhti hoon."),
-  steps: [look("Grahak ke order dekhna", { tool: "customer_orders" }), look("Supplier ka dena dekhna", { tool: "dues" }), look("Shelf dekhna", { tool: "stock" }), look("Expiry dekhna", { tool: "expiry" }), look("Grahak ki baatein dekhna", { tool: "brief" })],
+  steps: [look("Grahak ke order dekhna", { tool: "customer_orders" }, (s) => count((s.orders ?? []).filter((o) => !s.book.closed?.includes(o.id)).length, "baaki")), look("Supplier ka dena dekhna", { tool: "dues" }, (s) => rs(dues(s.book).reduce((n, d) => n + Math.round(d.amount * 100), 0) / 100)), look("Shelf dekhna", { tool: "stock" }, (s) => count(stock(s.book, s.products).filter((x) => x.pieces < 10).length, "kam")), look("Expiry dekhna", { tool: "expiry" }, risky), look("Grahak ki baatein dekhna", { tool: "brief" })],
 });
 
 /** Who last brought each item, so every order goes to the right supplier. */
@@ -64,8 +70,8 @@ const restock = (): Job => ({
   id: "restock", name: "Order taiyar karo", about: "Shelf se supplier ke message tak",
   start: plain("ठीक है, इस हफ़्ते का ऑर्डर बनाती हूं।", "Theek hai, is hafte ka order banati hoon."),
   steps: [
-    look("Shelf dekhna", { tool: "stock" }),
-    look("Bikri ka andaaza lagana", { tool: "forecast" }),
+    look("Shelf dekhna", { tool: "stock" }, (s) => count(stock(s.book, s.products).filter((x) => x.pieces < 10).length, "kam")),
+    look("Bikri ka andaaza lagana", { tool: "forecast" }, short),
     { name: "Supplier aur rate dhoondhna", run: (shop) => {
       const all = orderBySupplier(shop); const known = all.filter((g) => g.supplier);
       if (!known.length) return { say: plain("इन चीज़ों का कोई पुराना बिल नहीं है।", "In cheezon ka koi purana bill nahi hai."), result: "Purana bill nahi hai", panel: "orders" };
@@ -86,7 +92,7 @@ const reminders = (): Job => ({
   id: "reminders", name: "Udhaar yaad dilao", about: "Purane udhaar ke narm message",
   start: plain("ठीक है, पुराना उधार देखती हूं।", "Theek hai, purana udhaar dekhti hoon."),
   steps: [
-    look("Khata dekhna", { tool: "khata" }),
+    look("Khata dekhna", { tool: "khata" }, credit),
     { name: "Purana udhaar chunna", run: (shop) => { const old = lateAccounts(shop); return old.length
       ? { say: { hi: T`${old.length} ग्राहक का उधार सात दिन से पुराना है।`, show: `${old.length} grahak ka udhaar saat din se purana hai.` }, result: old.map((a) => a.customer).join(", "), panel: "khata" }
       : { say: plain("सात दिन से पुराना कोई उधार नहीं है।", "Saat din se purana koi udhaar nahi hai."), result: "Koi nahi", panel: "khata" }; } },
@@ -108,10 +114,10 @@ export function clearPrice(shop: Shop) {
   return null;
 }
 const clearOld = (): Job => ({
-  id: "clear_old", name: "Purana maal bacho", about: "Expiry se pehle bechne ka daam",
+  id: "clear_old", name: "Purana maal bachao", about: "Expiry se pehle bechne ka daam",
   start: plain("ठीक है, देखती हूं कौन सा माल बच सकता है।", "Theek hai, dekhti hoon kaun sa maal bach sakta hai."),
   steps: [
-    look("Tareekh dekhna", { tool: "expiry" }),
+    look("Tareekh dekhna", { tool: "expiry" }, risky),
     { name: "Khareed bhaav dekhna", run: (shop) => { const c = clearPrice(shop); if (!c) return { say: plain("दाम घटाने लायक कुछ नहीं है।", "Daam ghatane layak kuch nahi hai."), result: "Kuch nahi", panel: "expiry" };
       const p = shop.products.find((x) => x.id === c.productId)!; return { say: { hi: T`${hindiName(p)} ${c.cost} में खरीदा था और ${c.was} में बिकता है।`, show: `${c.item} ${rs(c.cost)} mein khareeda tha aur ${rs(c.was)} mein bikta hai.` }, result: `${rs(c.cost)} → ${rs(c.was)}`, panel: "profit", lit: c.productId }; } },
     { name: "Naya daam rakhna", run: (shop) => { const c = clearPrice(shop); if (!c) return { say: plain("कोई दाम नहीं बदला।", "Koi daam nahi badla."), result: "Zaroorat nahi" };
@@ -133,10 +139,10 @@ export const JOBS: Record<JobId, (supplier: string | null) => Job> = { open_day:
 
 const CALLS: Partial<Record<string, string>> = { sell: "Bikri likhna", credit: "Khata likhna", finished: "Khatam likhna", shelf_count: "Shelf ginti likhna", note_expiry: "Tareekh likhna", order_plan: "Order dekhna", sales: "Bikri dekhna", khata: "Khata dekhna", dues: "Supplier ka dena dekhna", stock: "Shelf dekhna", forecast: "Bikri ka andaaza lagana", profit: "Munafa nikaalna", expiry: "Expiry dekhna", day_report: "Hisaab dekhna" };
 /** Several things asked in one breath: "Maggi khatam likho, phir Ramesh ka khata batao". Each write still waits for its own "haan". */
-export const custom = (calls: Call[], similar?: (q: string, n: Note[]) => Promise<Note[]>): Job => ({
+export const custom = (calls: Call[], help: Pick<Helpers, "similar" | "guide"> = {}): Job => ({
   id: "custom", name: "Aapka kaam", about: "", start: { hi: T`ठीक है, ${calls.length} काम एक एक करके करती हूं।`, show: `Theek hai, ${calls.length} kaam ek ek karke karti hoon.` },
   steps: calls.map((c) => ({ name: CALLS[c.tool] ?? "Dekhna", run: async (shop) => {
-    const f = await runTool(c, shop, similar);
+    const f = await runTool(c, shop, help.similar, help.guide);
     const a = f.action;
     const write = a && a.do !== "open" && a.do !== "run" && a.do !== "many" ? a : null;
     return { say: f.say, result: f.say.show, panel: f.panel, lit: f.lit, ask: write };
