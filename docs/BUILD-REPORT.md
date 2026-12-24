@@ -254,6 +254,9 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 
 ## 13. Decisions
 
+- **The sample bill has a saved reading.** Free AI limits can run out while someone is trying the app. If the live read fails, the bundled sample alone loads a saved reading, with a note on screen. A person's own photo never does this.
+- **The landing page leads with one job**, the delivery check. Everything else sits under "What else the shop can do". We found other apps that read purchase bills, and other voice assistants for shops. We found no kirana app that checks a spoken count against the bill, but we do not claim to be first.
+
 - **Sales write themselves.** At a busy counter, "haan" after every packet is too slow. The risk is a misheard sale, so only fully understood ones are written, the line is read back, and "wapas lo" removes the last one. Talk near the shop that sounds exactly like a sale could still be written.
 
 | Date and time | Decision | Reason |

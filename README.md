@@ -2,7 +2,7 @@
 
 > A kirana owner who takes deliveries alone struggles to check the supplier's bill while customers wait, which can cost them money on missing goods and quiet price rises.
 
-**Count it before you pay for it.** Count the goods aloud, photograph the bill, and hear what does not match. A voice assistant, Munshi, then keeps the rest of the shop's book.
+**Count it before you pay for it.** Other shop apps we looked at record the supplier's bill. This one checks it against what actually arrived, before the money goes. Count the goods aloud, photograph the bill, and hear what does not match. A voice assistant, Munshi, then keeps the rest of the shop's book.
 
 **Live app: https://maal-milao.vercel.app** (open [the delivery check](https://maal-milao.vercel.app/dukaan) or [Munshi](https://maal-milao.vercel.app/aaj); it starts with a sample shop, so no sign-up is needed)
 
@@ -14,6 +14,7 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 1. Tap **Sample ginti**, or press the mic and say "Surf 18, Maggi 40, Parle-G 24".
 2. Tap **Ginti poori**, then **Sample bill lagaiye**.
+   If the live AI is busy, this one sample uses a saved reading and says so. Your own photo is always read live.
 3. Two Surf packs are missing. The scale tilts and the app speaks.
 4. Correct a count by voice, or say "haan" to save.
 
@@ -67,7 +68,7 @@ No login is needed. The opening shop, its suppliers and its bills are sample dat
 
 | Step | What does it |
 |---|---|
-| Hearing and speaking | Sarvam. The phone itself cuts speech into sentences |
+| Hearing and speaking | Sarvam. When it is out of credit, as it is now, Gemini hears and the phone's own voice speaks. The phone itself cuts speech into sentences |
 | Common questions | A small text classifier trained on the phone. It answers only when it is sure |
 | Harder questions | Gemini chooses from fixed lookups over the shop's records, up to three rounds |
 | Setting up a shop | Plain rules on the phone, and Gemini for longer sentences. A figure nobody said is thrown away |
@@ -77,7 +78,7 @@ No login is needed. The opening shop, its suppliers and its bills are sample dat
 | What to order | Four forecasting models compete on past weeks, on the phone |
 | Every sum | Our own tested code, never a model |
 
-An answer is thrown away if it contains a figure that no lookup returned. Nothing is written without "haan".
+An answer is thrown away if it contains a figure that no lookup returned. A clear cash or UPI sale is written when it is said, and "wapas lo" removes it. Everything else waits for "haan".
 
 **Languages:** a picker with Hinglish, English and the 22 scheduled languages. Munshi hears all of them and speaks 11. The rest are shown as text. The translations are by machine and have not been read by native speakers.
 
