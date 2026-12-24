@@ -1,7 +1,7 @@
 // Keeps the screens on the device, so the app opens with no internet. Anything from /api is never kept.
 const CACHE = "maal-milao-v1";
 // Our own speech model is large, so it is kept apart and only fetched again when its version changes.
-const EARS = "maal-milao-ears-1";
+const EARS = "maal-milao-ears-2";
 const PAGES = ["/", "/aaj", "/dukaan", "/bahi", "/aage", "/dashboard", "/shuru"];
 
 /** Every script, style and font a file names, and the files those name in turn. Some screens load their code only when opened. */

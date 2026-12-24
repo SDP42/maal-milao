@@ -108,3 +108,9 @@ describe("delivery check", () => {
     expect(result.payable).toBeNull();
   });
 });
+
+it("finds a two-word name written as one", () => {
+  const shelf = ["Parle-G", "Parle Monaco", "Surf"].map((name) => ({ id: name, name, aliases: name === "Parle-G" ? ["पारले जी"] : [] })) as never;
+  expect(matchProduct("पारलेजी", shelf).product?.id).toBe("Parle-G");
+  expect(matchProduct("parleg", shelf).product?.id).toBe("Parle-G");
+});

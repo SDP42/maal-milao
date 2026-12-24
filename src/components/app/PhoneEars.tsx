@@ -5,7 +5,7 @@ import { useLang } from "@/lib/i18n/local";
 import { closeEars, earsOffered, earState, knows, onEarState, openEars } from "@/lib/speech/device";
 import { setPrefs, usePrefs } from "./prefs";
 
-const SAYS = { off: "Ek baar 25 MB aayega. Phir Hindi mein bina internet ke sunega.", loading: "Aa raha hai…", ready: "Tayyar. Ab internet ke bina bhi sunega.", failed: "Nahi aaya. Internet dekhkar phir se chalu kijiye." } as const;
+const SAYS = { off: "Ek baar 27 MB aayega. Phir Hindi mein bina internet ke sunega.", loading: "Aa raha hai…", ready: "Tayyar. Ab internet ke bina bhi sunega.", failed: "Nahi aaya. Internet dekhkar phir se chalu kijiye." } as const;
 
 /** Turns on our own trained model, which hears on this device. It knows only Hindi, so other languages do not see it. */
 export function PhoneEars() {

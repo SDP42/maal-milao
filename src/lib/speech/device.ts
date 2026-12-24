@@ -4,13 +4,13 @@ import { cutLong, RATE } from "@/lib/speech/vad";
 /** What our own model heard, on this device. `sure` is the average over the line, `low` its weakest piece, 0 to 1. */
 export interface Here { text: string; sure: number; low: number }
 /** Our model was trained on Hindi with English shop words, and nothing else. */
-const OPEN = false; // Opened once the final model is in public/ears.
+const OPEN = true;
 export const knows = (lang: LangId) => OPEN && (lang === "hinglish" || lang === "hi-IN");
 export type EarState = "off" | "loading" | "ready" | "failed";
 
-// Chosen on the tuning voices only. See training/README.md.
+// Chosen on the choosing sets only. See training/README.md.
 export const SURE = 0.96;
-export const LOW = 0.6;
+export const LOW = 0.7;
 /** Is this line clear enough to act on without a second opinion? */
 export const isSure = (h: Here) => !!h.text && h.sure >= SURE && h.low >= LOW;
 

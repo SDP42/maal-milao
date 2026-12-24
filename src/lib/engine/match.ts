@@ -36,6 +36,8 @@ function similar(a: string, b: string): number {
 export function closeness(text: string, name: string): number {
   const a = normalise(text);
   const b = normalise(name);
+  // Hearing writes "parleji" or "parle ji" as it likes.
+  if (a && a.replaceAll(" ", "") === b.replaceAll(" ", "")) return 1;
   const whole = similar(a, b);
   const left = a.split(" ");
   const right = b.split(" ");
