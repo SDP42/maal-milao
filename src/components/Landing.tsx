@@ -107,8 +107,8 @@ export default function Landing() {
 
       <section data-part className="scene end"><div>
         <h2>Shutter down, book settled.</h2>
-        <p>No sign-up. Use the sample delivery, or your own voice.</p>
-        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/aaj">Open the shop</Link></div>
+        <p>No sign-up. Try the sample shop, or say your shop’s name and what you sell. Your own book opens on your phone.</p>
+        <div className="acts"><Link className="btn light" href="/dukaan">Check a delivery</Link><Link className="btn ghost" href="/shuru">Set up your own shop</Link></div>
         <small>Built for Hack4Hack Code Clash 2026. The shop, suppliers, prices and complaints shown are samples.</small>
       </div></section>
     </main>

@@ -99,7 +99,7 @@ export default function Munshi() {
   const waiting = inbox.orders.filter((o) => !book.closed?.includes(o.id)).length;
   const earned = now ? profit(book, [dayOf(now)]) : null;
   tiles.splice(3, 0, { id: "requests", name: "Grahak ke order", now: waiting ? `${waiting} ${t("order taiyar karne hain")}` : t("Abhi khaali") });
-  tiles.splice(6, 0, { id: "profit", name: "Munafa", now: earned?.covered ? `${rs(earned.profit)} ${t("aaj")}` : t("Kis maal par kitna bachta hai") }, { id: "expiry", name: "Expiry", now: risk ? `${risk} ${t("cheez bach sakti hai")}` : t("Sab theek") });
+  tiles.splice(6, 0, { id: "profit", name: "Munafa", now: earned?.covered ? `${rs(earned.profit)} ${t("aaj")}` : t("Kis maal par kitna bachta hai") }, { id: "expiry", name: "Expiry", now: risk ? `${risk} ${t("cheez bach sakti hai")}` : t(book.expiry?.length ? "Sab theek" : "Tareekh nahi likhi") });
   tiles.push({ id: "report", name: "Aaj ka hisaab", now: t("Sunkar dukaan band karo") });
   const send = () => { const q = typed.trim(); if (q) { setTyped(""); void m.hear(q); } };
 

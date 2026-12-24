@@ -72,6 +72,7 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
     case "forecast":
     case "order_plan": {
       const all = outlook(shop);
+      if (!all.length && book.own && !shop.model) return none(tool, { hi: "अंदाज़े के लिए सात दिन की बिक्री चाहिए। तब तक नहीं बता सकती।", show: "Andaaze ke liye 7 din ki bikri chahiye. Tab tak nahi bata sakti." });
       if (!all.length) return none(tool);
       const src = [{ id: "forecast", label: "Bikri ka andaaza (sample)" }];
       if (product) {

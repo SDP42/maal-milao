@@ -6,9 +6,9 @@ import { useLang } from "@/lib/i18n/local";
 export interface Series { key: string; name: string; colour: string }
 export interface Column { label: string; full: string; values: number[] }
 const rs = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
-const short = (n: number, top: number) => (top >= 100_000 ? `₹${+(n / 100_000).toFixed(1)} L` : top >= 10_000 ? `₹${+(n / 1000).toFixed(1)}K` : rs(n));
+const short = (n: number, top: number) => (!n ? "₹0" : top >= 100_000 ? `₹${+(n / 100_000).toFixed(1)} L` : top >= 10_000 ? `₹${+(n / 1000).toFixed(1)}K` : rs(n));
 /** A round number just above the highest column. */
-function ceiling(max: number): number { const p = 10 ** Math.floor(Math.log10(Math.max(1, max))); return ([1, 2, 4, 5, 10].find((k) => k * p >= max) ?? 10) * p; }
+function ceiling(max: number): number { const p = 10 ** Math.floor(Math.log10(Math.max(1, max))); return ([1, 2, 4, 6, 8, 10].find((k) => k * p >= max) ?? 10) * p; }
 
 /** Stacked columns. Point, tap or use the arrow keys to read one; the same numbers are in the table below. */
 export function Columns({ title, series, columns }: { title: string; series: Series[]; columns: Column[] }) {
@@ -16,7 +16,7 @@ export function Columns({ title, series, columns }: { title: string; series: Ser
   const [on, setOn] = useState<number | null>(null);
   const sum = (c: Column) => c.values.reduce((a, b) => a + b, 0);
   const top = ceiling(Math.max(...columns.map(sum), 1));
-  const every = Math.ceil(columns.length / 8);
+  const every = Math.ceil(columns.length / 5);
   const key = (e: KeyboardEvent) => { const d = e.key === "ArrowRight" ? 1 : e.key === "ArrowLeft" ? -1 : 0; if (d) { e.preventDefault(); setOn((x) => Math.min(columns.length - 1, Math.max(0, (x ?? (d > 0 ? -1 : columns.length)) + d))); } };
   const c = on === null ? null : columns[on];
   return <figure className="chart">
