@@ -88,7 +88,7 @@ export default function Munshi() {
           <p className="fig-big" key={d?.total}>{rs(d?.total ?? 0)}</p>
           <dl className="three">{([["Cash", d?.cash], ["UPI", d?.upi], ["Udhaar", d?.khata]] as const).map(([name, v]) => <div key={name}><dt>{t(name)}</dt><dd>{rs(v ?? 0)}</dd></div>)}</dl>
         </Side>
-        <Side hot={hot === "khata"} title={t("Udhaar lena hai")} onOpen={() => setOpen("khata")}>
+        <Side hot={hot === "khata"} title={t("Grahakon se lena hai")} onOpen={() => setOpen("khata")}>
           <p className="fig-big" key={total(khata)}>{rs(total(khata))}</p>
           <ul className="mini">{khata.slice(0, 3).map((a) => <li key={a.customer}><span>{a.customer}</span><b>{rs(a.amount)}</b></li>)}</ul>
         </Side>

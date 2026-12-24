@@ -55,9 +55,10 @@ export default function Frame({ tab, over, children }: { tab: (typeof TABS)[numb
 
 /** A screen for someone who is not the owner. */
 export function Guest({ who, children }: { who: string; children: ReactNode }) {
+  const { t } = useLang();
   return (
     <main className="app guest">
-      <header className="bar"><span className="brand" lang="hi">माल मिलाओ</span><span className="who">{who}</span></header>
+      <header className="bar"><span className="brand" lang="hi">माल मिलाओ</span><Language /><span className="who">{t(who)}</span></header>
       <div className="view" />
       <section className="sheet">{children}</section>
     </main>

@@ -15,6 +15,7 @@ import { parseCount } from "@/lib/engine/count";
 import { matchProduct, normalise } from "@/lib/engine/match";
 import type { Bill, BillLine, CountLine } from "@/lib/engine/types";
 import { listen } from "@/components/voice/listen";
+import { useLang } from "@/lib/i18n/local";
 import { useSpeaker } from "@/components/voice/useSpeaker";
 import { useWorld } from "@/components/world/store";
 import { useFeedback } from "@/components/useFeedback";
@@ -55,6 +56,7 @@ export default function Dukaan() {
   const [note, setNote] = useState("");
   const [busy, setBusy] = useState<"" | "voice" | "bill">("");
   const { voice: persona } = usePrefs();
+  const { lang, t, show } = useLang();
   const inbox = useInbox();
   const [from, setFrom] = useState<string | null>(null);
   const [typed, setTyped] = useState("");
@@ -78,9 +80,9 @@ export default function Dukaan() {
 
   const save = () => {
     if (!result || !bill || result.payable === null || repeat || saved !== null) return;
-    if (!addDelivery(makeDelivery(bill, result, proof))) return setNote("Is phone par save nahi hua.");
+    if (!addDelivery(makeDelivery(bill, result, proof))) return setNote(t("Is phone par save nahi hua."));
     setSaved(result.payable);
-    void say({ hi: `लिख लिया। ${result.payable} रुपये।`, show: "" });
+    void say({ hi: "लिख दिया।", show: "Likh diya." });
   };
 
   const hear = (text: string) => {
@@ -88,7 +90,7 @@ export default function Dukaan() {
     setNote("");
     if (ready && YES.test(text) && !/\d/.test(text)) return save();
     const fresh = parseCount(text);
-    if (!fresh.length) return setNote("Ginti samajh nahi aayi. Aise boliye: Surf 18, Maggi 40.");
+    if (!fresh.length) return setNote(t("Ginti samajh nahi aayi. Aise boliye: Surf 18, Maggi 40."));
     // Saying an item again replaces its earlier number.
     const id = (l: CountLine) => matchProduct(l.spoken, products).product?.id ?? normalise(l.spoken);
     const next = [...counts];
@@ -104,7 +106,7 @@ export default function Dukaan() {
   const { recording, start, stop, level } = useRecorder(async (clip) => {
     setBusy("voice");
     try {
-      hear(await listen(clip));
+      hear(await listen(clip, lang));
     } catch (e) {
       setNote(e instanceof Error ? e.message : "Phir se boliye.");
     } finally { setBusy(""); }
@@ -125,7 +127,7 @@ export default function Dukaan() {
       setBill(body.bill);
       setSaved(null);
       if (countDone) announce(counts, body.bill);
-      else setNote("Bill padh liya. Pehle ginti poori kijiye, phir bill ke number dikhenge.");
+      else setNote(t("Bill padh liya. Pehle ginti poori kijiye, phir bill ke number dikhenge."));
     } catch (e) {
       setNote(e instanceof Error && e.message && e.message !== "Failed to fetch" ? e.message : "Photo nahi khuli. Phir se koshish kijiye.");
     } finally { setBusy(""); }
@@ -163,49 +165,49 @@ export default function Dukaan() {
 
   const over = (
     <>
-      <div className="tags" aria-hidden><span>Aapne gina</span><span>Bill mein likha</span></div>
-      {line && <div key={line.show} className="verdict" data-ok={!result!.findings.length || undefined} role="status"><strong lang="hi">{result!.findings.length ? "रुकिए" : "सब सही"}</strong><p>{line.show.replace(/^(Rukiye|Sab sahi hai)\.\s*/, "")}</p></div>}
+      <div className="tags" aria-hidden><span>{t("Aapne gina")}</span><span>{t("Bill mein likha")}</span></div>
+      {line && <div key={line.show} className="verdict" data-ok={!result!.findings.length || undefined} role="status"><strong>{t(result!.findings.length ? "Rukiye" : "Sab sahi")}</strong><p>{show(line).replace(/^(Rukiye|Sab sahi hai)\.\s*/, "")}</p></div>}
     </>
   );
 
   return (
     <Frame tab="/dukaan" over={over}>
-      <ol className="steps" aria-label="Steps">{["Gino", "Dikhao", "Suno", "Haan"].map((s, i) => <li key={s} aria-current={step === i + 1 ? "step" : undefined} data-done={step > i + 1 || undefined}>{s}</li>)}</ol>
-      {!ready && <h1>{countDone ? "Ab bill dikhaiye." : "Kya kya aaya? Bolkar giniye."}</h1>}
+      <ol className="steps" aria-label="Steps">{["Count", "Bill", "Farak", "Haan"].map((s, i) => <li key={s} aria-current={step === i + 1 ? "step" : undefined} data-done={step > i + 1 || undefined}>{t(s)}</li>)}</ol>
+      {!ready && <h1>{countDone ? t("Ab bill dikhaiye.") : t("Kya kya aaya? Bolkar giniye.")}</h1>}
       <div className="voice">
-        <Orb state={orb} level={level} onPress={press} label={ready ? "“Haan” boliye, ya ginti theek kijiye" : "Dabaiye aur giniye"} />
+        <Orb state={orb} level={level} onPress={press} label={ready ? t("“Haan” boliye, ya ginti theek kijiye") : t("Dabaiye aur giniye")} />
         {heard && <p className="heard">“{heard}”</p>}
-        {from && <p className="heard">{from} ki ginti</p>}
+        {from && <p className="heard">{t("Helper ki ginti")}: {from}</p>}
         {note && <p className="note" role="alert">{note}</p>}
         <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { quiet(); hear(typed); setTyped(""); } }}>
-          <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder="Ya likhiye: Surf 18, Maggi 40" aria-label="Type the count" />
-          <button className="btn quiet">Likho</button>
+          <input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`${t("Ya likhiye")}: Surf 18, Maggi 40`} aria-label="Type the count" />
+          <button className="btn quiet">{t("Likho")}</button>
         </form>
       </div>
 
-      {waiting.map((c) => <div className="row lift" key={c.id}><div><b>{c.body.name} ne gin liya</b><small>{c.body.lines.map((l) => `${l.spoken} ${l.quantity ?? "?"}`).join(", ")}</small></div><button type="button" className="btn quiet" onClick={() => { setCounts(c.body.lines); setFrom(c.body.name); setCountDone(true); if (bill) announce(c.body.lines, bill); }}>Yahi ginti lo</button></div>)}
+      {waiting.map((c) => <div className="row lift" key={c.id}><div><b>{t("Helper ki ginti")}: {c.body.name}</b><small>{c.body.lines.map((l) => `${l.spoken} ${l.quantity ?? "?"}`).join(", ")}</small></div><button type="button" className="btn quiet" onClick={() => { setCounts(c.body.lines); setFrom(c.body.name); setCountDone(true); if (bill) announce(c.body.lines, bill); }}>{t("Yahi ginti lo")}</button></div>)}
 
-      {!counts.length && !bill && <div className="row"><div><b>Pehli baar?</b><small>Sample maal se poora kaam dekhiye.</small></div><button type="button" className="btn quiet" onClick={() => hear(SAMPLE_COUNT)}>Sample ginti</button></div>}
+      {!counts.length && !bill && <div className="row"><div><b>{t("Pehli baar?")}</b><small>{t("Sample maal se poora kaam dekhiye.")}</small></div><button type="button" className="btn quiet" onClick={() => hear(SAMPLE_COUNT)}>{t("Sample ginti")}</button></div>}
 
       {counts.length > 0 && !ready && (
-        <section className="block"><h2>Aapki ginti</h2>
+        <section className="block"><h2>{t("Aapki ginti")}</h2>
           <ul className="count-list">{counts.map((l, i) => { const p = matchProduct(l.spoken, products).product; return (
             <li key={`${l.spoken}${i}`}><span>{p?.name ?? l.spoken}{l.unit === "case" && <small>box</small>}</span><NumberBox value={l.quantity} label={`Count of ${p?.name ?? l.spoken}`} onChange={(n) => setCount(i, n)} /><button type="button" className="x" aria-label={`Remove ${l.spoken}`} onClick={() => setCounts((c) => c.filter((_, k) => k !== i))}>×</button></li>
           ); })}</ul>
-          {!countDone ? <button type="button" className="btn main wide" onClick={finishCount}>Ginti poori</button> : <button type="button" className="btn quiet" onClick={() => setCountDone(false)}>Aur ginna hai</button>}
+          {!countDone ? <button type="button" className="btn main wide" onClick={finishCount}>{t("Ginti poori")}</button> : <button type="button" className="btn quiet" onClick={() => setCountDone(false)}>{t("Aur ginna hai")}</button>}
         </section>
       )}
 
       {(countDone || !counts.length) && !bill && (
         <section className="block">
-          <label className={`btn wide file ${countDone ? "main" : "quiet"}`}>{busy === "bill" ? "Bill padh rahi hoon" : "Bill ki photo lijiye"}<input type="file" accept="image/*" capture="environment" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void readBill(f); }} /></label>
-          <button type="button" className="link" disabled={!!busy} onClick={async () => { const r = await fetch("/samples/bill.jpg"); await readBill(await r.blob()); }}>Sample bill lagaiye</button>
+          <label className={`btn wide file ${countDone ? "main" : "quiet"}`}>{busy === "bill" ? t("Bill padh rahi hoon") : t("Bill ki photo lijiye")}<input type="file" accept="image/*" capture="environment" disabled={!!busy} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void readBill(f); }} /></label>
+          <button type="button" className="link" disabled={!!busy} onClick={async () => { const r = await fetch("/samples/bill.jpg"); await readBill(await r.blob()); }}>{t("Sample bill lagaiye")}</button>
         </section>
       )}
 
       {result && bill && (
         <section className="block result"><h2>{bill.supplier ?? "Supplier"} <small>{bill.number}</small></h2>
-          <table className="match"><thead><tr><th>Maal</th><th>Gina</th><th>Bill</th><th>Rate</th></tr></thead><tbody>
+          <table className="match"><thead><tr><th>{t("Maal")}</th><th>{t("Gina")}</th><th>{t("Bill")}</th><th>{t("Rate")}</th></tr></thead><tbody>
             {result.lines.map((l) => {
               const at = bill.lines.findIndex((b) => (l.product ? matchProduct(b.text, products).product?.id === l.product.id : b.text === l.item));
               const ci = counts.findIndex((c) => (l.product ? matchProduct(c.spoken, products).product?.id === l.product.id : c.spoken === l.item));
@@ -217,18 +219,18 @@ export default function Dukaan() {
               );
             })}
           </tbody></table>
-          {askBox.map((f) => <label key={f.productId} className="field inline">{f.item}: ek dabbe mein kitne?<NumberBox label={`Pieces in one box of ${f.item}`} value={products.find((p) => p.id === f.productId)?.packSize ?? null} onChange={(n) => setProducts((all) => all.map((p) => (p.id === f.productId ? { ...p, packSize: n || undefined } : p)))} /></label>)}
-          <dl className="sum"><div><dt>Bill</dt><dd>{rupee(result.billTotal)}</dd></div><div className="big"><dt>Jo maal aaya</dt><dd key={result.payable}>{rupee(result.payable)}</dd></div></dl>
-          {result.payable === null && <p className="note">Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.</p>}
-          {repeat && <p className="note">Yeh bill pehle se bahi mein hai. Do baar nahi likhungi.</p>}
-          {saved === null ? <button type="button" className="btn main wide" disabled={result.payable === null || repeat} onClick={save}>Haan, {rupee(result.payable)} likho</button> : <p className="saved">Likh liya, {rupee(saved)}. <Link href="/bahi">Bahi mein dekho</Link></p>}
-          {polite && <blockquote><p>“{polite.show}”</p><div className="acts"><button type="button" className="btn quiet" onClick={() => void say(polite)} disabled={persona === "silent"}>Bolkar sunao</button>{slipLink && <><Link className="btn quiet" href={slipLink} target="_blank">Parchi dekho</Link><button type="button" className="btn quiet" onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${polite.show}\n${location.origin}${slipLink}`)}`, "_blank", "noopener")}>WhatsApp par bhejo</button></>}</div></blockquote>}
-          {complaints.length > 0 && <div className="heard-from"><h3>Grahak ne kaha tha</h3>{complaints.map((f) => { const l = feedbackLine(f, products); return <div key={f.id}><p>“{f.text}”{f.sample && <small> sample</small>}</p><button type="button" className="link" disabled={persona === "silent"} onClick={() => void say(l)}>Supplier ko sunao</button></div>; })}</div>}
-          {photo && <details><summary>Bill ki photo</summary><Image src={photo} alt="The bill that was read" width={870} height={640} unoptimized /></details>}
+          {askBox.map((f) => <label key={f.productId} className="field inline">{f.item}: {t("Ek dabbe mein kitne?")}<NumberBox label={`Pieces in one box of ${f.item}`} value={products.find((p) => p.id === f.productId)?.packSize ?? null} onChange={(n) => setProducts((all) => all.map((p) => (p.id === f.productId ? { ...p, packSize: n || undefined } : p)))} /></label>)}
+          <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rupee(result.billTotal)}</dd></div><div className="big"><dt>{t("Jo maal aaya")}</dt><dd key={result.payable}>{rupee(result.payable)}</dd></div></dl>
+          {result.payable === null && <p className="note">{t("Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.")}</p>}
+          {repeat && <p className="note">{t("Yeh bill pehle se bahi mein hai. Do baar nahi likhungi.")}</p>}
+          {saved === null ? <button type="button" className="btn main wide" disabled={result.payable === null || repeat} onClick={save}>{t("Haan, likh do")}: {rupee(result.payable)}</button> : <p className="saved">{t("Likh diya.")} {rupee(saved)} <Link href="/bahi">{t("Bahi mein dekho")}</Link></p>}
+          {polite && <blockquote><p>“{show(polite)}”</p><div className="acts"><button type="button" className="btn quiet" onClick={() => void say(polite)} disabled={persona === "silent"}>{t("Bolkar sunao")}</button>{slipLink && <><Link className="btn quiet" href={slipLink} target="_blank">{t("Parchi dekho")}</Link><button type="button" className="btn quiet" onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${polite.show}\n${location.origin}${slipLink}`)}`, "_blank", "noopener")}>{t("WhatsApp par bhejo")}</button></>}</div></blockquote>}
+          {complaints.length > 0 && <div className="heard-from"><h3>{t("Grahak ne kaha tha")}</h3>{complaints.map((f) => { const l = feedbackLine(f, products); return <div key={f.id}><p>“{f.text}”{f.sample && <small> sample</small>}</p><button type="button" className="link" disabled={persona === "silent"} onClick={() => void say(l)}>{t("Supplier ko sunao")}</button></div>; })}</div>}
+          {photo && <details><summary>{t("Bill ki photo")}</summary><Image src={photo} alt="The bill that was read" width={870} height={640} unoptimized /></details>}
         </section>
       )}
-      {(counts.length > 0 || bill) && <button type="button" className="link" onClick={reset}>{saved === null ? "Shuru se" : "Nayi delivery"}</button>}
-      <p className="fine">Sample dukaan. Galti ho sakti hai, paise dene se pehle khud dekhiye. Aadhaar, bank details ya OTP na daalein.</p>
+      {(counts.length > 0 || bill) && <button type="button" className="link" onClick={reset}>{saved === null ? t("Shuru se") : t("Nayi delivery")}</button>}
+      <p className="fine">{t("Sample dukaan. Galti ho sakti hai, paise dene se pehle khud dekhiye. Aadhaar, bank details ya OTP na daalein.")}</p>
     </Frame>
   );
 }
