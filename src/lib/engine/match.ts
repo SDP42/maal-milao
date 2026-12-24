@@ -1,0 +1,72 @@
+import type { Product } from "./types";
+
+const DEVANAGARI: Record<string, string> = {
+  क: "k", ख: "kh", ग: "g", घ: "gh", च: "ch", छ: "chh", ज: "j", झ: "jh", ट: "t", ठ: "th", ड: "d", ढ: "dh", ण: "n",
+  त: "t", थ: "th", द: "d", ध: "dh", न: "n", प: "p", फ: "f", ब: "b", भ: "bh", म: "m", य: "y", र: "r", ल: "l", व: "v",
+  श: "sh", ष: "sh", स: "s", ह: "h", अ: "a", आ: "a", इ: "i", ई: "i", उ: "u", ऊ: "u", ए: "e", ऐ: "ai", ओ: "o", औ: "au",
+  "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ं": "n", "ँ": "n",
+  "्": "", "़": "", "ः": "", "ॉ": "o", "ॅ": "e",
+};
+
+export function normalise(text: string): string {
+  return [...text.toLowerCase()].map((c) => DEVANAGARI[c] ?? c).join("")
+    .replace(/[^a-z0-9]+/g, " ").trim();
+}
+
+function pairs(text: string): Map<string, number> {
+  const s = ` ${text} `;
+  const out = new Map<string, number>();
+  for (let i = 0; i < s.length - 1; i++) out.set(s.slice(i, i + 2), (out.get(s.slice(i, i + 2)) ?? 0) + 1);
+  return out;
+}
+
+function similar(a: string, b: string): number {
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  const x = pairs(a);
+  const y = pairs(b);
+  let same = 0;
+  let size = 0;
+  for (const [k, n] of x) { same += Math.min(n, y.get(k) ?? 0); size += n; }
+  for (const n of y.values()) size += n;
+  return (2 * same) / size;
+}
+
+function score(text: string, name: string): number {
+  const a = normalise(text);
+  const b = normalise(name);
+  const whole = similar(a, b);
+  const left = a.split(" ");
+  const right = b.split(" ");
+  const [few, many] = left.length <= right.length ? [left, right] : [right, left];
+  // Every word of the shorter name must find a partner in the longer one.
+  const cover = few.reduce((sum, w) => sum + Math.max(...many.map((m) => similar(w, m))), 0) / few.length;
+  return Math.max(whole, cover * 0.95);
+}
+
+export interface Match {
+  product: Product | null;
+  score: number;
+  /** Close candidates, when it is not safe to choose. */
+  choices: Product[];
+}
+
+const SURE = 0.72;
+const MARGIN = 0.08;
+
+/** Links a spoken or printed name to a product, or offers choices when unsure. */
+export function matchProduct(text: string, products: Product[]): Match {
+  const ranked = products
+    .map((product) => ({ product, score: Math.max(...[product.name, ...product.aliases].map((n) => score(text, n))) }))
+    .sort((a, b) => b.score - a.score);
+  const [best, second] = ranked;
+  if (!best || best.score < 0.5) return { product: null, score: best?.score ?? 0, choices: [] };
+  if (best.score >= SURE && (!second || best.score - second.score >= MARGIN)) {
+    return { product: best.product, score: best.score, choices: [] };
+  }
+  return {
+    product: null,
+    score: best.score,
+    choices: ranked.filter((r) => r.score >= 0.5 && best.score - r.score < 0.15).slice(0, 3).map((r) => r.product),
+  };
+}
