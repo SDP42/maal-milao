@@ -1,0 +1,23 @@
+# secrets
+.env*
+!.env.example
+# dependencies and builds
+node_modules/
+.next/
+out/
+build/
+coverage/
+next-env.d.ts
+*.tsbuildinfo
+.vercel
+.DS_Store
+npm-debug.log*
+# earlier idea files, kept on this computer only
+IDEATION*.md
+Toli-*.pdf
+Kaan-Mein-*.pdf
+Sahi-Bhav-*.pdf
+Maal-Milao-*.pdf
+Shop-Visit-Sheet.pdf
+# real supplier bills must never be published
+/private-bills/
