@@ -1,16 +1,20 @@
 import { matchProduct, closeness } from "@/lib/engine/match";
-import { J, N, T } from "@/lib/i18n/say";
+import { D, J, N, T } from "@/lib/i18n/say";
 import type { Product } from "@/lib/engine/types";
 import { daysLeft, orderSize, type Trained } from "@/lib/ml/forecast";
 import { answer, type Plan } from "@/lib/shop/ask";
 import type { Book } from "@/lib/shop/book";
 import { brief } from "@/lib/shop/brief";
+import { atRisk, expiring, toDate } from "@/lib/shop/expiry";
+import { margins, profit } from "@/lib/shop/profit";
+import { dayReport, reportLine } from "@/lib/shop/report";
+import type { CustomerOrder, Post } from "@/lib/shop/inbox";
 import type { Feedback, Kind } from "@/lib/shop/feedback";
 import { accounts, dayOf, saleTotal, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
 import type { Action, Call, Found, Panel, Source } from "./types";
 
-export interface Shop { book: Book; feedback: Feedback[]; products: Product[]; model: Trained | null; now: Date; waiting: number }
+export interface Shop { book: Book; feedback: Feedback[]; products: Product[]; model: Trained | null; now: Date; waiting: number; orders?: Post<CustomerOrder>[] }
 export interface Note { id: string; label: string; text: string }
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -113,6 +117,48 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
       const hits = similar ? await similar(query, all) : all.filter((n) => closeness(query, n.text) >= 0.6).slice(0, 4);
       if (!hits.length) return none(tool);
       return found({ hi: T`${hits.length} बात मिली। ${hits[0].text}`, show: `${hits.length} baat mili. ${hits[0].text}` }, hits, "customers", hits.map(({ id, label }) => ({ id, label })), null, null);
+    }
+    case "profit": {
+      const back = call.period === "week" ? [0, 1, 2, 3, 4, 5, 6] : [call.period === "yesterday" ? 1 : 0];
+      const p = profit(book, back.map((n) => dayOf(new Date(shop.now.getTime() - n * 86_400_000))), product?.id);
+      const m = margins(book, products);
+      const src = [{ id: "bills", label: "Supplier ke bill" }];
+      if (product && !call.period) {
+        const one = m.find((x) => x.productId === product.id);
+        if (!one) return none(tool, { hi: T`${hindiName(product)} का खरीद भाव किसी बिल में नहीं है।`, show: `${product.name} ka khareed bhaav kisi bill mein nahi hai.` });
+        return found({ hi: T`एक ${hindiName(product)} पर ${one.margin} रुपये बचते हैं। खरीद ${one.cost}, बिक्री ${one.price}।`, show: `Ek ${product.name} par ${rs(one.margin)} bachte hain. Khareed ${rs(one.cost)}, bikri ${rs(one.price)}.` }, one, "profit", src);
+      }
+      const label = call.period === "week" ? ["सात दिन में", "Saat din mein"] : call.period === "yesterday" ? ["कल", "Kal"] : ["आज", "Aaj"];
+      if (!p.covered) return found({ hi: T`${label[0]} मुनाफ़ा नहीं बता सकती, कोई बिक्री नहीं लिखी गई।`, show: `${label[1]} munafa nahi bata sakti, koi bikri nahi likhi gayi.` }, { profit: null }, "profit");
+      return found({ hi: T`${label[0]} माल पर ${p.profit} रुपये मुनाफ़ा हुआ।`, show: `${label[1]} maal par ${rs(p.profit)} munafa hua.${p.unknown.length ? ` ${p.unknown.join(", ")} ka bill nahi hai.` : ""}` }, { ...p, worst: m[0] ?? null }, "profit", src);
+    }
+    case "expiry": {
+      const all = expiring(book, products, shop.model, shop.now).filter((e) => !product || e.productId === product.id);
+      if (!all.length) return none(tool, product ? { hi: T`${hindiName(product)} की तारीख़ नहीं लिखी है।`, show: `${product.name} ki tareekh nahi likhi hai.` } : { hi: "किसी माल की तारीख़ नहीं लिखी है।", show: "Kisi maal ki tareekh nahi likhi hai." });
+      const e = (product ? null : atRisk(all)[0]) ?? all[0];
+      const name = hindiName(products.find((p) => p.id === e.productId)!);
+      const src = [{ id: `lot-${e.id}`, label: "Likhi hui tareekh" }];
+      if (e.days < 0) return found({ hi: T`${name} की तारीख़ निकल चुकी है। शेल्फ से हटा दीजिए।`, show: `${e.item} ki tareekh nikal chuki hai. Shelf se hata dijiye.` }, all, "expiry", src, null, e.productId);
+      return found(e.left && e.days <= 30
+        ? { hi: T`${name} की तारीख़ ${D(e.date)} है। अंदाज़ा है ${e.left} बच जाएंगे।`, show: `${e.item} ki tareekh ${e.date} hai. Andaaza hai ${e.left} bach jayenge.` }
+        : { hi: T`${name} की तारीख़ ${D(e.date)} है।`, show: `${e.item} ki tareekh ${e.date} hai.` }, all, "expiry", src, null, e.productId);
+    }
+    case "customer_orders": {
+      const open = (shop.orders ?? []).filter((o) => !book.closed?.includes(o.id));
+      if (!open.length) return found({ hi: "किसी ग्राहक का ऑर्डर बाकी नहीं है।", show: "Kisi grahak ka order baaki nahi hai." }, { orders: 0 }, "requests");
+      const first = open.at(-1)!;
+      return found({ hi: T`${open.length} ऑर्डर बाकी हैं। पहले ${first.body.name} का, ${first.body.lines.length} चीज़ें।`, show: `${open.length} order baaki hain. Pehle ${first.body.name} ka, ${first.body.lines.length} cheezein.` }, open.map((o) => o.body), "requests", open.slice(0, 3).map((o) => ({ id: o.id, label: `${o.body.name} ka order` })));
+    }
+    case "day_report": {
+      const r = dayReport(shop);
+      return found(reportLine(r, (item) => { const p = products.find((x) => x.name === item); return p ? hindiName(p) : item; }), r, "report", [{ id: `day-${r.day}`, label: "Aaj ki likhi hui entry" }]);
+    }
+    case "note_expiry": {
+      const p = product ?? (call.lines[0] ? matchProduct(call.lines[0].item, products).product : null);
+      const date = toDate(call.date);
+      if (!p || !date) return none(tool, { hi: "कौन सा माल, और कौन सी तारीख़?", show: "Kaun sa maal, aur kaun si tareekh?" });
+      const pieces = call.lines[0]?.pieces || null;
+      return found({ hi: T`${hindiName(p)} की तारीख़ ${D(date)}। लिख दूं?`, show: `${p.name} ki tareekh ${date}. Likh doon?` }, { date }, "expiry", [], { do: "note_expiry", productId: p.id, date, pieces }, p.id);
     }
     case "brief": {
       const line = brief(book, shop.feedback, shop.waiting, products, shop.now);

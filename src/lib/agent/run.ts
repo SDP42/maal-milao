@@ -26,7 +26,7 @@ export function isGrounded(line: Line, question: string, found: { facts: unknown
 export function offlineCall(question: string): Call | null {
   const q = question.toLowerCase();
   const has = (...w: string[]) => w.some((x) => q.includes(x));
-  const blank = { item: null, supplier: null, customer: null, query: null, period: null, amount: null, direction: null, pay: null, lines: [] };
+  const blank = { item: null, supplier: null, customer: null, query: null, period: null, amount: null, date: null, direction: null, pay: null, lines: [] };
   if (has("becha", "bech diya", "bika", "बेचा", "बिका") && /\d/.test(toLatinDigits(q))) {
     const lines = parseCount(q.replace(/becha|bech diya|bika|diya|cash|upi|बेचा|बिका|दिया/g, " ")).filter((l) => l.quantity !== null && l.unit !== "case").map((l) => ({ item: l.spoken, pieces: l.quantity! }));
     return Call.parse({ ...blank, tool: "sell", lines, pay: has("upi") ? "upi" : "cash" });
@@ -53,6 +53,8 @@ export function reflex(question: string, shop: Shop): Call | null {
   const item = question.split(/[\s,?।.!]+/).map((w) => (w.length > 2 ? matchProduct(w, shop.products).product : null)).find(Boolean)?.name ?? null;
   const call = (rest: Record<string, unknown>) => Call.parse({ tool: intent, ...rest });
   switch (intent) {
+    // "Profit on one Surf" asks about a piece, not about a day.
+    case "profit": if (item && !/aaj|kal|hafte|week|today|yesterday|आज|कल|हफ/i.test(question)) return call({ item }); return call({ item, period: /hafte|week|हफ/i.test(question) ? "week" : /(^|\s)(kal|yesterday|कल)(\s|$)/i.test(question) ? "yesterday" : "today" });
     case "dues": case "problems": {
       const supplier = named(question, [...new Set(shop.book.deliveries.map((d) => d.supplier))]);
       return supplier || EVERYONE.test(question) ? call({ supplier }) : null;
@@ -63,6 +65,7 @@ export function reflex(question: string, shop: Shop): Call | null {
     }
     case "last_rate": case "stock": case "forecast": return item ? call({ item }) : null;
     case "sales": return call({ item, period: /hafte|week|हफ्त|हफ़्त/i.test(question) ? "week" : /(^|\s)(kal|yesterday|कल)(\s|$)/i.test(question) ? "yesterday" : "today" });
+    case "expiry": return call({ item });
     default: return call({});
   }
 }

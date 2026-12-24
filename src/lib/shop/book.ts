@@ -31,7 +31,9 @@ export interface Credit { id: string; at: string; customer: string; amount: numb
 /** The last time someone counted this shelf. Stock is worked out from here. */
 export interface ShelfCount { productId: string; pieces: number; at: string }
 export interface CashCount { id: string; at: string; expected: number; counted: number }
-export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[] }
+/** A lot with a printed date. `pieces` is null when it covers everything on the shelf. */
+export interface Lot { id: string; productId: string; date: string; pieces: number | null; sample?: boolean }
+export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [
@@ -54,7 +56,8 @@ export const SAMPLE_BOOK: Book = {
     { id: "sample-k2", at: "2026-12-20T11:00:00.000Z", customer: "Ramesh", amount: -100, saleId: null, sample: true },
     { id: "sample-k3", at: "2026-12-21T13:20:00.000Z", customer: "Sunita", amount: 156, saleId: null, sample: true },
   ],
-  sales: [], cash: [],
+  sales: [], cash: [], closed: [],
+  expiry: [{ id: "sample-e1", productId: "parle", date: "2026-12-29", pieces: null, sample: true }, { id: "sample-e2", productId: "lifebuoy", date: "2027-09-30", pieces: null, sample: true }],
 };
 
 const paise = (n: number) => Math.round(n * 100);

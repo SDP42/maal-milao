@@ -1,8 +1,8 @@
 import { z } from "zod";
 import type { Line } from "@/lib/speech/lines";
 
-export const READS = ["dues", "last_rate", "last_delivery", "problems", "stock", "forecast", "order_plan", "sales", "khata", "search_notes", "brief"] as const;
-export const WRITES = ["sell", "credit", "finished", "shelf_count"] as const;
+export const READS = ["dues", "last_rate", "last_delivery", "problems", "stock", "forecast", "order_plan", "sales", "khata", "search_notes", "brief", "profit", "expiry", "customer_orders", "day_report"] as const;
+export const WRITES = ["sell", "credit", "finished", "shelf_count", "note_expiry"] as const;
 export const OPENS = ["new_delivery", "count_cash", "call_supplier", "show_customers"] as const;
 export const TOOLS = [...READS, ...WRITES, ...OPENS] as const;
 export type Tool = (typeof TOOLS)[number];
@@ -12,6 +12,7 @@ export const Call = z.object({
   tool: z.enum(TOOLS), item: text, supplier: text, customer: text, query: text,
   period: z.enum(["today", "yesterday", "week"]).nullish().transform((v) => v ?? null),
   amount: z.number().min(0).max(1_000_000).nullish().transform((v) => v ?? null),
+  date: z.string().max(10).nullish().transform((v) => v || null),
   direction: z.enum(["took", "paid"]).nullish().transform((v) => v ?? null),
   pay: z.enum(["cash", "upi", "khata"]).nullish().transform((v) => v ?? null),
   lines: z.array(z.object({ item: z.string().max(80), pieces: z.number().min(0).max(10_000) })).max(12).nullish().transform((v) => v ?? []),
@@ -33,12 +34,13 @@ export type Step = z.infer<typeof Step>;
 
 export interface Source { id: string; label: string }
 /** The part of the shop an answer is about, so the screen can turn to it. */
-export type Panel = "sales" | "khata" | "stock" | "dues" | "orders" | "customers" | "cash" | "call" | "suppliers";
+export type Panel = "sales" | "khata" | "stock" | "dues" | "orders" | "customers" | "cash" | "call" | "suppliers" | "profit" | "expiry" | "requests" | "report";
 export type Action =
   | { do: "sell"; lines: { productId: string; item: string; pieces: number; price: number }[]; pay: "cash" | "upi" | "khata"; customer: string | null; total: number }
   | { do: "credit"; customer: string; amount: number }
   | { do: "finished"; productId: string }
   | { do: "shelf_count"; productId: string; pieces: number }
+  | { do: "note_expiry"; productId: string; date: string; pieces: number | null }
   | { do: "open"; panel: Panel | "delivery" };
 
 export interface Found { tool: Tool; say: Line; facts: unknown; sources: Source[]; panel: Panel | null; lit: string | null; action: Action | null }

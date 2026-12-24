@@ -2,10 +2,10 @@ import { z } from "zod";
 import { addPost, listPosts } from "@/lib/server/inbox";
 import { fail, tooMany } from "@/lib/server/limit";
 import { shopCode } from "@/lib/shop/feedback";
-import { HelperCount, SlipReply } from "@/lib/shop/inbox";
+import { CustomerOrder, HelperCount, SlipReply } from "@/lib/shop/inbox";
 
 const code = z.string().regex(/^[0-9a-f]{20}$/);
-const New = z.discriminatedUnion("kind", [z.object({ kind: z.literal("count"), code, body: HelperCount }), z.object({ kind: z.literal("slip"), code, body: SlipReply })]);
+const New = z.discriminatedUnion("kind", [z.object({ kind: z.literal("count"), code, body: HelperCount }), z.object({ kind: z.literal("slip"), code, body: SlipReply }), z.object({ kind: z.literal("order"), code, body: CustomerOrder })]);
 
 export async function POST(request: Request) {
   if (tooMany(request, "inbox", 8)) return fail("Thoda rukiye, phir bhejiye.", 429);
@@ -20,13 +20,13 @@ export async function POST(request: Request) {
   }
 }
 
-/** Only the owner's phone holds the key that opens these two boxes. */
+/** Only the owner's phone holds the key that opens these boxes. */
 export async function GET(request: Request) {
   const key = request.headers.get("x-shop-key");
   if (!key || key.length < 40 || key.length > 100) return fail("Shop key is missing.", 401);
   try {
-    const [counts, replies] = await Promise.all([listPosts(await shopCode(key, "count")), listPosts(await shopCode(key, "slip"))]);
-    return Response.json({ counts: counts.filter((p) => HelperCount.safeParse(p.body).success), replies: replies.filter((p) => SlipReply.safeParse(p.body).success) });
+    const [counts, replies, orders] = await Promise.all([listPosts(await shopCode(key, "count")), listPosts(await shopCode(key, "slip")), listPosts(await shopCode(key))]);
+    return Response.json({ counts: counts.filter((p) => HelperCount.safeParse(p.body).success), replies: replies.filter((p) => SlipReply.safeParse(p.body).success), orders: orders.filter((p) => CustomerOrder.safeParse(p.body).success) });
   } catch (error) {
     console.error("inbox", error);
     return fail("Could not load the inbox.", 502);

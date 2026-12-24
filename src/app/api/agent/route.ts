@@ -18,7 +18,7 @@ const schema = {
     kind: { type: "STRING", enum: ["calls", "answer", "ignore"] },
     calls: { type: "ARRAY", nullable: true, items: { type: "OBJECT", required: ["tool"], properties: {
       tool: { type: "STRING", enum: [...TOOLS] }, item: str, supplier: str, customer: str, query: str,
-      period: { type: "STRING", enum: ["today", "yesterday", "week"], nullable: true }, amount: { type: "NUMBER", nullable: true },
+      period: { type: "STRING", enum: ["today", "yesterday", "week"], nullable: true }, amount: { type: "NUMBER", nullable: true }, date: str,
       direction: { type: "STRING", enum: ["took", "paid"], nullable: true }, pay: { type: "STRING", enum: ["cash", "upi", "khata"], nullable: true },
       lines: { type: "ARRAY", nullable: true, items: { type: "OBJECT", required: ["item", "pieces"], properties: { item: { type: "STRING" }, pieces: { type: "NUMBER" } } } },
     } } },
@@ -31,9 +31,9 @@ Reply with kind "calls" to look things up, "answer" when the results below are e
 Lookups:
 dues: money the shop owes a supplier (supplier). last_rate: buying price of an item (item, supplier). last_delivery: when goods came (item, supplier). problems: past deliveries that were short or wrong (supplier).
 stock: pieces on record now (item). forecast: when an item will run out (item). order_plan: what and how much to order this week (item). sales: sales written down (period, item). khata: credit customers owe the shop (customer).
-search_notes: search customer complaints and bill problems by meaning (query). brief: summary of the day.
+search_notes: search customer complaints and bill problems by meaning (query). brief: what needs doing now. profit: money earned on goods (period, or item for one piece). expiry: goods whose date is near (item). customer_orders: orders customers sent. day_report: the full account of today.
 Changes, which are only proposed and then confirmed by the owner:
-sell: goods sold now (lines, pay, customer when it goes on credit). credit: a customer took credit without naming goods, or paid some back (customer, amount, direction took or paid). finished: an item has run out (item). shelf_count: the owner counted a shelf (item, amount).
+sell: goods sold now (lines, pay, customer when it goes on credit). credit: a customer took credit without naming goods, or paid some back (customer, amount, direction took or paid). finished: an item has run out (item). shelf_count: the owner counted a shelf (item, amount). note_expiry: the owner says the date printed on goods (item, date as YYYY-MM-DD, or YYYY-MM when only a month is said).
 Screens: new_delivery: goods have arrived and must be counted. count_cash: count the cash drawer. call_supplier: phone a supplier. show_customers: customer messages.
 Rules:
 - Never state a figure that is not in the results. Never answer from general knowledge. If no lookup fits, return "answer" with empty text.
@@ -48,6 +48,6 @@ export async function POST(request: Request) {
   if (!body.success || JSON.stringify(body.data.found).length > 9000) return fail("Sawaal nahi mila.", 400);
   const { question, past, found, lang } = body.data;
   const language = LANGS.find((l) => l[0] === lang)![2];
-  const step = await askJson("agent", [{ text: `${RULES}\nItems sold: ${PRODUCTS.map((p) => p.name).join(", ")}\nEarlier turns: ${JSON.stringify(past)}\nResults so far: ${JSON.stringify(found)}${lang === "hinglish" || lang === "hi-IN" ? "" : `\nAn answer also has "own": the same sentences in simple spoken ${language}, in its usual script, with figures as 0-9 digits and product names in Latin letters.`}\nOwner's words: ${JSON.stringify(question)}` }], schema, (v) => Step.safeParse(v).data ?? null, 9_000);
+  const step = await askJson("agent", [{ text: `${RULES}\nItems sold: ${PRODUCTS.map((p) => p.name).join(", ")}\nToday: ${new Date(Date.now() + 5.5 * 3_600_000).toISOString().slice(0, 10)}\nEarlier turns: ${JSON.stringify(past)}\nResults so far: ${JSON.stringify(found)}${lang === "hinglish" || lang === "hi-IN" ? "" : `\nAn answer also has "own": the same sentences in simple spoken ${language}, in its usual script, with figures as 0-9 digits and product names in Latin letters.`}\nOwner's words: ${JSON.stringify(question)}` }], schema, (v) => Step.safeParse(v).data ?? null, 9_000);
   return step ? Response.json({ step: step.value, ms: step.ms }) : fail("The assistant is slow.", 502);
 }
