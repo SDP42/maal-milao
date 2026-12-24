@@ -1760,5 +1760,811 @@
  },
  "ElevenLabs abhi nahi mila. Munshi ka apna mic dabaiye.": {
   "en": "ElevenLabs is not available now. Press Munshi's own microphone."
+ },
+ "Aage kya hoga, kya karein": {
+  "en": "What is coming, and what to do"
+ },
+ "Kya dekhna hai?": {
+  "en": "What do you want to see?"
+ },
+ "Andaaza": {
+  "en": "Estimate"
+ },
+ "Bahi se": {
+  "en": "From your book"
+ },
+ "Munshi kare": {
+  "en": "Let Munshi do it"
+ },
+ "Dekho": {
+  "en": "See"
+ },
+ "Poora kaam Munshi se karwaiye": {
+  "en": "Let Munshi do the whole job"
+ },
+ "Har salah aapki bahi aur bikri ke andaaze se bani hai. Karna ya na karna aapka faisla hai.": {
+  "en": "Every suggestion comes from your own book and the sales estimate. Doing it or not is your decision."
+ },
+ "Yeh namoona dukaan hai.": {
+  "en": "This is a sample shop."
+ },
+ "isme tyohaar ki badhat": {
+  "en": "of this, extra from festivals"
+ },
+ "Agle 30 din ki bikri ka andaaza": {
+  "en": "Estimated sales for the next 30 days"
+ },
+ "Tyohaar par kitna zyada maanein?": {
+  "en": "How much more should we plan for on festivals?"
+ },
+ "Aapka rajya": {
+  "en": "Your state"
+ },
+ "Poora Bharat": {
+  "en": "All India"
+ },
+ "Aapke grahak kaun se tyohaar manate hain?": {
+  "en": "Which festivals do your customers celebrate?"
+ },
+ "Aapki purani bikri se seekha": {
+  "en": "Learned from your past sales"
+ },
+ "Badhat aapki maani hui hai, kisi ne napi nahi. Har tyohaar ke baad app aapki asli bikri se ise sudharti hai.": {
+  "en": "The increase is your own assumption, nobody has measured it. After each festival the app corrects it from your real sales."
+ },
+ "abhi chal raha hai": {
+  "en": "going on now"
+ },
+ "chaand par nirbhar": {
+  "en": "depends on the moon"
+ },
+ "cheez mangaiye": {
+  "en": "items to order"
+ },
+ "Yeh lamba mausam hai. Roz ka andaaza ise apne aap pakadta hai.": {
+  "en": "This is a long season. The daily estimate already follows it."
+ },
+ "Hai": {
+  "en": "In stock"
+ },
+ "Bikega": {
+  "en": "Will sell"
+ },
+ "Mangaiye": {
+  "en": "Order"
+ },
+ "Aaj hi order kijiye": {
+  "en": "Order today"
+ },
+ "Order ki aakhri tareekh": {
+  "en": "Last date to order"
+ },
+ "Aapki list ka koi maal is din khaas nahi badhta.": {
+  "en": "Nothing on your list sells much more on this day."
+ },
+ "Log yeh bhi khareedte hain, par aapki list mein nahi hai": {
+  "en": "People also buy these, but they are not on your list"
+ },
+ "Yeh kam bik sakta hai": {
+  "en": "These may sell less"
+ },
+ "Tareekh kahan se aayi": {
+  "en": "Where this date comes from"
+ },
+ "Agle do mahine mein kuch nahi likha hai.": {
+  "en": "Nothing is listed for the next two months."
+ },
+ "Mausam jaise shaadi ya barsaat sirf yaad dilane ke liye hain.": {
+  "en": "Seasons such as weddings or rain are shown only as a reminder."
+ },
+ "Is saamaan ka khareed bill nahi hai, isliye nahi bata sakte.": {
+  "en": "There is no buying bill for this item, so we cannot say."
+ },
+ "Haan, le sakte hain": {
+  "en": "Yes, you can take it"
+ },
+ "Itna mat lijiye": {
+  "en": "Do not take this much"
+ },
+ "Ek piece asal mein": {
+  "en": "One piece really"
+ },
+ "ka padega": {
+  "en": "is what it will cost"
+ },
+ "bachega": {
+  "en": "will be saved"
+ },
+ "Sab bikne mein": {
+  "en": "To sell all of it"
+ },
+ "din lagenge": {
+  "en": "days will be needed"
+ },
+ "Ek mahine mein bikne layak": {
+  "en": "Can be sold in one month"
+ },
+ "Ek mahine mein bik jaye toh haan. Purana shelf ka maal bhi gina hai.": {
+  "en": "Yes if it sells within a month. Stock already on the shelf is counted too."
+ },
+ "tareekh se pehle nahi bikenge": {
+  "en": "will not sell before the date"
+ },
+ "Claim likho": {
+  "en": "Write the claim"
+ },
+ "keh diya, milna baaki": {
+  "en": "asked, still to come"
+ },
+ "abhi kehna hai": {
+  "en": "still to ask"
+ },
+ "Keh diya": {
+  "en": "Asked"
+ },
+ "Kya hua?": {
+  "en": "What happened?"
+ },
+ "Piece": {
+  "en": "Pieces"
+ },
+ "Scheme, jaise 10 par 1": {
+  "en": "Offer, such as 1 free on 10"
+ },
+ "Tareekh": {
+  "en": "Date"
+ },
+ "Agli delivery ki taiyari mein Munshi yeh claim yaad dilayegi. Supplier maane ya na maane, yeh uska niyam hai.": {
+  "en": "Munshi will remind you of this claim before the next delivery. Whether the supplier agrees is up to their rules."
+ },
+ "Bahi mein": {
+  "en": "In the book"
+ },
+ "din pehle gina": {
+  "en": "days since counted"
+ },
+ "Shelf par kitne?": {
+  "en": "How many on the shelf?"
+ },
+ "Aaj sab gina hua hai.": {
+  "en": "Everything is counted today."
+ },
+ "30 din mein hisaab se kam": {
+  "en": "Less than the book in 30 days"
+ },
+ "Kam nikalna bikri likhna bhoolne se bhi ho sakta hai. App kisi ka naam nahi leti.": {
+  "en": "A shortage can also come from a sale nobody wrote down. The app never names anyone."
+ },
+ "Abhi ka daam": {
+  "en": "Price now"
+ },
+ "ek par bachat": {
+  "en": "earned on one"
+ },
+ "Ek par bachat": {
+  "en": "Earned on one"
+ },
+ "Bikri itni ghate tab tak bhi fayda hai": {
+  "en": "You still gain if sales fall by up to"
+ },
+ "Isse zyada ghati toh nuksaan.": {
+  "en": "If they fall more, you lose."
+ },
+ "Abhi ke daam se zyada likhiye.": {
+  "en": "Enter more than the price now."
+ },
+ "Packet par chhape MRP se upar bechna mana hai.": {
+  "en": "Selling above the printed MRP is not allowed."
+ },
+ "Pichhle dinon mein kitne bike?": {
+  "en": "How many sold on the past days?"
+ },
+ "Kal": {
+  "en": "Tomorrow"
+ },
+ "lijiye": {
+  "en": "please take"
+ },
+ "Roz ka ausat": {
+  "en": "Daily average"
+ },
+ "sabse zyada": {
+  "en": "the most"
+ },
+ "Ek bachne ka nuksaan aur ek kam padne ka nuksaan tolkar yeh nikla hai.": {
+  "en": "This weighs the loss of one left over against the loss of one too few."
+ },
+ "Kam se kam 4 din ki bikri aur sahi daam likhiye.": {
+  "en": "Enter at least 4 days of sales and correct prices."
+ },
+ "Jis din jaldi khatam ho gaya tha, us din zyada bik sakta tha.": {
+  "en": "On a day it ran out early, more could have been sold."
+ },
+ "Yeh ank udaharan hain, apne likhiye.": {
+  "en": "These numbers are examples, enter your own."
+ },
+ "Har gram mehenga hua": {
+  "en": "Each gram became dearer by"
+ },
+ "Gram": {
+  "en": "Grams"
+ },
+ "Pichhli baar": {
+  "en": "Last time"
+ },
+ "Naya maal aaye toh packet ka wazan aur MRP likhiye. Agli baar app milayegi.": {
+  "en": "When new stock comes, note the packet weight and MRP. The app will compare it next time."
+ },
+ "Fridge mein kya hai?": {
+  "en": "What is in the fridge?"
+ },
+ "Pehle ise becho ya baraf par rakho. Khatre mein": {
+  "en": "Sell this first or keep it on ice. At risk"
+ },
+ "App yeh nahi batati ki khaana surakshit hai ya nahi. Shak ho toh mat bechiye.": {
+  "en": "The app does not say whether food is safe. If in doubt, do not sell it."
+ },
+ "Din": {
+  "en": "Days"
+ },
+ "Laga paisa": {
+  "en": "Money tied up"
+ },
+ "45 din se zyada ka maal laal dikhta hai. Use abhi mat mangaiye.": {
+  "en": "More than 45 days of stock is shown in red. Do not order it now."
+ },
+ "Haath mein paisa": {
+  "en": "Money in hand"
+ },
+ "aayega": {
+  "en": "will come in"
+ },
+ "jayega": {
+  "en": "will go out"
+ },
+ "Sabse kam wala din": {
+  "en": "The lowest day"
+ },
+ "Aayega": {
+  "en": "Coming in"
+ },
+ "Jayega": {
+  "en": "Going out"
+ },
+ "Bachega": {
+  "en": "Left over"
+ },
+ "ko paisa kam padega. Itna chahiye hoga": {
+  "en": "money will run short. You will need"
+ },
+ "Paisa poora padega. Sabse kam": {
+  "en": "The money will last. Lowest"
+ },
+ "Khatam hua maal pichhle rate par dobara khareedna maana hai. Udhaar ki bikri ismein nahi hai.": {
+  "en": "It assumes finished stock is bought again at the last rate. Credit sales are not included."
+ },
+ "Nakad aur UPI ka hissa": {
+  "en": "Share paid by cash and UPI"
+ },
+ "Haath ka paisa likhiye, phir agle 14 din dikhenge.": {
+  "en": "Enter the money in hand to see the next 14 days."
+ },
+ "Lagega": {
+  "en": "Cost"
+ },
+ "Kamai": {
+  "en": "Earnings"
+ },
+ "Is paise mein nahi aaya": {
+  "en": "Did not fit in this money"
+ },
+ "Is paise mein 10 din ke liye kuch lena zaroori nahi hai.": {
+  "en": "Nothing needs buying for the next 10 days with this money."
+ },
+ "Har tarah ka milaap dekhkar sabse zyada kamai wala chuna hai. Sirf poore dibbe, aur 10 din mein jitna bik sake.": {
+  "en": "Every mix was compared and the one that earns most was chosen. Only full boxes, and only what can sell in 10 days."
+ },
+ "haath ke paise se ho jayega": {
+  "en": "covered by money in hand"
+ },
+ "abhi paisa kam hai": {
+  "en": "not enough money yet"
+ },
+ "Kisi supplier ka kuch baaki nahi hai.": {
+  "en": "Nothing is owed to any supplier."
+ },
+ "Paisa aa gaya": {
+  "en": "Money received"
+ },
+ "Sab aa gaye": {
+  "en": "All received"
+ },
+ "Sab UPI bikri pakki hai.": {
+  "en": "All UPI sales are confirmed."
+ },
+ "Grahak ka screenshot saboot nahi hai. Sound box suniye ya apni bank app dekhiye.": {
+  "en": "A customer's screenshot is not proof. Listen to the sound box or check your bank app."
+ },
+ "Wapas kiya": {
+  "en": "Paid back"
+ },
+ "Kisi grahak par udhaar nahi hai.": {
+  "en": "No customer owes you credit."
+ },
+ "Niyam: 30 din se purana ho toh ruko. 7 din se purana aur aadhe se kam wapas aaya ho toh dhyaan rakho. Yeh sirf aapki bahi hai, kisi se baanti nahi jati.": {
+  "en": "The rule: stop if it is older than 30 days. Be careful if it is older than 7 days and less than half came back. This is only your book and is shared with nobody."
+ },
+ "Pehle har": {
+  "en": "Used to come every"
+ },
+ "din mein aate the, ab": {
+  "en": "days, but now"
+ },
+ "din ho gaye": {
+  "en": "days have passed"
+ },
+ "Aksar": {
+  "en": "Often"
+ },
+ "Sab purane grahak aa rahe hain.": {
+  "en": "All your regular customers are still coming."
+ },
+ "Sirf naam likhe hue grahak. Message aap padhkar khud bhejte hain.": {
+  "en": "Only customers whose names are written. You read the message and send it yourself."
+ },
+ "Record utaaro": {
+  "en": "Download the record"
+ },
+ "Yeh aapki likhi entry hai, credit score nahi. Loan dena bank ka faisla hai.": {
+  "en": "These are your own entries, not a credit score. Giving a loan is the bank's decision."
+ },
+ "din baaki": {
+  "en": "days left"
+ },
+ "Kaunsa kaagaz?": {
+  "en": "Which paper?"
+ },
+ "Aakhri tareekh": {
+  "en": "Last date"
+ },
+ "Sirf naam aur tareekh likhiye. Licence ka number mat likhiye. 30 din pehle app yaad dilayegi.": {
+  "en": "Write only the name and date, not the licence number. The app reminds you 30 days before."
+ },
+ "Aaj kya karein": {
+  "en": "What to do today"
+ },
+ "tyohaar ka calendar": {
+  "en": "festival calendar"
+ },
+ "aage ka paisa": {
+  "en": "money ahead"
+ },
+ "claim": {
+  "en": "claim"
+ },
+ "Aage": {
+  "en": "Ahead"
+ },
+ "Purane claim dekhna": {
+  "en": "Checking old claims"
+ },
+ "Tyohaar ki taiyari": {
+  "en": "Festival preparation"
+ },
+ "Calendar se supplier ke message tak": {
+  "en": "From the calendar to the supplier message"
+ },
+ "Tyohaar dekhna": {
+  "en": "Checking festivals"
+ },
+ "Zyada kitna bikega, jodna": {
+  "en": "Adding up the extra sales"
+ },
+ "Jo dukaan mein nahi hai": {
+  "en": "What the shop does not keep"
+ },
+ "Paise ka plan": {
+  "en": "Money plan"
+ },
+ "Do hafte ka paisa, kise pehle dena hai": {
+  "en": "Two weeks of money, whom to pay first"
+ },
+ "Do hafte ka paisa dekhna": {
+  "en": "Checking two weeks of money"
+ },
+ "Haath ka paisa likhiye": {
+  "en": "Enter the money in hand"
+ },
+ "Poora padega": {
+  "en": "Will be enough"
+ },
+ "Dheema maal dekhna": {
+  "en": "Checking slow stock"
+ },
+ "Udhaar wapas maangna": {
+  "en": "Asking for credit back"
+ },
+ "Nuksaan roko": {
+  "en": "Stop losses"
+ },
+ "UPI, claim, rate aur ginti ki jaanch": {
+  "en": "A check of UPI, claims, rates and counts"
+ },
+ "UPI pakka karna": {
+  "en": "Confirming UPI"
+ },
+ "Claim dekhna": {
+  "en": "Checking claims"
+ },
+ "Badhe hue rate dekhna": {
+  "en": "Checking raised rates"
+ },
+ "Aaj kya ginna hai": {
+  "en": "What to count today"
+ },
+ "Tyohaar": {
+  "en": "Festivals"
+ },
+ "Paisa": {
+  "en": "Money"
+ },
+ "Kaagaz": {
+  "en": "Papers"
+ },
+ "Aage ke din": {
+  "en": "The days ahead"
+ },
+ "Order ka message": {
+  "en": "Order message"
+ },
+ "Roz ki bikri": {
+  "en": "Everyday sales"
+ },
+ "Tyohaar ki badhat": {
+  "en": "Extra from festivals"
+ },
+ "Vrat": {
+  "en": "Fast"
+ },
+ "Chhutti": {
+  "en": "Holiday"
+ },
+ "Mausam": {
+  "en": "Season"
+ },
+ "Khel": {
+  "en": "Sport"
+ },
+ "Scheme leni chahiye?": {
+  "en": "Should I take this offer?"
+ },
+ "Kitne khareedo": {
+  "en": "How many to buy"
+ },
+ "Kitne free": {
+  "en": "How many free"
+ },
+ "Kitni baar": {
+  "en": "How many times"
+ },
+ "Supplier se wapas lena hai": {
+  "en": "To get back from suppliers"
+ },
+ "Aaj yeh paanch gin lijiye": {
+  "en": "Count these five today"
+ },
+ "Daam badhaun toh?": {
+  "en": "What if I raise the price?"
+ },
+ "Naya daam": {
+  "en": "New price"
+ },
+ "Doodh, bread: kal kitna lun?": {
+  "en": "Milk, bread: how many for tomorrow?"
+ },
+ "Na bike toh kitna wapas?": {
+  "en": "How much back if unsold?"
+ },
+ "Packet chhota toh nahi hua?": {
+  "en": "Has the packet become smaller?"
+ },
+ "Bijli gayi": {
+  "en": "Power cut"
+ },
+ "Kitne din ka maal pada hai": {
+  "en": "How many days of stock is lying here"
+ },
+ "Toota ya kharab": {
+  "en": "Broken or spoiled"
+ },
+ "Expiry paas hai": {
+  "en": "Expiry is near"
+ },
+ "Free maal nahi mila": {
+  "en": "Free goods not received"
+ },
+ "Kitne piece?": {
+  "en": "How many pieces?"
+ },
+ "Is saamaan ka koi bill nahi hai.": {
+  "en": "There is no bill for this item."
+ },
+ "Do hafte ka paisa": {
+  "en": "Money for two weeks"
+ },
+ "Abhi haath mein kitna hai?": {
+  "en": "How much is in hand now?"
+ },
+ "Roz ka kharcha, ghar samet": {
+  "en": "Daily spending, home included"
+ },
+ "Itne paise mein kya mangaun?": {
+  "en": "What should I order with this money?"
+ },
+ "Aaj order par kitna lagana hai?": {
+  "en": "How much to spend on today's order?"
+ },
+ "Pehle kise dena hai": {
+  "en": "Whom to pay first"
+ },
+ "UPI aaya ya nahi?": {
+  "en": "Did the UPI money come?"
+ },
+ "Naya udhaar doon ya nahi?": {
+  "en": "Should I give new credit?"
+ },
+ "Jo grahak aana band ho gaye": {
+  "en": "Customers who stopped coming"
+ },
+ "Bank ko dikhane ka record": {
+  "en": "A record to show the bank"
+ },
+ "Licence aur kaante ki tareekh": {
+  "en": "Licence and weighing scale dates"
+ },
+ "Theek hai": {
+  "en": "Fine"
+ },
+ "Dhyaan rakhiye": {
+  "en": "Be careful"
+ },
+ "Pehle purana lijiye": {
+  "en": "Collect the old credit first"
+ },
+ "Likhi hui bikri": {
+  "en": "Sales written down"
+ },
+ "Kitne din likha": {
+  "en": "Days written"
+ },
+ "Mile hue bill": {
+  "en": "Bills checked"
+ },
+ "Noodles": {
+  "en": "Noodles"
+ },
+ "Biscuit": {
+  "en": "Biscuits"
+ },
+ "Kapde ka powder": {
+  "en": "Washing powder"
+ },
+ "Sabun": {
+  "en": "Soap"
+ },
+ "Toothpaste": {
+  "en": "Toothpaste"
+ },
+ "Tel": {
+  "en": "Oil"
+ },
+ "Ghee": {
+  "en": "Ghee"
+ },
+ "Atta": {
+  "en": "Wheat flour"
+ },
+ "Maida aur besan": {
+  "en": "Refined flour and gram flour"
+ },
+ "Cheeni aur gud": {
+  "en": "Sugar and jaggery"
+ },
+ "Namak": {
+  "en": "Salt"
+ },
+ "Chawal": {
+  "en": "Rice"
+ },
+ "Dal": {
+  "en": "Lentils"
+ },
+ "Chai": {
+  "en": "Tea"
+ },
+ "Doodh": {
+  "en": "Milk"
+ },
+ "Dry fruits": {
+  "en": "Dry fruits"
+ },
+ "Mithai": {
+  "en": "Sweets"
+ },
+ "Namkeen aur chips": {
+  "en": "Savoury snacks and chips"
+ },
+ "Cold drink": {
+  "en": "Cold drinks"
+ },
+ "Masale": {
+  "en": "Spices"
+ },
+ "Khajur": {
+  "en": "Dates (the fruit)"
+ },
+ "Sewai": {
+  "en": "Vermicelli"
+ },
+ "Puja ka saamaan": {
+  "en": "Items for worship"
+ },
+ "Diya aur mombatti": {
+  "en": "Lamps and candles"
+ },
+ "Vrat ka saamaan": {
+  "en": "Foods for fasting"
+ },
+ "Ande": {
+  "en": "Eggs"
+ },
+ "Rang": {
+  "en": "Colours"
+ },
+ "Gift aur chocolate": {
+  "en": "Gifts and chocolate"
+ },
+ "Ice cream": {
+  "en": "Ice cream"
+ },
+ "अंदाज़ा है, {0} दिन में पैसे कम पड़ेंगे। करीब {1} रुपये का इंतज़ाम कीजिए।": {
+  "en": "Estimate: in {0} days money will run short. Please arrange about {1} rupees."
+ },
+ "{0} के {1} रुपये की तारीख़ निकल गई है।": {
+  "en": "The due date for {0}'s {1} rupees has passed."
+ },
+ "{0} को {1} दिन में {2} रुपये देने हैं।": {
+  "en": "{0} must be paid, within {1} days, {2} rupees."
+ },
+ "इस हफ़्ते {0} चीज़ें कम पड़ेंगी, पहले {1}। नहीं मंगाया तो करीब {2} रुपये की बिक्री जाएगी।": {
+  "en": "This week {0} items will run short, first {1}. If you do not order, about {2} rupees of sales will be lost."
+ },
+ "{0} की खरीदारी शुरू है। {1} {2} आज ही मंगा लीजिए।": {
+  "en": "Shopping for {0} has started. Order {1} {2} today.",
+  "note": "{1} is an item, {2} is how many"
+ },
+ "{0} {1} दिन में है। {2} {3} मंगा लीजिए।": {
+  "en": "{0} is in {1} days. Order {2} {3}.",
+  "note": "{2} is an item, {3} is how many"
+ },
+ "{0} {1} तारीख़ से पहले नहीं बिकेंगे। {2} से बदलने को कहिए।": {
+  "en": "{0} {1} will not sell before the date. Ask {2} to replace them.",
+  "note": "{0} is an item, {1} is how many"
+ },
+ "सप्लायर से {0} क्लेम वापस मिलना बाकी है।": {
+  "en": "{0} claims are still to come back from suppliers."
+ },
+ "{0} यूपीआई बिक्री का पैसा आया या नहीं, यह पक्का नहीं है। बैंक ऐप में देखिए।": {
+  "en": "It is not confirmed whether the money for {0} UPI sales came. Check your bank app."
+ },
+ "{0} का रेट बढ़ा है। अब एक पर {1} रुपये ही बचते हैं।": {
+  "en": "The rate of {0} has gone up. Now only {1} rupees are earned on one."
+ },
+ "{0} का पैकेट छोटा हुआ है। हर ग्राम {1} प्रतिशत महंगा है।": {
+  "en": "The packet of {0} became smaller. Each gram is {1} percent dearer."
+ },
+ "{0} का उधार {1} दिन पुराना है। नया उधार देने से पहले पूछिए।": {
+  "en": "{0}'s credit is {1} days old. Ask before giving new credit."
+ },
+ "{0} हर {1} दिन में आते थे। अब {2} दिन से नहीं आए।": {
+  "en": "{0} used to come every {1} days. They have not come for {2} days now."
+ },
+ "{0} चीज़ें डेढ़ महीने से ज़्यादा चलेंगी। इन्हें अभी मत मंगाइए।": {
+  "en": "{0} items will last more than a month and a half. Do not order them now."
+ },
+ "{0} हिसाब से {1} कम निकले। दोबारा गिन लीजिए।": {
+  "en": "{0} was {1} fewer than the book. Please count again."
+ },
+ "{0} की तारीख़ निकल गई है।": {
+  "en": "The date of {0} has passed."
+ },
+ "{0} की तारीख़ {1} दिन में निकलेगी।": {
+  "en": "The date of {0} will pass in {1} days."
+ },
+ "आज अब तक बिक्री रोज़ से {0} प्रतिशत कम लिखी है। कुछ लिखना रह गया हो तो बोलिए।": {
+  "en": "So far today the sales written are {0} percent lower than usual. If something was not written, tell me."
+ },
+ "आपकी योजना से करीब {0} पीस ज़्यादा बिकेंगे। यह मानी हुई बढ़त है, इसे आप बदल सकते हैं।": {
+  "en": "By your plan about {0} more pieces will sell. This increase is assumed, and you can change it."
+ },
+ "लोग {0} भी खरीदते हैं, जो आपकी लिस्ट में नहीं है।": {
+  "en": "People also buy {0}, which is not on your list."
+ },
+ "{0} यूपीआई बिक्री पक्की नहीं हुई। बैंक ऐप में देखकर निशान लगाइए।": {
+  "en": "{0} UPI sales are not confirmed. Check the bank app and mark them."
+ },
+ "{0} चीज़ों का रेट बढ़ा है। {1} पर अब {2} रुपये बचते हैं।": {
+  "en": "The rate of {0} items has gone up. On {1} you now earn {2} rupees."
+ },
+ "आज यह गिन लीजिए: {0}।": {
+  "en": "Please count these today: {0}."
+ },
+ "आने वाले त्योहार के लिए माल काफ़ी है।": {
+  "en": "There is enough stock for the coming festival."
+ },
+ "ठीक है, आने वाला त्योहार देखती हूं।": {
+  "en": "Okay, I will check the coming festival."
+ },
+ "ज़रूरी तरह का माल दुकान में है।": {
+  "en": "The shop has the kinds of goods needed."
+ },
+ "ठीक है, आगे के पैसे का हिसाब देखती हूं।": {
+  "en": "Okay, I will check the money ahead."
+ },
+ "ठीक है, देखती हूं पैसा कहां छूट रहा है।": {
+  "en": "Okay, I will see where money is being lost."
+ },
+ "सब यूपीआई पक्के हैं।": {
+  "en": "All UPI payments are confirmed."
+ },
+ "कोई रेट नहीं बढ़ा।": {
+  "en": "No rate has gone up."
+ },
+ "आज गिनने की ज़रूरत नहीं है।": {
+  "en": "There is no need to count today."
+ },
+ "{0} अभी चल रहा है।": {
+  "en": "{0} is going on now."
+ },
+ "{0} {1} दिन में है।": {
+  "en": "{0} is in {1} days."
+ },
+ "{0} अंदाज़े से {1} मंगाइए।": {
+  "en": "{0} By the estimate, order {1}."
+ },
+ "पहले {0} को {1} रुपये दीजिए।": {
+  "en": "First pay {0} {1} rupees."
+ },
+ "अंदाज़ा है, {0} दिन में {1} रुपये तक कम पड़ेंगे।{2}": {
+  "en": "Estimate: in {0} days you will be short by up to {1} rupees.{2}"
+ },
+ "अंदाज़ा है, दो हफ़्ते पैसे पूरे पड़ेंगे।{0}": {
+  "en": "Estimate: money will last for two weeks.{0}"
+ },
+ "{0} चीज़ें धीरे बिक रही हैं। सबसे ज़्यादा {1}, {2} फालतू हैं।": {
+  "en": "{0} items are selling slowly. The most is {1}, {2} are extra."
+ },
+ "{0} क्लेम बाकी हैं। पहला {1} से, {2} {3}।": {
+  "en": "{0} claims are open. The first is from {1}: {2} {3}.",
+  "note": "{2} is how many, {3} is an item"
+ },
+ "कोई क्लेम बाकी नहीं है। पर {0} {1} के लिए {2} से कह सकते हैं।": {
+  "en": "No claim is open. But you can ask {2} about {0} {1}.",
+  "note": "{0} is an item, {1} is how many"
+ },
+ "डेढ़ महीने में कोई बड़ा त्योहार नहीं लिखा है।": {
+  "en": "No big festival is listed for the next month and a half."
+ },
+ "अभी कोई ज़रूरी काम नहीं दिखता।": {
+  "en": "Nothing urgent to do right now."
+ },
+ "पहले बताइए अभी हाथ में कितना पैसा है। वह आगे का हिसाब पन्ने पर लिख दीजिए।": {
+  "en": "First tell me how much money is in hand now. Write it on the Ahead page."
+ },
+ "कोई माल डेढ़ महीने से ज़्यादा का नहीं है।": {
+  "en": "No item has more than a month and a half of stock."
+ },
+ "सप्लायर से कोई क्लेम बाकी नहीं है।": {
+  "en": "No claim is open with any supplier."
  }
 }
