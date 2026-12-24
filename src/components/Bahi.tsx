@@ -109,7 +109,7 @@ export default function Bahi() {
         {!owing.length && <p>Kisi ka kuch baaki nahi hai.</p>}
         {owing.map((o) => <div key={o.supplier} className="due"><div className="due-head"><b>{o.supplier}</b><b>{rs(o.amount)}</b></div><small>{o.next ? `${day(o.next)} tak` : "Bill par tareekh nahi likhi thi"}</small>
           <div className="acts">{o.deliveries.map((d) => <button key={d.id} type="button" className="btn quiet" onClick={() => (pay(d) ? setPaid(d) : setNote("Save nahi hua."))}>{d.billNumber ?? "Bill"} chuka diya</button>)}</div></div>)}
-        <h2>Sab bill</h2>{book.deliveries.map((d) => <BillCard key={d.id} d={d} due={owed(book, d)} />)}
+        <h2>Sab bill</h2>{book.deliveries.filter((d) => !d.opening || d.agreed > 0).map((d) => <BillCard key={d.id} d={d} due={owed(book, d)} />)}
       </section>}
 
       {part === "maal" && <section className="block" role="tabpanel">

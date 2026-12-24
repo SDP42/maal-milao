@@ -81,6 +81,15 @@ export function readItems(text: string): Said {
   return { items, money: [] };
 }
 
+/** True when the phone's own reader used up every number in the sentence, so there is nothing left for the AI to find. */
+export function readFully(text: string, said: Said): boolean {
+  if (!said.items.length || said.items.some((i) => !i.buy || !i.sell) || /peti|box|dabb|case|carton|dena|lena|udhaar|udhar|baaki|nahi|पेटी|डब्ब|बॉक्स|देना|लेना|उधार|बाकी|नहीं|आधा|पाव/i.test(text)) return false;
+  const w = words(text);
+  let numbers = 0;
+  for (let i = 0; i < w.length; i++) { const n = readNumber(w, i); if (n) { numbers++; i += n.used - 1; } else if (/^\d/.test(w[i])) numbers++; }
+  return numbers === said.items.reduce((n, i) => n + 2 + (i.pieces ? 1 : 0) + (SIZE.test(i.name) ? 1 : 0), 0);
+}
+
 const COLOURS = ["#1f5fd0", "#f6b80c", "#e2672a", "#c9334a", "#2d7a5f", "#7a4bb0", "#b4552b", "#3a6ea5"];
 const HI = /[\u0900-\u097F]/;
 const asProduct = (d: DraftItem, i: number): Product => ({

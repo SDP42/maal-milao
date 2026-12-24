@@ -176,9 +176,24 @@ export function change(edit: (book: Book) => Book): boolean {
   return true;
 }
 
+/** A shop's own list grows from its bills. An item with a printed rate that is not on the list yet joins it, without a selling price. */
+export function learn(book: Book, d: Delivery): { book: Book; delivery: Delivery } {
+  if (!book.own) return { book, delivery: d };
+  const fresh: Product[] = [];
+  const items = d.items.map((i) => {
+    if (i.productId || i.rate === null) return i;
+    const id = `bill-${d.id}-${fresh.length}`;
+    fresh.push({ id, name: i.item, aliases: [], color: "#1f5fd0", shape: "box" });
+    return { ...i, productId: id };
+  });
+  return { book: { ...book, own: { ...book.own, products: [...book.own.products, ...fresh] } }, delivery: { ...d, items } };
+}
 export const addDelivery = (d: Delivery) =>
   // Only the newest photos are kept, because phone storage is small.
-  change((b) => ({ ...b, deliveries: [{ ...d, supplier: b.deliveries.find((x) => sameSupplier(x.supplier, d.supplier))?.supplier ?? d.supplier }, ...b.deliveries].map((x, i) => (i < 25 ? x : { ...x, photo: null })) }));
+  change((old) => {
+    const { book: b, delivery } = learn(old, d);
+    return { ...b, deliveries: [{ ...delivery, supplier: b.deliveries.find((x) => sameSupplier(x.supplier, d.supplier))?.supplier ?? d.supplier }, ...b.deliveries].map((x, i) => (i < 25 ? x : { ...x, photo: null })) };
+  });
 export const undoPay = (deliveryId: string) => change((b) => {
   const last = b.payments.findLast((p) => p.deliveryId === deliveryId);
   return { ...b, payments: b.payments.filter((p) => p !== last) };

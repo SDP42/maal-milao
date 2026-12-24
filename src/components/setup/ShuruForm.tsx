@@ -14,7 +14,7 @@ import { yesNo } from "@/lib/agent/talk";
 import { useLang } from "@/lib/i18n/local";
 import { J, N, T } from "@/lib/i18n/say";
 import { openOwn, readOwn } from "@/lib/shop/book";
-import { addSaid, askLine, dontKnow, EMPTY, fromBill, makeBook, nextAsk, plainNumber, readItems, shopName, type Draft, type DraftItem, type Field, type Said } from "@/lib/shop/setup";
+import { addSaid, askLine, dontKnow, EMPTY, fromBill, makeBook, nextAsk, plainNumber, readFully, readItems, shopName, type Draft, type DraftItem, type Field, type Said } from "@/lib/shop/setup";
 import type { Line } from "@/lib/speech/lines";
 
 const KEY = "maal-milao-draft";
@@ -84,7 +84,7 @@ export default function ShuruForm() {
     if (a.kind === "open" && yesNo(text)) return yesNo(text) === "yes" ? open() : void say({ hi: "जो बदलना हो, बोल दीजिए।", show: "Jo badalna ho, bol dijiye." });
     setBusy(true);
     let said: Said = readItems(text);
-    try {
+    if (!readFully(text, said)) try {
       const r = await fetch("/api/setup", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text }) });
       if (r.ok) said = (await r.json()).said;
       else if (!said.items.length) setNote((await r.json()).error);

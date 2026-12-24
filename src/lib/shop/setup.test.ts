@@ -3,8 +3,8 @@ import { checkDelivery } from "@/lib/engine/check";
 import { readNumber } from "@/lib/engine/numbers";
 import { ownModel } from "@/lib/ml/own";
 import { accounts, stock } from "./till";
-import { catalogue, dues, pastRates, suppliersOf, type Sale } from "./book";
-import { addSaid, dontKnow, EMPTY, fromBill, grounded, makeBook, nextAsk, plainNumber, readItems, shopName } from "./setup";
+import { catalogue, dues, learn, pastRates, suppliersOf, type Sale } from "./book";
+import { addSaid, dontKnow, EMPTY, fromBill, grounded, makeBook, nextAsk, plainNumber, readFully, readItems, shopName } from "./setup";
 
 let k = 0;
 const id = () => `n${k++}`;
@@ -14,6 +14,10 @@ const text = "Surf 1 kilo khareed 120 bikri 140 20 packet, Maggi 70 gram 12 mein
 describe("opening a shop by talking", () => {
   it("reads items without the internet", () => expect(readItems(text).items).toEqual([
     { name: "Surf 1kg", buy: 120, sell: 140, pieces: 20 }, { name: "Maggi 70g", buy: 12, sell: 14, pieces: 100 }, { name: "चीनी 1kg", buy: 42, sell: 46, pieces: 30 }]));
+  it("uses the AI only when a number is left over", () => {
+    const full = (t: string) => readFully(t, readItems(t));
+    expect([full(text), full("Surf 1 kg खरीद 120, बिक्री 140, 20 पैकेट, चीनी 1 kg खरीद 42, बिक्री 46."), full("Maggi do peti khareed 12 bikri 14"), full("Surf khareed 120 bikri 140 aur Gupta ko 3000 dena hai"), full("Surf 120 140")]).toEqual([true, true, false, false, false]);
+  });
   it("reads spoken money amounts", () => {
     const n = (t: string) => readNumber(t.split(" "), 0)?.value;
     expect([n("teen hazaar paanch sau"), n("3 hazaar 500"), n("5 sau 50"), n("baavan"), n("bavan"), n("बासठ"), n("twenty five"), n("18 40"), n("bees paanch")]).toEqual([3500, 3500, 550, undefined, 52, 62, 25, 18, 20]);
@@ -64,5 +68,16 @@ describe("opening a shop by talking", () => {
     expect(ownModel({ ...book, sales: sell(5) }, now)).toBeNull();
     const m = ownModel({ ...book, sales: sell(10) }, now)!;
     expect([m.averageOf, m.forecast(pid)?.total, m.forecast(catalogue(book)[1].id)]).toEqual([10, 28, null]);
+  });
+});
+
+describe("a bill with new items", () => {
+  const d = { id: "d1", at: "2026-12-24T07:00:00.000Z", supplier: "Gupta", billNumber: "1", billDate: null, billTotal: 456, agreed: 456, due: null, photo: null, issues: [], items: [{ productId: null, item: "MAGGI 70G", pieces: 38, rate: 12 }, { productId: null, item: "gift", pieces: 1, rate: null }] };
+  it("adds what the bill names to the owner's list, and leaves the sample list alone", () => {
+    const own = { ...makeBook({ ...EMPTY, name: "Gupta" }, null), };
+    const after = learn(own, d);
+    expect(after.book.own!.products.map((p) => p.name)).toEqual(["MAGGI 70G"]);
+    expect(after.delivery.items.map((i) => !!i.productId)).toEqual([true, false]);
+    expect(learn({ ...own, own: undefined }, d).delivery).toBe(d);
   });
 });

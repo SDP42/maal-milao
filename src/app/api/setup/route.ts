@@ -29,6 +29,6 @@ export async function POST(request: Request) {
   if (tooMany(request, "setup", 30)) return fail("Thoda rukiye, phir boliye.", 429);
   const body = z.object({ text: z.string().trim().min(2).max(1500) }).safeParse(await request.json().catch(() => null));
   if (!body.success) return fail("Kuch sunai nahi diya.", 400);
-  const read = await askJson("setup", [{ text: `${PROMPT}\nWords: ${JSON.stringify(body.data.text)}` }], schema, (v) => Reply.safeParse(v).data ?? null, 12_000);
+  const read = await askJson("setup", [{ text: `${PROMPT}\nWords: ${JSON.stringify(body.data.text)}` }], schema, (v) => Reply.safeParse(v).data ?? null, 8_000);
   return read ? Response.json({ said: grounded(read.value, body.data.text), ms: read.ms }) : fail("Abhi samajh nahi paayi.", 502);
 }

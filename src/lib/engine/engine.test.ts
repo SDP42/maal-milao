@@ -45,6 +45,16 @@ describe("names", () => {
     expect(matchProduct(text, products).product?.id).toBe(id);
   });
   it("does not link an unknown item", () => expect(matchProduct("Colgate", products).product).toBeNull());
+  it("pairs an unlisted item with its only line on the bill, and asks when two sizes are printed", () => {
+    const line = (text: string, quantity: number, rate: number) => ({ text, quantity, unit: "piece" as const, rate, amount: quantity * rate, free: null });
+    const bill = (lines: ReturnType<typeof line>[]) => ({ supplier: "Gupta", number: "1", date: null, lines, total: lines.reduce((n, l) => n + l.amount, 0) }) as Bill;
+    const one = checkDelivery(parseCount("Maggi 38"), bill([line("MAGGI 70G", 40, 12)]), [], []);
+    expect(one.lines).toHaveLength(1);
+    expect(one.findings.map((f) => [f.kind, f.rupees])).toEqual([["short", 24]]);
+    expect(one.payable).toBe(456);
+    const two = checkDelivery(parseCount("Maggi 38"), bill([line("MAGGI 70G", 40, 12), line("MAGGI 140G", 20, 24)]), [], []);
+    expect(two.payable).toBeNull();
+  });
   it("offers choices instead of guessing between two sizes", () => {
     const two = [...products, { ...products[0], id: "surf-half", name: "Surf Excel 500g", aliases: ["Surf"] }];
     const match = matchProduct("Surf", two);

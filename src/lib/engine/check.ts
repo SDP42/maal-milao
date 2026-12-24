@@ -35,6 +35,22 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
   for (const line of bill.lines) groupFor(line.text).bills.push(line);
   for (const line of counts) groupFor(line.spoken).counts.push(line);
 
+  // An item the shop has never listed: "Maggi" is the bill's only "MAGGI 70G". Two sizes on the bill stay a question.
+  const asked = new Set(findings.map((f) => f.item));
+  const printed = [...groups].filter(([, g]) => !g.product && g.bills.length && !g.counts.length && !asked.has(g.item))
+    .map(([id, g]): Product => ({ id, name: g.item, aliases: [], color: "#888888", shape: "box" }));
+  const claims = new Map<string, string[]>();
+  for (const [key, g] of groups) {
+    if (g.product || g.bills.length || asked.has(g.item)) continue;
+    const twin = matchProduct(g.item, printed).product;
+    if (twin) claims.set(twin.id, [...(claims.get(twin.id) ?? []), key]);
+  }
+  for (const [bill, [key, more]] of claims) {
+    if (more) continue;
+    groups.get(bill)!.counts.push(...groups.get(key)!.counts);
+    groups.delete(key);
+  }
+
   const lines: MatchedLine[] = [];
   let payable = 0;
   let open = findings.length > 0;
