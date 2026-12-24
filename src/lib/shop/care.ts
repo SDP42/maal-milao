@@ -25,7 +25,7 @@ export const broughtBy = (book: Book, productId: string) => [...book.deliveries]
 export function canClaim(shop: Shop): Omit<Claim, "id" | "at" | "state">[] {
   return expiring(shop.book, shop.products, shop.model, shop.now).filter((e) => e.days <= 30 && e.left).flatMap((e) => {
     const from = broughtBy(shop.book, e.productId);
-    if (!from || openClaims(shop.book).some((c) => c.productId === e.productId && c.kind === "expiry")) return [];
+    if (!from || (shop.book.claims ?? []).some((c) => c.productId === e.productId && c.kind === "expiry" && (c.state !== "got" || c.note === e.date))) return [];
     const cost = costAt(shop.book, e.productId, shop.now.toISOString());
     return [{ supplier: from.supplier, productId: e.productId, item: e.item, pieces: e.left!, rupees: cost === null ? null : (paise(cost) * e.left!) / 100, kind: "expiry" as const, note: e.date }];
   });

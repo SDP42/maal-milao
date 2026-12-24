@@ -38,6 +38,16 @@ export function plainSale(question: string, products: Shop["products"]): Call | 
   return Call.parse({ tool: "sell", pay, lines: lines.map((l) => ({ item: matchProduct(l.spoken, products).product!.name, pieces: l.quantity! })) });
 }
 
+/** The questions the Aage page answers, understood on the phone. A named supplier or customer still goes to the model. */
+const AHEAD: [Call["tool"], RegExp][] = [
+  ["events", /(tyohaar|tyohar|festival|त्योहार|त्यौहार).{0,30}(kab|kaun|kya|aane|agla|next|when|which|कब|कौन|क्या|आने|अगला)|(agla|aane wala|next|अगला|आने वाला) (tyohaar|tyohar|festival|त्योहार|त्यौहार)/i],
+  ["money_ahead", /(pais[ae]|cash|money|पैसा|पैसे).{0,20}(kam pad|poor[ae] pad|khatam ho|run (out|short)|कम पड़|पूरे पड़|पूरा पड़)|(kise|kis supplier ko|किसे|किस सप्लायर को) pehle (paisa |paise )?(doon|dena|dun)|किसे पहले/i],
+  ["slow_stock", /(kaun ?sa|kya|कौन सा).{0,20}(nahi bik raha|dheere bik|phansa|नहीं बिक रहा|धीरे बिक|फंसा)|slow (moving )?stock|dead stock/i],
+  ["claims", /(claim|क्लेम).{0,20}(baaki|kitne|kya|pending|बाकी|कितने|क्या)/i],
+  ["advice", /(salah|सलाह|advice)|(zyada kama|kamai badha|ज़्यादा कमा|कमाई बढ़ा).{0,20}(kaise|kya|कैसे|क्या)|what should i do (now|today|next)/i],
+];
+export const aheadCall = (q: string): Call | null => { const hit = AHEAD.find(([, r]) => r.test(q)); return hit ? Call.parse({ tool: hit[0] }) : null; };
+
 /** With no internet or no model, plain word rules still cover the common questions. */
 export function offlineCall(question: string): Call | null {
   const q = question.toLowerCase();
@@ -97,7 +107,7 @@ const last = (found: Found[], say: Line, grounded: boolean): Reply => {
 /** Think, look something up, think again: at most three rounds. Returns null when nobody was talking to it. */
 export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish"): Promise<Reply | null> {
   const job = jobIn(question);
-  const quick = job ? Call.parse({ tool: "automate", job }) : /dashboard|डैशबोर्ड|डेशबोर्ड/i.test(question) ? Call.parse({ tool: "dashboard" }) : reflex(question, shop);
+  const quick = job ? Call.parse({ tool: "automate", job }) : /dashboard|डैशबोर्ड|डेशबोर्ड/i.test(question) ? Call.parse({ tool: "dashboard" }) : aheadCall(question) ?? reflex(question, shop);
   if (quick) { const f = await runTool(quick, shop); return last([f], f.say, true); }
   const found: Found[] = [];
   for (let round = 0; round < 3; round++) {

@@ -1,6 +1,6 @@
 // Keeps the screens on the device, so the app opens with no internet. Anything from /api is never kept.
 const CACHE = "maal-milao-v1";
-const PAGES = ["/", "/aaj", "/dukaan", "/bahi", "/dashboard", "/shuru"];
+const PAGES = ["/", "/aaj", "/dukaan", "/bahi", "/aage", "/dashboard", "/shuru"];
 
 /** Every script, style and font a file names, and the files those name in turn. Some screens load their code only when opened. */
 async function saveFiles(cache, text, seen) {

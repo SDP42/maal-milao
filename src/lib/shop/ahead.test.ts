@@ -1,4 +1,6 @@
 import { describe, expect, it } from "vitest";
+import { jobIn } from "@/lib/agent/jobs";
+import { aheadCall } from "@/lib/agent/run";
 import { runTool, type Shop } from "@/lib/agent/tools";
 import { Call } from "@/lib/agent/types";
 import { train } from "@/lib/ml/forecast";
@@ -81,7 +83,11 @@ describe("money", () => {
 });
 
 describe("care", () => {
-  it("offers a claim to whoever brought it", () => expect(canClaim(shop())[0]).toMatchObject({ productId: "parle", supplier: "Gupta Agency", kind: "expiry" }));
+  it("offers a claim to whoever brought it", () => {
+    const c = canClaim(shop())[0];
+    expect(c).toMatchObject({ productId: "parle", supplier: "Gupta Agency", kind: "expiry" });
+    expect(canClaim(shop({ claims: [{ ...c, id: "1", at: now.toISOString(), state: "got" }] }))).toEqual([]);
+  });
   it("asks about UPI until the owner says it came", () => {
     const sale: Sale = { id: "u1", at: "2026-12-24T05:00:00.000Z", pay: "upi", customer: null, lines: [{ productId: "maggi", item: "Maggi 70g", pieces: 2, price: 14 }] };
     expect(unconfirmed(shop({ sales: [sale] }))).toHaveLength(1);
@@ -113,4 +119,10 @@ describe("advice", () => {
   });
   it("works for a shop with nothing in it", () => { const empty: Shop = { book: { deliveries: [], payments: [], finished: [] }, feedback: [], products: [], model: null, now, waiting: 0 }; expect(advise(empty)).toEqual([]); expect(basket(empty, 1000).buys).toEqual([]); });
   it.each(["events", "advice", "money_ahead", "slow_stock", "claims"] as const)("%s answers aloud", async (tool) => { const f = await runTool(Call.parse({ tool }), shop({ plan: { cash: 1000, spend: 300 } })); expect(f.say.hi).toMatch(/[\u0900-\u097F]/); expect(f.say.show + f.say.hi).not.toMatch(/undefined|NaN/); });
+});
+
+describe("asked aloud, with no internet", () => {
+  it.each([["Agla tyohaar kab hai?", "events"], ["अगला त्योहार कौन सा है", "events"], ["paise kam padenge kya", "money_ahead"], ["kise pehle paisa doon", "money_ahead"], ["kaunsa maal nahi bik raha", "slow_stock"], ["claim kitne baaki hain", "claims"], ["koi salah do", "advice"]])("%s", (q, tool) => expect(aheadCall(q)?.tool).toBe(tool));
+  it.each(["Ramesh ka khata batao", "aaj ki bikri kitni hui", "do Maggi becha", "Surf ka rate kya hai"])("%s is left alone", (q) => expect(aheadCall(q)).toBeNull());
+  it.each([["Tyohaar ki taiyari karo", "festival_prep"], ["त्योहार की तैयारी करो", "festival_prep"], ["Paise ka plan banao", "money_plan"], ["नुकसान रोको", "stop_leaks"]])("%s starts a job", (q, job) => expect(jobIn(q)).toBe(job));
 });
