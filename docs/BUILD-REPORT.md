@@ -70,14 +70,16 @@ Every item has a job. Anything without a job is left out.
 
 ## 5. Interface
 
-- **Voice comes first.** The home screen is one large orb that listens, thinks and speaks. Its movement follows the real microphone level.
-- **The orb becomes the delivery.** As the owner counts, packs land on a 3D shop counter.
-- **The key moment:** when the bill is read, packs that were billed but not counted appear as glowing empty outlines, and the app says "Rukiye".
-- **Realistic look:** shop counter, soft daylight, cardboard and shrink-wrapped packs, contact shadows. Pack designs are our own, not brand logos.
-- **Cheap phones:** a flat 2D view replaces 3D on weak devices and for reduced motion. The voice flow never waits for 3D to load.
-- Every spoken line also appears as text, with large buttons.
+**Idea:** a hand-painted Indian shop. The landing page is a steel shutter that rises as you scroll. Behind it is a brass taraazu (balance scale).
 
-The twin shows the *recorded* delivery. It is not a live camera view, and we will describe it that way.
+- **Left tray:** goods counted by the owner. **Right tray:** the same goods as paper packs, because that is only what the bill claims.
+- The number of packs drawn is the real number, up to 60 for each item. The scale tilts when the two sides differ. The tilt shows direction, not exact weight.
+- **Missing packs** float above the gap as pink outlines.
+- **The voice** is a painted roundel whose petals follow the real microphone level.
+- Results drop in as a hanging signboard, in text as well as speech.
+- **Weak phones, data saver and reduced motion** get a flat drawing instead of 3D.
+
+The twin shows the *recorded* delivery. It is not a live camera view.
 
 ## 6. Architecture
 
@@ -141,7 +143,21 @@ The twin shows the *recorded* delivery. It is not a live camera view, and we wil
 
 ## 10. Test results
 
-None yet. Record the sample size, the first score before any fixes, speed and cost.
+**Automatic tests:** 30 pass (`npm test`). They cover number words, spoken counts, name matching, missing packs, rate rises, boxes, free packs, wrong sums and unreadable values.
+
+**First real calls, 24 December.** One try each, so these are not accuracy figures.
+
+| Step | Service | Result | Time |
+|---|---|---|---|
+| Bill photo | Gemini 3.5 Flash-Lite | All 3 lines and the total correct | 3.8 s |
+| Speech to text | Sarvam Saaras v4 | "Surf 18, Maggi 40, Parle-G 24" exact | 0.6 s |
+| Text to speech | Sarvam Bulbul v3 | Played in the browser | 1.7 s |
+
+The bill was our clean printed sample. The speech was a computer voice, not a person in a shop. Gemini 3.8 Flash timed out in our tests, so it is only the backup.
+
+**Full flow in the browser:** sample count, real bill reading, result, a missing number asked for, a correction ("18 nahi 20"), and "haan" to save. All worked.
+
+**Not tested yet:** a real person's voice through the microphone, shop noise, a photographed paper bill, a cheap Android phone, an iPhone.
 
 ## 11. Owner proof
 
@@ -151,7 +167,13 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 
 | Part | State |
 |---|---|
-| Everything | Not built |
+| Spoken count, bill reading, spoken result | Real |
+| Matching, sums, rate comparison | Real, in tested code |
+| 3D scale | Real, drawn from the delivery's data |
+| Shop, supplier, items, past bills, sample bill | Sample data |
+| Saving | Real, but only in this phone's browser |
+| Ask your bills, supplier phone call, incoming stock, customer feedback | Not built |
+| Supabase | Not connected |
 
 ## 13. Decisions
 
@@ -159,6 +181,7 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 |---|---|---|
 | 24 Dec, morning | Lead with count against bill | Khata apps are crowded and overlap with our earlier project, Galla |
 | 24 Dec, 9:36 AM | No code before 10:00 AM, including uncommitted code | Event rule 6 and the "not allowed" list; disqualification is final |
+| 24 Dec, 10:15 AM | Next: incoming stock, bill dues and customer feedback, all linked to a checked delivery | The team wants a complete loop. They must feed the main flow, not become separate apps |
 | 24 Dec, 9:40 AM | 3D must show real delivery data | Decoration alone would slow cheap phones |
 
 ## 14. Commit rules
