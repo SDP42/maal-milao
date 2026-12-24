@@ -1,7 +1,7 @@
 "use client";
 
 import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
-import { Canvas, useFrame, useThree } from "@react-three/fiber";
+import { Canvas, useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
 import { MAX_DRAWN, PACK, packTexture, slot, targetTilt, type Stack } from "./packs";
@@ -10,6 +10,7 @@ const ARM = 1.62;
 const BEAM_Y = 2.75;
 const DROP = 1.95;
 const TRAY_W = 3.02;
+const dummy = new THREE.Object3D();
 
 function Brass({ rough = 0.24 }: { rough?: number }) {
   return <meshStandardMaterial color="#d9a441" metalness={1} roughness={rough} />;
@@ -21,7 +22,6 @@ function Packs({ stack, group, groups, paper }: { stack: Stack; group: number; g
   const want = Math.min(MAX_DRAWN, Math.max(0, Math.round(paper ? stack.billed : stack.counted)));
   const texture = useMemo(() => packTexture(stack.label, stack.color, paper), [stack.label, stack.color, paper]);
   useEffect(() => () => texture.dispose(), [texture]);
-  const dummy = useMemo(() => new THREE.Object3D(), []);
 
   useFrame((_, delta) => {
     const m = mesh.current;
@@ -66,8 +66,7 @@ function Missing({ stack, group, groups }: { stack: Stack; group: number; groups
   const to = Math.min(MAX_DRAWN, stack.billed);
   useFrame(({ clock }) => {
     if (!root.current) return;
-    const s = 1 + Math.sin(clock.elapsedTime * 4) * 0.045;
-    for (const child of root.current.children) child.scale.setScalar(s);
+    root.current.position.y = 0.34 + Math.sin(clock.elapsedTime * 2.2) * 0.05;
   });
   return (
     <group ref={root}>
@@ -76,7 +75,7 @@ function Missing({ stack, group, groups }: { stack: Stack; group: number; groups
           <lineSegments geometry={edges}><lineBasicMaterial color="#ff2f7d" toneMapped={false} /></lineSegments>
           <mesh>
             <boxGeometry args={[PACK.w, PACK.h, PACK.d]} />
-            <meshBasicMaterial color="#ff2f7d" transparent opacity={0.3} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial color="#ff2f7d" transparent opacity={0.42} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       ))}
@@ -161,7 +160,7 @@ function Shop() {
       const seed = Math.abs(Math.sin(shelf * 71.3 + k * 12.9) * 43758.5) % 1;
       const h = 0.4 + seed * 0.38;
       d.position.set(-6.6 + k * 0.4, 0.5 + shelf * 1.15 + h / 2, -3.1);
-      d.scale.set(0.28 + seed * 0.08, h, 0.3);
+      d.scale.set(0.3 + seed * 0.06, h, 0.3);
       d.updateMatrix();
       m.setMatrixAt(i, d.matrix);
       m.setColorAt(i++, colours[Math.floor(seed * 97) % colours.length]);
@@ -175,7 +174,7 @@ function Shop() {
       {[0, 1, 2, 3].map((n) => (
         <mesh key={n} position={[0, 0.45 + n * 1.15, -3.1]} receiveShadow><boxGeometry args={[14.4, 0.07, 0.6]} /><meshStandardMaterial color="#7d4a26" roughness={0.7} /></mesh>
       ))}
-      <instancedMesh ref={goods} args={[undefined, undefined, 136]}><boxGeometry /><meshStandardMaterial roughness={0.55} /></instancedMesh>
+      <instancedMesh ref={goods} args={[undefined, undefined, 136]}><cylinderGeometry args={[0.5, 0.5, 1, 14]} /><meshStandardMaterial color="#a9a196" roughness={0.42} /></instancedMesh>
       <RoundedBox args={[13, 0.34, 3.1]} radius={0.05} position={[0, -0.17, 0]} receiveShadow><meshStandardMaterial color="#8a4d27" roughness={0.48} /></RoundedBox>
       <mesh position={[0, -1.2, 1.5]}><boxGeometry args={[13, 1.8, 0.08]} /><meshStandardMaterial color="#0b3f38" roughness={0.75} /></mesh>
     </group>
@@ -183,18 +182,18 @@ function Shop() {
 }
 
 function Camera({ focus }: { focus: "all" | "count" | "bill" }) {
-  const { camera, size } = useThree();
   const look = useRef(new THREE.Vector3(0, 1.5, 0));
-  useFrame(({ clock }, delta) => {
-    const aspect = size.width / size.height;
-    // Tall phone screens step back until both trays fit.
-    const distance = Math.max(6.4, 7.7 / Math.max(aspect, 0.42) / 1.18);
-    const x = focus === "count" ? -0.95 : focus === "bill" ? 0.95 : 0;
-    const near = focus === "all" ? 1 : 0.8;
+  useFrame(({ clock, camera, size, scene }, delta) => {
+    const slope = Math.tan((19 * Math.PI) / 180);
+    const x = focus === "count" ? -ARM : focus === "bill" ? ARM : 0;
+    // Step back until the wanted part fits both the width and the height.
+    const across = (focus === "all" ? 3.35 : 1.85) / (slope * (size.width / size.height));
+    const distance = THREE.MathUtils.clamp(Math.max(across, focus === "all" ? 5.6 : 4.9), 4.9, 17);
     const ease = 1 - Math.exp(-delta * 2.4);
-    camera.position.lerp(new THREE.Vector3(x * 1.5 + Math.sin(clock.elapsedTime * 0.25) * 0.35, 2.55 + distance * 0.05, distance * near), ease);
-    look.current.lerp(new THREE.Vector3(x, 1.42, 0), ease);
+    camera.position.lerp(new THREE.Vector3(x * 0.75 + Math.sin(clock.elapsedTime * 0.25) * 0.3, 2 + distance * 0.13, distance), ease);
+    look.current.lerp(new THREE.Vector3(x, focus === "all" ? 1.5 : 1.35, 0), ease);
     camera.lookAt(look.current);
+    if (scene.fog instanceof THREE.Fog) { scene.fog.near = camera.position.z + 1.5; scene.fog.far = camera.position.z + 7.5; }
   });
   return null;
 }
