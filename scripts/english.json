@@ -2566,5 +2566,311 @@
  },
  "सप्लायर से कोई क्लेम बाकी नहीं है।": {
   "en": "No claim is open with any supplier."
+ },
+ "Supplier aur grahak se baat": {
+  "en": "Talks to suppliers and customers"
+ },
+ "Kaam samjha": {
+  "en": "Task understood"
+ },
+ "Phone aapne lagaya": {
+  "en": "You made the call"
+ },
+ "Phone laga": {
+  "en": "Call connected"
+ },
+ "Baat hui": {
+  "en": "Talked"
+ },
+ "Jawab mila": {
+  "en": "Answer received"
+ },
+ "Munshi phone kare": {
+  "en": "Let Munshi call"
+ },
+ "Munshi kise phone kare?": {
+  "en": "Whom should Munshi call?"
+ },
+ "Sab baat ho gayi": {
+  "en": "All talks are done"
+ },
+ "Asli baat, aapke phone par": {
+  "en": "Real talk, on your phone"
+ },
+ "Demo: asli phone nahi laga": {
+  "en": "Demo: no real call was made"
+ },
+ "Phone kaato": {
+  "en": "Hang up"
+ },
+ "Inhone aaj tak kaha tha": {
+  "en": "They promised by today"
+ },
+ "Abhi kisi ko phone karne ki zaroorat nahi hai.": {
+  "en": "Nobody needs a call right now."
+ },
+ "Is kaam ke liye abhi koi nahi mila. Neeche se chuniye.": {
+  "en": "Nobody was found for this task. Choose from below."
+ },
+ "Kaise?": {
+  "en": "How?"
+ },
+ "Haan, phone karo": {
+  "en": "Yes, call them"
+ },
+ "Munshi pehle batati hai ki woh AI hai. Paise ya rate par woh kabhi haan nahi karti, faisla aapka hai.": {
+  "en": "Munshi first says that she is an AI. She never agrees to money or a rate, that decision is yours."
+ },
+ "Internet wale number se call": {
+  "en": "Call from an internet number"
+ },
+ "Ghanti ja rahi hai": {
+  "en": "Ringing"
+ },
+ "Baat ho rahi hai": {
+  "en": "Talking"
+ },
+ "Munshi bol rahi hai": {
+  "en": "Munshi is speaking"
+ },
+ "bol rahe hain": {
+  "en": "is speaking"
+ },
+ "Jawab ka intezaar": {
+  "en": "Waiting for the answer"
+ },
+ "Unki baat sun rahi hoon": {
+  "en": "Listening to them"
+ },
+ "Ab aapki baari. Jawab dijiye": {
+  "en": "Your turn now. Please answer"
+ },
+ "Samajh rahi hoon": {
+  "en": "Working out what was said"
+ },
+ "Mic khula hai": {
+  "en": "Mic is on"
+ },
+ "Mic kholo": {
+  "en": "Turn on the mic"
+ },
+ "Unka jawab": {
+  "en": "Their answer"
+ },
+ "Bhejo": {
+  "en": "Send"
+ },
+ "Sabse kam rate": {
+  "en": "Lowest rate"
+ },
+ "Kaun": {
+  "en": "Who"
+ },
+ "Jawab": {
+  "en": "Answer"
+ },
+ "Kya bataya": {
+  "en": "What they said"
+ },
+ "Haan, bahi mein likh do": {
+  "en": "Yes, write it in the book"
+ },
+ "Likh diya. Tareekh aane par Munshi yaad dilayegi.": {
+  "en": "Written. Munshi will remind you when the date comes."
+ },
+ "Theek hai, nahi likha.": {
+  "en": "Okay, not written."
+ },
+ "Phone mein jagah nahi hai, nahi likha.": {
+  "en": "The phone has no space, not written."
+ },
+ "Yeh demo tha. Kisi ko phone nahi gaya aur bahi mein kuch nahi likha.": {
+  "en": "This was a demo. Nobody was called and nothing was written in the book."
+ },
+ "Aur phone karo": {
+  "en": "Make more calls"
+ },
+ "Munshi ne kya likha": {
+  "en": "What Munshi noted"
+ },
+ "Kaam": {
+  "en": "Task"
+ },
+ "Kab": {
+  "en": "When"
+ },
+ "Order dena": {
+  "en": "Give an order"
+ },
+ "Claim maangna": {
+  "en": "Ask for a claim"
+ },
+ "Order taiyar hai, batana": {
+  "en": "Say the order is ready"
+ },
+ "Udhaar yaad dilana": {
+  "en": "Remind about credit"
+ },
+ "Delivery kab, poochhna": {
+  "en": "Ask when the delivery comes"
+ },
+ "Rate poochhna": {
+  "en": "Ask the rate"
+ },
+ "Rate kam karwana": {
+  "en": "Ask for a lower rate"
+ },
+ "Payment ka time maangna": {
+  "en": "Ask for more time to pay"
+ },
+ "Purane grahak ko bulana": {
+  "en": "Invite an old customer back"
+ },
+ "Jawab mil gaya": {
+  "en": "Answered"
+ },
+ "Mana kiya": {
+  "en": "Refused"
+ },
+ "Baad mein": {
+  "en": "Later"
+ },
+ "Aap khud baat kijiye": {
+  "en": "Please talk to them yourself"
+ },
+ "Phone nahi chahte": {
+  "en": "Does not want calls"
+ },
+ "Grahak ko subah 8 se shaam 7 ke beech hi phone kijiye.": {
+  "en": "Call customers only between 8 in the morning and 7 in the evening."
+ },
+ "Teen din mein ek baar hi yaad dilaiye.": {
+  "en": "Remind only once in 3 days."
+ },
+ "Namoona dekho": {
+  "en": "See a sample"
+ },
+ "Dono taraf ki baat app bolegi": {
+  "en": "The app speaks both sides"
+ },
+ "Aap jawab dijiye": {
+  "en": "You answer"
+ },
+ "Aap supplier ya grahak banein aur bolkar jawab dein": {
+  "en": "Play the supplier or customer and answer by voice"
+ },
+ "Asli phone, speaker par": {
+  "en": "Real phone, on speaker"
+ },
+ "Doosre phone se call lagaiye aur speaker on karke paas rakhiye": {
+  "en": "Make the call from another phone, turn on its speaker and keep it close"
+ },
+ "{0} ने {1} कहा था। हो गया या दोबारा पूछें?": {
+  "en": "{0} had said {1}. Is it done, or should we ask again?",
+  "note": "{0} is a person or supplier, {1} is a date"
+ },
+ "यह माल चाहिए: {0}। भेज देंगे?": {
+  "en": "We need these goods: {0}. Will you send them?"
+ },
+ "{0} के {1} पीस खराब निकले। बदल देंगे?": {
+  "en": "{1} pieces of {0} were damaged. Will you replace them?",
+  "note": "{0} is an item, {1} is how many"
+ },
+ "{0} के {1} फ्री पीस अभी नहीं मिले। भेज देंगे?": {
+  "en": "{1} free pieces of {0} have not come yet. Will you send them?",
+  "note": "{0} is an item, {1} is how many"
+ },
+ "{0} के {1} पीस तारीख़ से पहले नहीं बिकेंगे। बदल देंगे?": {
+  "en": "{1} pieces of {0} will not sell before their date. Will you replace them?",
+  "note": "{0} is an item, {1} is how many"
+ },
+ "दुकान पर आपका {0} रुपये का उधार बाकी है। कब तक दे पाएंगे?": {
+  "en": "You have {0} rupees of credit unpaid at the shop. By when can you pay?"
+ },
+ "{0} के {1} पीस लेने हैं। एक पीस का रेट क्या लगेगा?": {
+  "en": "We want to buy {1} pieces of {0}. What will the rate be for one piece?",
+  "note": "{0} is an item, {1} is how many"
+ },
+ "{0} का रेट {1} से {2} रुपये हो गया है। कितना कम हो सकता है?": {
+  "en": "The rate of {0} has gone from {1} to {2} rupees. How much lower can it be?"
+ },
+ "आपके {0} रुपये {1} को देने हैं। इसे कब तक बढ़ा सकते हैं?": {
+  "en": "We have to pay you {0} rupees on {1}. Until when can you extend it?",
+  "note": "{0} is an amount, {1} is a date"
+ },
+ "नमस्ते, मैं {0} की एआई सहायक मुंशी बोल रही हूं।": {
+  "en": "Hello, this is Munshi, the AI assistant of {0}.",
+  "note": "{0} is the shop's name"
+ },
+ "क्या मेरी बात {0} जी से हो रही है?": {
+  "en": "Am I speaking with {0}?"
+ },
+ "यानी {0}, ठीक है?": {
+  "en": "So that means {0}, is that right?",
+  "note": "{0} is a date"
+ },
+ "यानी एक पीस {0} रुपये, ठीक है?": {
+  "en": "So one piece is {0} rupees, is that right?"
+ },
+ "ठीक है, {0} रुपये। फ़ैसला मालिक करेंगे। धन्यवाद।": {
+  "en": "Okay, {0} rupees. The owner will decide. Thank you."
+ },
+ "ठीक है, {0}। मालिक को बता दूंगी। धन्यवाद।": {
+  "en": "Okay, {0}. I will tell the owner. Thank you.",
+  "note": "{0} is a date"
+ },
+ "{0} फ़ोन करने हैं। शुरू करूं?": {
+  "en": "There are {0} calls to make. Shall I start?"
+ },
+ "{0} में से {1} से जवाब मिल गया।": {
+  "en": "Out of {0} people, {1} gave an answer."
+ },
+ "सबसे कम रेट {0} का है, {1} रुपये।": {
+  "en": "The lowest rate is from {0}, {1} rupees."
+ },
+ "आपका ऑर्डर तैयार है। कब लेने आएंगे?": {
+  "en": "Your order is ready. When will you come to take it?"
+ },
+ "अगली डिलीवरी कब आएगी?": {
+  "en": "When will the next delivery come?"
+ },
+ "काफ़ी दिन से आप नहीं आए। कोई सामान निकालकर रख दें?": {
+  "en": "You have not come for many days. Shall we keep some goods ready for you?"
+ },
+ "ठीक है, मालिक को बता दूंगी। धन्यवाद।": {
+  "en": "Okay, I will tell the owner. Thank you."
+ },
+ "ठीक है, बाद में बात करेंगे। धन्यवाद।": {
+  "en": "Okay, we will talk later. Thank you."
+ },
+ "माफ़ कीजिए, मैं समझ नहीं पाई। मालिक खुद बात करेंगे। धन्यवाद।": {
+  "en": "Sorry, I could not understand. The owner will talk to you. Thank you."
+ },
+ "ठीक है, अब फ़ोन नहीं करेंगे। माफ़ कीजिए।": {
+  "en": "Okay, we will not call again. Sorry."
+ },
+ "माफ़ कीजिए, समझ नहीं आया।": {
+  "en": "Sorry, I did not understand."
+ },
+ "जी, मैं एआई सहायक हूं, इंसान नहीं। दुकान के मालिक की तरफ़ से बोल रही हूं।": {
+  "en": "Yes, I am an AI assistant, not a person. I am speaking for the shop's owner."
+ },
+ "कब तक?": {
+  "en": "By when?"
+ },
+ "एक पीस का कितना रुपये?": {
+  "en": "How many rupees for one piece?"
+ },
+ "ठीक है।": {
+  "en": "Okay."
+ },
+ "बहुत अच्छा, मालिक को बता दूंगी। धन्यवाद।": {
+  "en": "Very good, I will tell the owner. Thank you."
+ },
+ "इस काम के लिए अभी कोई नहीं मिला।": {
+  "en": "Nobody was found for this task right now."
+ },
+ "Gupta Agency ko phone karke order do": {
+  "en": "Call Gupta Agency and give the order"
  }
 }

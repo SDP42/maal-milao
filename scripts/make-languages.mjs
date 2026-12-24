@@ -19,7 +19,7 @@ function templates(src) {
   }
   return out;
 }
-const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/shop/setup.ts", "src/lib/shop/insights.ts", "src/lib/shop/advice.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
+const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/shop/setup.ts", "src/lib/shop/insights.ts", "src/lib/shop/advice.ts", "src/lib/agent/contact.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
 const speech = new Set(lib.flatMap((f) => { const s = readFileSync(f, "utf8"); return [...templates(s), ...[...s.matchAll(/(?:hi: |\? |: |\[|plain\()"([^"\n]*[\u0900-\u097F][^"\n]*)"/g)].map((m) => m[1].trim())]; }).filter((x) => x.length > 3));
 const ui = new Set();
 for (const f of walk("src/components")) {
@@ -36,8 +36,10 @@ for (const m of jobs.matchAll(/(?:name: |about: |look\(|result: |: |\? )"([A-Z][
 for (const m of readFileSync("src/components/munshi/Work.tsx", "utf8").matchAll(/const SAID[^\n]*/g)) for (const q of m[0].matchAll(/: "([^"]+)"/g)) ui.add(q[1]);
 for (const x of ["Andaaza nahi hai", "7 din tak", "8 se 30 din", "30 din se purana", "7 din ki bikri ke baad andaaza aayega", "Safari mein Share dabaiye, phir Add to Home Screen.", "Chrome ya Edge ke menu mein Install chuniye. Mac ke Safari mein File, phir Add to Dock."]) ui.add(x);
 // The Aage page: its tabs, cards, number boxes, goods and flags.
+// Munshi on the phone: reasons, results, ways and the rules that hold a call back.
+for (const f of ["src/lib/agent/contact.ts", "src/components/munshi/Room.tsx"]) { const s = readFileSync(f, "utf8"); for (const m of s.matchAll(/const (?:KIND|RESULT|WAYS)\b[^\n]*|const hold = [^\n]*/g)) for (const q of m[0].matchAll(/"([A-Z][^"]{3,})"/g)) ui.add(q[1]); }
 for (const f of ["src/components/Aage.tsx", ...walk("src/components/ahead"), "src/lib/shop/events.ts"]) { const s = readFileSync(f, "utf8"); for (const m of s.matchAll(/(?:title|label)="([^"]+)"/g)) ui.add(m[1]); for (const m of s.matchAll(/^(?:export )?const (?:PARTS|KIND|KINDS|FLAG|TWO|CATEGORY|rows)\b[^\n]*|^  const rows[^\n]*/gm)) for (const q of m[0].matchAll(/: "([A-Z][^"]*)"|\["[a-z]+", "([^"]+)"\]|\["([A-Z][^"]+)", /g)) ui.add(q[1] ?? q[2] ?? q[3]); for (const m of s.matchAll(/setBad\([^)]*\)/g)) for (const q of m[0].matchAll(/"([^"]+)"/g)) ui.add(q[1]); }
-for (const x of ["WhatsApp", "likely", "take", "less", "asked", "free", "apple", " : "]) ui.delete(x);
+for (const x of ["real", "plan", "over", "ring", "yes", "left", "ravivar|itvaar|itwar|sunday|रविवार|इतवार|संडे", "WhatsApp", "likely", "take", "less", "asked", "free", "apple", " : "]) ui.delete(x);
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));
