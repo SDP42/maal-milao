@@ -1,10 +1,10 @@
 "use client";
 
-import { ContactShadows, Environment, Lightformer, RoundedBox } from "@react-three/drei";
-import { Canvas, useFrame } from "@react-three/fiber";
+import { RoundedBox } from "@react-three/drei";
+import { useFrame } from "@react-three/fiber";
 import { useEffect, useMemo, useRef } from "react";
 import * as THREE from "three";
-import { MAX_DRAWN, PACK, packTexture, slot, targetTilt, type Stack } from "./packs";
+import { MAX_DRAWN, PACK, packTexture, slot, targetTilt, type Stack } from "@/components/scene/packs";
 
 const ARM = 1.62;
 const BEAM_Y = 2.75;
@@ -72,10 +72,10 @@ function Missing({ stack, group, groups }: { stack: Stack; group: number; groups
     <group ref={root}>
       {Array.from({ length: Math.max(0, to - from) }, (_, i) => (
         <group key={i} position={slot(from + i, group, groups)}>
-          <lineSegments geometry={edges}><lineBasicMaterial color="#ff2f7d" toneMapped={false} /></lineSegments>
+          <lineSegments geometry={edges}><lineBasicMaterial color="#ff2440" toneMapped={false} /></lineSegments>
           <mesh>
             <boxGeometry args={[PACK.w, PACK.h, PACK.d]} />
-            <meshBasicMaterial color="#ff2f7d" transparent opacity={0.42} depthWrite={false} toneMapped={false} />
+            <meshBasicMaterial color="#ff2440" transparent opacity={0.42} depthWrite={false} toneMapped={false} />
           </mesh>
         </group>
       ))}
@@ -104,7 +104,7 @@ function Tray({ children }: { children: React.ReactNode }) {
   );
 }
 
-function Scale({ stacks, hasBill }: { stacks: Stack[]; hasBill: boolean }) {
+export default function Scale({ stacks, hasBill }: { stacks: Stack[]; hasBill: boolean }) {
   const beam = useRef<THREE.Group>(null);
   const left = useRef<THREE.Group>(null);
   const right = useRef<THREE.Group>(null);
@@ -144,78 +144,5 @@ function Scale({ stacks, hasBill }: { stacks: Stack[]; hasBill: boolean }) {
         {hasBill && stacks.map((s, i) => <Packs key={s.id} stack={s} group={i} groups={stacks.length} paper />)}
       </Tray></group>
     </group>
-  );
-}
-
-/** Shelves of plain jars and boxes, so the scale stands inside a shop. */
-function Shop() {
-  const goods = useRef<THREE.InstancedMesh>(null);
-  useEffect(() => {
-    const m = goods.current;
-    if (!m) return;
-    const d = new THREE.Object3D();
-    const colours = ["#c4472f", "#e9a820", "#2d7a5f", "#f3e3bd", "#315d9b", "#b8396b", "#efe9da"].map((c) => new THREE.Color(c));
-    let i = 0;
-    for (let shelf = 0; shelf < 4; shelf++) for (let k = 0; k < 34; k++) {
-      const seed = Math.abs(Math.sin(shelf * 71.3 + k * 12.9) * 43758.5) % 1;
-      const h = 0.4 + seed * 0.38;
-      d.position.set(-6.6 + k * 0.4, 0.5 + shelf * 1.15 + h / 2, -3.1);
-      d.scale.set(0.3 + seed * 0.06, h, 0.3);
-      d.updateMatrix();
-      m.setMatrixAt(i, d.matrix);
-      m.setColorAt(i++, colours[Math.floor(seed * 97) % colours.length]);
-    }
-    m.instanceMatrix.needsUpdate = true;
-    if (m.instanceColor) m.instanceColor.needsUpdate = true;
-  }, []);
-  return (
-    <group>
-      <mesh position={[0, 2.4, -3.45]} receiveShadow><planeGeometry args={[18, 9]} /><meshStandardMaterial color="#0f5c50" roughness={0.9} /></mesh>
-      {[0, 1, 2, 3].map((n) => (
-        <mesh key={n} position={[0, 0.45 + n * 1.15, -3.1]} receiveShadow><boxGeometry args={[14.4, 0.07, 0.6]} /><meshStandardMaterial color="#7d4a26" roughness={0.7} /></mesh>
-      ))}
-      <instancedMesh ref={goods} args={[undefined, undefined, 136]}><cylinderGeometry args={[0.5, 0.5, 1, 14]} /><meshStandardMaterial color="#a9a196" roughness={0.42} /></instancedMesh>
-      <RoundedBox args={[13, 0.34, 3.1]} radius={0.05} position={[0, -0.17, 0]} receiveShadow><meshStandardMaterial color="#8a4d27" roughness={0.48} /></RoundedBox>
-      <mesh position={[0, -1.2, 1.5]}><boxGeometry args={[13, 1.8, 0.08]} /><meshStandardMaterial color="#0b3f38" roughness={0.75} /></mesh>
-    </group>
-  );
-}
-
-function Camera({ focus }: { focus: "all" | "count" | "bill" }) {
-  const look = useRef(new THREE.Vector3(0, 1.5, 0));
-  useFrame(({ clock, camera, size, scene }, delta) => {
-    const slope = Math.tan((19 * Math.PI) / 180);
-    const x = focus === "count" ? -ARM : focus === "bill" ? ARM : 0;
-    // Step back until the wanted part fits both the width and the height.
-    const across = (focus === "all" ? 3.35 : 1.85) / (slope * (size.width / size.height));
-    const distance = THREE.MathUtils.clamp(Math.max(across, focus === "all" ? 5.6 : 4.9), 4.9, 17);
-    const ease = 1 - Math.exp(-delta * 2.4);
-    camera.position.lerp(new THREE.Vector3(x * 0.75 + Math.sin(clock.elapsedTime * 0.25) * 0.3, 2 + distance * 0.13, distance), ease);
-    look.current.lerp(new THREE.Vector3(x, focus === "all" ? 1.5 : 1.35, 0), ease);
-    camera.lookAt(look.current);
-    if (scene.fog instanceof THREE.Fog) { scene.fog.near = camera.position.z + 1.5; scene.fog.far = camera.position.z + 7.5; }
-  });
-  return null;
-}
-
-export interface TaraazuProps { stacks: Stack[]; hasBill: boolean; focus?: "all" | "count" | "bill"; paused?: boolean }
-
-export default function Taraazu({ stacks, hasBill, focus = "all", paused = false }: TaraazuProps) {
-  return (
-    <Canvas shadows dpr={[1, 1.75]} frameloop={paused ? "never" : "always"} camera={{ position: [0, 3, 9], fov: 38 }} gl={{ antialias: true, powerPreference: "high-performance" }} aria-hidden>
-      <color attach="background" args={["#0c3b35"]} />
-      <fog attach="fog" args={["#0c3b35", 11, 24]} />
-      <ambientLight intensity={0.35} />
-      <directionalLight position={[4.5, 7, 5]} intensity={2.3} color="#ffe2b0" castShadow shadow-mapSize={[1024, 1024]} shadow-camera-left={-5} shadow-camera-right={5} shadow-camera-top={5} shadow-camera-bottom={-3} shadow-bias={-0.0004} />
-      <Environment resolution={128} frames={1}>
-        <Lightformer intensity={3.2} color="#fff1d0" position={[0, 5, 4]} scale={[9, 2, 1]} />
-        <Lightformer intensity={2} color="#ffc56b" position={[-6, 2, 2]} rotation-y={Math.PI / 2} scale={[5, 3, 1]} />
-        <Lightformer intensity={1.1} color="#7fd8c5" position={[6, 1, 1]} rotation-y={-Math.PI / 2} scale={[5, 3, 1]} />
-      </Environment>
-      <Shop />
-      <Scale stacks={stacks} hasBill={hasBill} />
-      <ContactShadows position={[0, 0.005, 0]} opacity={0.5} scale={9} blur={2.4} far={3} frames={paused ? 1 : Infinity} resolution={256} />
-      <Camera focus={focus} />
-    </Canvas>
   );
 }
