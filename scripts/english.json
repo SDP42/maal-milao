@@ -3114,5 +3114,26 @@
  },
  "Jis bhasha mein boliye, usi mein jawab": {
   "en": "Reply in the language I speak"
+ },
+ "Dukaan ki copy": {
+  "en": "Copy of the shop"
+ },
+ "Copy rakho": {
+  "en": "Save a copy"
+ },
+ "Copy wapas lao": {
+  "en": "Bring a copy back"
+ },
+ "Is phone se sab mitao": {
+  "en": "Erase all from this phone"
+ },
+ "Pakka? Sab mit jayega": {
+  "en": "Sure? All will be erased"
+ },
+ "Aapki jaankari kahan jati hai": {
+  "en": "Where your data goes"
+ },
+ "Yeh copy is app ki nahi hai.": {
+  "en": "This copy is not from this app."
  }
 }

@@ -7,6 +7,7 @@ import { PERSONAS, type Persona } from "@/lib/speech/lines";
 import { isLang, LANGS } from "@/lib/i18n/langs";
 import { useLang } from "@/lib/i18n/local";
 import { InstallButton } from "./Install";
+import { Keep } from "./Keep";
 import { Leaf, Screen, turn } from "./Leaf";
 import { PhoneEars, useEarsReady } from "./PhoneEars";
 import { pick } from "./follow";
@@ -47,6 +48,7 @@ function Settings() {
         <label className="switch"><input type="checkbox" checked={prefs.follow} onChange={(e) => setPrefs({ follow: e.target.checked })} /><span>{t("Jis bhasha mein boliye, usi mein jawab")}</span></label>
         <PhoneEars />
         <InstallButton />
+        <Keep />
       </div>
     </details>
   );
