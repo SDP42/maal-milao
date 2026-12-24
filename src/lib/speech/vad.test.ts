@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { Ears, RATE, resample } from "./vad";
+import { cutLong, Ears, RATE, resample } from "./vad";
 
 const CHUNK = 640;
 /** `parts` are [milliseconds, loudness]. */
@@ -26,4 +26,13 @@ describe("ears", () => {
   });
   it("never holds more than 24 seconds", () => expect(Math.max(...play(new Ears(), [[500, 0.004], [30000, 0.2], [1200, 0.004]]))).toBeLessThanOrEqual(24_100));
   it("brings 48 kHz down to 16 kHz", () => expect(resample(new Float32Array(4800), 48_000)).toHaveLength(1600));
+  it("cuts a long recording at the quiet moment, losing nothing", () => {
+    const x = new Float32Array(15 * RATE).fill(0.2);
+    x.fill(0, 7 * RATE, 7.4 * RATE);
+    const parts = cutLong(x);
+    expect(parts.map((p) => p.length).reduce((a, b) => a + b)).toBe(x.length);
+    expect(parts).toHaveLength(2);
+    expect(parts[0].length / RATE).toBeGreaterThan(6.9);
+    expect(parts[0].length / RATE).toBeLessThan(7.5);
+  });
 });

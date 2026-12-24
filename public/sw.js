@@ -1,5 +1,7 @@
 // Keeps the screens on the device, so the app opens with no internet. Anything from /api is never kept.
 const CACHE = "maal-milao-v1";
+// Our own speech model is large, so it is kept apart and only fetched again when its version changes.
+const EARS = "maal-milao-ears-1";
 const PAGES = ["/", "/aaj", "/dukaan", "/bahi", "/aage", "/dashboard", "/shuru"];
 
 /** Every script, style and font a file names, and the files those name in turn. Some screens load their code only when opened. */
@@ -26,7 +28,7 @@ self.addEventListener("install", (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => { const seen = new Set(); return Promise.all([...PAGES.map((p) => savePage(c, p, seen)), c.addAll(["/lane.webp", "/lane-tall.webp"]).catch(() => {})]); }).then(() => self.skipWaiting()));
 });
 self.addEventListener("activate", (e) => {
-  e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
+  e.waitUntil(caches.keys().then((all) => Promise.all(all.filter((k) => k !== CACHE && k !== EARS).map((k) => caches.delete(k)))).then(() => self.clients.claim()));
 });
 
 /** New from the internet when there is one, otherwise the copy kept here. */
@@ -42,8 +44,8 @@ async function fresh(request, key) {
     throw error;
   }
 }
-async function keptFirst(request) {
-  const cache = await caches.open(CACHE);
+async function keptFirst(request, name = CACHE) {
+  const cache = await caches.open(name);
   const kept = await cache.match(request);
   if (kept) return kept;
   const reply = await fetch(request);
@@ -54,6 +56,7 @@ self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
   if (e.request.method !== "GET" || url.origin !== location.origin || url.pathname.startsWith("/api/")) return;
   if (url.pathname.startsWith("/_next/static/")) return e.respondWith(keptFirst(e.request));
+  if (url.pathname.startsWith("/ears/")) return e.respondWith(keptFirst(e.request, EARS));
   // Only the owner's own screens. Links with a private code are never kept.
   if (e.request.mode === "navigate") { if (PAGES.includes(url.pathname)) e.respondWith(fresh(e.request, url.pathname)); return; }
   if (/^\/(lang|samples|icons)\/|^\/lane(-tall)?\.webp$/.test(url.pathname)) e.respondWith(fresh(e.request, url.pathname));

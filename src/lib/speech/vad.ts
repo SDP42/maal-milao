@@ -71,3 +71,22 @@ export function wav(samples: Float32Array): Blob {
   samples.forEach((v, i) => view.setInt16(44 + i * 2, Math.max(-1, Math.min(1, v)) * 32767, true));
   return new Blob([view], { type: "audio/wav" });
 }
+
+/** Cuts a long recording at its quietest moment, so every piece fits the 10 seconds our own model hears. */
+export function cutLong(x: Float32Array, most = 9.6 * RATE): Float32Array[] {
+  const out: Float32Array[] = [];
+  const step = RATE / 10;
+  let at = 0;
+  while (x.length - at > most) {
+    let best = at + most, quiet = Infinity;
+    for (let i = at + most / 2; i + step <= at + most; i += step) {
+      let sum = 0;
+      for (let k = 0; k < step; k++) sum += x[i + k] ** 2;
+      if (sum <= quiet) { quiet = sum; best = i + step / 2; }
+    }
+    out.push(x.slice(at, best));
+    at = best;
+  }
+  out.push(x.slice(at));
+  return out;
+}
