@@ -1,4 +1,4 @@
-const MODELS = (process.env.GEMINI_MODELS ?? "gemini-3.5-flash-lite,gemini-3.8-flash").split(",").map((m) => m.trim());
+const MODELS = (process.env.GEMINI_MODELS ?? "gemini-3.5-flash-lite,gemini-3.1-flash-lite").split(",").map((m) => m.trim());
 
 type Part = { text: string } | { inlineData: { mimeType: string; data: string } };
 
