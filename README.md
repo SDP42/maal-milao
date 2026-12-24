@@ -27,6 +27,16 @@ Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 **One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" stops it.
 
+**What is coming, and what to do** (`/aage`).
+
+- **Today:** one ranked list with rupees beside each line. "Munshi kare" does the whole job and asks first.
+- **Festivals and cricket:** 183 dated events across faiths and states. It says what to order and by when.
+- **Money:** two weeks of cash, whom to pay first, and the best order for a budget.
+- **Goods:** is this scheme worth it, what if I raise the price, how much milk for tomorrow, what to count, what to claim back.
+- **Customers and papers:** who stopped coming, whether to give credit, licence dates, a record for the bank.
+
+The festival rise starts as an assumption of 25%, which the owner can change. It then learns from the shop's own sales.
+
 **Your own shop** (`/shuru`). Say the shop's name, then your items: "Surf 1 kilo, khareed 120, bikri 140, 20 packet". It asks only for what you left out. A photo of an old bill works too. Every other screen then runs on your items.
 
 **Dashboard** (`/dashboard`). Sales, profit, mistakes caught, supplier record and credit age, for 7, 30 or 90 days. It can read itself aloud and download a file for Excel.

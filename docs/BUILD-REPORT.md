@@ -29,13 +29,27 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 | `/aaj` | **Munshi**, a voice that stays open: questions, sales, credit, shelf counts, undo | Owner |
 | `/aaj` | Sales, customer credit, supplier dues, shelf and forecast, order list, cash tally, supplier call | Owner |
 | `/aaj` | **Profit** per piece and per day, **expiry** dates with an estimate of what will be left, **customer orders**, **day report** read aloud | Owner |
-| `/aaj` | **Six spoken jobs**: morning start, make the order, credit reminders, save old stock, prepare for a delivery, close the shop. Each step is shown and read out | Owner |
+| `/aaj` | **Nine spoken jobs**: morning start, make the order, credit reminders, save old stock, prepare for a delivery, festival preparation, money plan, stop losses, close the shop. Each step is shown and read out | Owner |
+| `/aage` | **What to do now, and what is coming**: 19 tools in six sections, listed below | Owner |
 | `/shuru` | **Set up your own shop by talking**, or from a photo of an old bill | Any shopkeeper |
 | `/dashboard` | **Sales, profit, mistakes caught, supplier record and credit age** for 7, 30 or 90 days, with an Excel file | Owner |
 | `/bahi` | Every bill with its proof, supplier record, customer comments, QR code | Owner |
 | `/gino` | Count only. No rates and no bill are shown | Helper |
 | `/bolo` | Order goods by voice, with a name to call out. Or say what was missing or spoiled, with no name. Never a number, address or payment | Customer |
 | `/parchi` | See the mismatch and answer it | Supplier |
+
+**Aage, the look-ahead page** (24 December, afternoon). "Prediction" says what may happen. "Advice" says what to do about it.
+
+| Section | Prediction | Advice and automation |
+|---|---|---|
+| Today | Lost sales if nothing is ordered | One ranked list, rupees beside each line, each marked "estimate" or "from your book". "Munshi kare" starts the whole job |
+| Festivals | 30 days of sales, with the festival part shown apart. 183 events up to December 2027: seven faiths, state days, seasons, cricket | What to order and the last date to order. Goods people buy that the shop does not keep |
+| Money | Cash for 14 days, including restocking | Best order for a given budget. Whom to pay first. UPI payments not yet confirmed |
+| Goods | Days of stock lying on the shelf | Is a scheme worth taking. What a price rise can bear. Milk and bread for tomorrow. Five items to count today. Expiry and damage claims. Smaller packets at the same price. What to sell first in a power cut |
+| Customers | Regulars who stopped coming | Whether to give new credit, by a rule the owner can read |
+| Papers | Licence and scale dates coming up | A record of sales to show a bank |
+
+**Limits we chose:** the app never names anyone for missing goods, never gives a credit score, never says food is safe, never suggests a price above MRP, and never pays or sends anything itself.
 
 **How the parts connect:** a customer's complaint about torn packets is shown when that supplier next delivers. A helper's count waits for the owner's approval. A forecast becomes an order, and the order becomes a WhatsApp message or a call.
 
@@ -99,6 +113,10 @@ Four models are trained on the phone in about 0.2 seconds: last week repeated, w
 - The error for a single day is 27%. The order list uses an upper estimate, which covered real sales 88.8% of the time.
 - **The sales history is made up.** These scores show the method works on that data. They say nothing yet about a real shop.
 
+**Festivals:** we found no public measurement of how much kirana sales rise at each festival, only sellers' own claims. So the app starts at +25%, says it is an assumption, and lets the owner change it. After a festival passes, it moves towards the shop's own sales. Each date in the calendar has a source link. Dates that depend on the moon, and those not yet announced (IPL 2027, Ramadan), are marked.
+
+**The best order for a budget** is worked out exactly over whole boxes, counting only what can sell in 10 days. It is arithmetic, not a model.
+
 ## 6. Languages
 
 | Part | Languages |
@@ -139,7 +157,7 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 
 ## 10. Test results
 
-**Automatic tests:** 242 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 288 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -174,6 +192,8 @@ A line is dropped if it loses a blank, uses the wrong script or adds a figure. A
 | Talk about a birthday | Ignored | |
 
 **New features, tried in the browser at phone size:** a customer ordered two Maggi and one Surf, the owner's screen showed ₹168, and the sale was written only on "Cash". The day's profit showed ₹24 (₹20 on Surf, ₹2 on each Maggi). On the sample delivery, Surf's rate rose from ₹120 to ₹125 and the note said profit fell from ₹20 to ₹15 a piece.
+
+**Aage, tried in the browser** at laptop and phone size, on the sample shop: a claim was written, marked asked and closed; a short count showed ₹240 missing; "10 free 1" on 40 boxes was refused because it takes 67 days to sell; ₹100 in hand moved the cash warning to the top. We worked out one figure, the sales at risk, by hand and it agreed. Common Aage questions are understood without internet. **None of it has been tried by a shopkeeper**, and the new questions have not been tried by voice.
 
 **Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s.
 
