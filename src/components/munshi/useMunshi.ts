@@ -80,6 +80,8 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const past = useRef<Turn[]>([]);
   const openUntil = useRef(0);
   const working = useRef(false);
+  /** True while a line that was not heard clearly is being answered. */
+  const doubt = useRef(false);
   /** The language of the sentence now being answered. Other people's talk must not turn the app, so it waits for a reply. */
   const tongue = useRef<{ to: LangId | null } | null>(null);
   const tune = useCallback(() => { if (tongue.current) follow(tongue.current.to); tongue.current = null; }, []);
@@ -191,7 +193,7 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const propose = useCallback((action: Write, line: Line, q = "") => { setLive(null); setPending(action); answer(q, plain(line)); }, [answer]);
   /** Clear sales go straight into the book, and the shelf drops with them. "Wapas lo" takes one back. */
   const saleIn = useCallback((question: string) => { const now = state.current; return now.auto ? plainSale(question, now.shop.products) ?? (now.counter ? counterSale(question, now.shop.products) : null) : null; }, []);
-  const sellNow = useCallback(async (call: Call, q: string) => {
+  const sellNow = useCallback(async (call: Call, q: string, unsure = false) => {
     const { shop: at } = state.current;
     const f = await runTool(call, at);
     const a = f.action;
@@ -200,7 +202,7 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
     const have = stock(at.book, at.products);
     const left = a.lines.map((l) => { const s = have.find((x) => x.productId === l.productId); return s ? s.pieces - l.pieces : null; });
     // More than the shelf holds is more likely misheard, so that one is asked.
-    if (left.some((n) => n !== null && n < 0)) { setPending(a); return answer(q, { ...plain(f.say), panel: "sales", trail: ["sell"] }); }
+    if (unsure || left.some((n) => n !== null && n < 0)) { setPending(a); return answer(q, { ...plain(f.say), panel: "sales", trail: ["sell"] }); }
     setPending(null);
     const back = perform(a);
     if (!back) return answer(q, plain(REFUSED));
@@ -281,7 +283,7 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
       // "Haan" with nothing to confirm is not a question for the model.
       if (!now.pending && yesNo(question) && question.trim().split(/\s+/).length <= 2) { setPassed(true); return; }
       const sale = saleIn(question);
-      if (sale) return await sellNow(sale, heard);
+      if (sale) return await sellNow(sale, heard, doubt.current);
       // The microphone stays open for a page. Other people's talk is let pass and never sent on.
       if (took === "pass" || (page.current?.always && !called && Date.now() >= openUntil.current && !quickCall(question, now.shop) && !contactIn(question, now.shop))) { setPassed(true); return; }
       const wish = contactIn(question, now.shop);
@@ -312,14 +314,17 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
     const open = !!guest.current || !!page.current?.always || !!touring.current || !!state.current.round || !!job.current || Date.now() < openUntil.current || !!state.current.pending;
     if (open) setBusy(true);
     try {
-      const { text, heard, lang } = await listenFull(clip, prefsNow().lang);
+      const { text, heard, lang, unsure } = await listenFull(clip, prefsNow().lang);
+      // A "haan", an undo or someone else's words must be clear before they count.
+      if (unsure && (guest.current || yesNo(text) || isUndo(text))) throw new Error("Saaf nahi suna. Zara paas se phir boliye.");
+      doubt.current = !!unsure;
       if (guest.current) { setMessage(null); return guest.current(text, heard); }
       if (isBye(text) || isBye(heard)) return stopRef.current();
       if (!open && !isCalled(text, heard) && !saleIn(text)) return setPassed(true);
       setBusy(false);
       await hear(text, heard, lang);
     } catch (e) { if (open) setMessage(e instanceof Error ? e.message : "Phir se boliye."); } finally {
-      holdRef.current = false; if (!working.current) setBusy(false); }
+      doubt.current = false; holdRef.current = false; if (!working.current) setBusy(false); }
   }, [hear, saleIn]);
   // Talking over it always wins.
   const onTalk = useCallback(() => { holdRef.current = true; quiet(); setTalking(true); }, [quiet]);

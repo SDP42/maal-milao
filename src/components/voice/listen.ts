@@ -1,10 +1,10 @@
 import { prefsNow } from "@/components/app/prefs";
-import { hearHere, isSure, knows, markHere, offerEars } from "@/lib/speech/device";
+import { hearHere, isFair, isSure, knows, markHere, offerEars } from "@/lib/speech/device";
 import { follow, heardIn } from "@/components/app/follow";
 import type { LangId } from "@/lib/i18n/langs";
 import { getBook } from "@/lib/shop/book";
 
-export interface Heard { /** Hindi, Hinglish or English, for our parser. */ text: string; /** The words as they were said. */ heard: string; /** True when no sound left the device. */ here?: boolean; /** The language the service believes was spoken. */ lang?: LangId }
+export interface Heard { /** Hindi, Hinglish or English, for our parser. */ text: string; /** The words as they were said. */ heard: string; /** True when no sound left the device. */ here?: boolean; /** Heard here without internet, and not clearly. It may be read back, never written by itself. */ unsure?: boolean; /** The language the service believes was spoken. */ lang?: LangId }
 
 /** Sends one clip and returns its words. Throws a message that can be shown. */
 export async function listenFull(clip: Blob, lang: LangId): Promise<Heard> {
@@ -13,7 +13,8 @@ export async function listenFull(clip: Blob, lang: LangId): Promise<Heard> {
   markHere(!!mine && isSure(mine));
   if (mine && isSure(mine)) return { text: mine.text, heard: mine.text, here: true };
   try { return await listenOnline(clip, lang); } catch (e) {
-    // Never act on a guess: without internet an unsure line is asked for again.
+    // Without internet a fair line is used with care. A guess is asked for again.
+    if (mine && isFair(mine)) { markHere(true); return { text: mine.text, heard: mine.text, here: true, unsure: true }; }
     if (mine) throw new Error("Saaf nahi suna. Zara paas se phir boliye.");
     if (knows(lang)) offerEars();
     throw e;

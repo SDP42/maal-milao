@@ -14,6 +14,9 @@ export const LOW = 0.7;
 /** Is this line clear enough to act on without a second opinion? */
 export const isSure = (h: Here) => !!h.text && h.sure >= SURE && h.low >= LOW;
 
+/** Good enough to read back and ask about when nobody else can listen, but never to write on its own. */
+export const isFair = (h: Here) => !!h.text && h.sure >= 0.9 && h.low >= 0.5;
+
 let worker: Worker | null = null;
 let state: EarState = "off";
 let nextId = 0;
