@@ -1,0 +1,74 @@
+/** Hindi and Hinglish number words, 0 to 99, in Latin and Devanagari. */
+const WORDS: [number, string][] = [
+  [0, "zero shunya शून्य"], [1, "ek one एक"], [2, "do two दो"], [3, "teen three तीन"], [4, "char chaar four चार"],
+  [5, "paanch panch five पांच पाँच"], [6, "chhe che chhah six छह छः छे"], [7, "saat seven सात"], [8, "aath eight आठ"],
+  [9, "nau nine नौ"], [10, "das ten दस"], [11, "gyarah gyara eleven ग्यारह"], [12, "barah bara twelve बारह"],
+  [13, "terah tera thirteen तेरह"], [14, "chaudah chauda fourteen चौदह"], [15, "pandrah pandra fifteen पंद्रह पन्द्रह"],
+  [16, "solah sola sixteen सोलह"], [17, "satrah satra seventeen सत्रह"], [18, "atharah athara eighteen अठारह"],
+  [19, "unnis nineteen उन्नीस"], [20, "bees bis twenty बीस"], [21, "ikkis इक्कीस"], [22, "bais बाईस"], [23, "teis तेईस"],
+  [24, "chaubis चौबीस"], [25, "pachis pachchis पच्चीस"], [26, "chhabbis chabbis छब्बीस"], [27, "sattais सत्ताईस"],
+  [28, "atthais अट्ठाईस"], [29, "untis उनतीस"], [30, "tees thirty तीस"], [31, "ikattis इकतीस"], [32, "battis बत्तीस"],
+  [33, "taintis तैंतीस"], [34, "chauntis चौंतीस"], [35, "paintis पैंतीस"], [36, "chhattis chattis छत्तीस"], [37, "saintis सैंतीस"],
+  [38, "adtis अड़तीस"], [39, "untalis उनतालीस"], [40, "chalis chaalis forty चालीस"], [41, "iktalis इकतालीस"],
+  [42, "bayalis बयालीस"], [43, "taintalis तैंतालीस"], [44, "chawalis चवालीस"], [45, "paintalis पैंतालीस"],
+  [46, "chhiyalis छियालीस"], [47, "saintalis सैंतालीस"], [48, "adtalis अड़तालीस"], [49, "unchas उनचास"],
+  [50, "pachas fifty पचास"], [60, "saath sixty साठ"], [70, "sattar seventy सत्तर"], [72, "bahattar बहत्तर"],
+  [75, "pachattar पचहत्तर"], [80, "assi eighty अस्सी"], [90, "nabbe ninety नब्बे"], [96, "chhiyanve छियानवे"],
+];
+
+const SMALL = new Map<string, number>();
+for (const [value, names] of WORDS) for (const name of names.split(" ")) SMALL.set(name, value);
+
+const HUNDRED = new Set(["sau", "hundred", "सौ"]);
+const THOUSAND = new Set(["hazaar", "hazar", "thousand", "हजार", "हज़ार"]);
+const FIXED = new Map<string, number>([
+  ["dedh", 1.5], ["डेढ़", 1.5], ["dhai", 2.5], ["ढाई", 2.5], ["darjan", 12], ["dozen", 12], ["दर्जन", 12],
+]);
+const HALF_MORE = new Set(["saade", "sadhe", "साढ़े"]);
+
+export function toLatinDigits(text: string): string {
+  return text.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966));
+}
+
+export interface NumberAt {
+  value: number;
+  /** How many words were used. */
+  used: number;
+}
+
+/** Reads one number starting at a word. Returns null when there is none. */
+export function readNumber(words: string[], start: number): NumberAt | null {
+  let i = start;
+  let total = 0;
+  let current: number | null = null;
+  let half = false;
+
+  while (i < words.length) {
+    const word = words[i];
+    if (/^\d+(\.\d+)?$/.test(word)) {
+      if (current !== null || total) break;
+      current = Number(word);
+    } else if (HALF_MORE.has(word) && current === null && !half) {
+      half = true;
+    } else if (word === "darjan" || word === "dozen" || word === "दर्जन") {
+      current = (current ?? 1) * 12;
+      i++;
+      break;
+    } else if (FIXED.has(word) && current === null) {
+      current = FIXED.get(word)!;
+    } else if (SMALL.has(word)) {
+      const small = SMALL.get(word)!;
+      if (current === null) current = small + (half ? 0.5 : 0);
+      else if (current >= 100 && current % 100 === 0) current += small;
+      else break;
+    } else if (HUNDRED.has(word)) {
+      current = (current ?? 1) * 100;
+    } else if (THOUSAND.has(word)) {
+      total += (current ?? 1) * 1000;
+      current = null;
+    } else break;
+    i++;
+  }
+  if (current === null && !total) return null;
+  return { value: total + (current ?? 0), used: i - start };
+}
