@@ -30,3 +30,24 @@ export async function askJson<T>(name: string, parts: Part[], schema: object, ch
   }
   return null;
 }
+
+const VOICES = ["gemini-3.8-flash-lite-tts", "gemini-3.8-flash-tts"];
+/** Speaks a sentence and returns a WAV file. It finds the language by itself. */
+export async function sayAloud(text: string): Promise<Uint8Array<ArrayBuffer> | null> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) return null;
+  for (const model of VOICES) {
+    try {
+      const reply = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+        method: "POST",
+        headers: { "x-goog-api-key": key, "Content-Type": "application/json" },
+        body: JSON.stringify({ contents: [{ role: "user", parts: [{ text }] }], generationConfig: { responseModalities: ["AUDIO"], speechConfig: { voiceConfig: { prebuiltVoiceConfig: { voiceName: "Kore" } } } } }),
+        signal: AbortSignal.timeout(12_000),
+      });
+      if (!reply.ok) { console.error("speak", model, reply.status, (await reply.text()).slice(0, 200)); continue; }
+      const sound = (await reply.json()).candidates?.[0]?.content?.parts?.[0]?.inlineData;
+      if (typeof sound?.data === "string" && /wav/.test(sound.mimeType)) return new Uint8Array(Buffer.from(sound.data, "base64"));
+    } catch (error) { console.error("speak", model, error); }
+  }
+  return null;
+}

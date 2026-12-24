@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { prefsNow } from "@/components/app/prefs";
-import { canSpeak } from "@/lib/i18n/langs";
+import { canSpeak, SECOND_VOICE, type LangId } from "@/lib/i18n/langs";
 import { dictFor } from "@/lib/i18n/local";
 import { inLanguage } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
@@ -24,6 +24,22 @@ async function phoneVoice(text: string, lang: string, still: () => boolean): Pro
     said.onerror = () => done(false);
     speechSynthesis.speak(said);
   });
+}
+
+/** Sentences already spoken by the second service, so a repeat is instant and costs nothing. */
+const kept = new Map<string, Blob>();
+async function secondVoice(text: string, lang: string): Promise<Blob | null> {
+  if (!SECOND_VOICE.has(lang as LangId) || text.length > 400) return null;
+  const old = kept.get(text);
+  if (old) return old;
+  try {
+    const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, second: true }), signal: AbortSignal.timeout(20_000) });
+    if (!reply.ok) return null;
+    const sound = await reply.blob();
+    if (kept.size > 30) kept.delete(kept.keys().next().value!);
+    kept.set(text, sound);
+    return sound;
+  } catch { return null; }
 }
 
 /** Until when to leave our voice service alone after it failed, so replies are not kept waiting. */
@@ -61,40 +77,43 @@ export function useSpeaker(silent = false) {
       if (mine === turn.current) setSpeaking(false);
       return heard;
     }
-    let text = line.hi;
-    let tongue = "hi-IN";
-    try {
-      const other = lang !== "hinglish" && lang !== "hi-IN" ? inLanguage(line, lang, await dictFor(lang)) : null;
-      if (other) { text = other; tongue = lang; }
-      if (!canSpeak(lang)) {
-        // Only the phone may know this language. Otherwise it stays on screen, not read out in the wrong one.
-        const heard = !!other && mine === turn.current && await phoneVoice(text, tongue, () => mine === turn.current);
-        if (mine === turn.current) setSpeaking(false);
-        return heard;
-      }
-      if (Date.now() < restUntil) throw new Error();
-      const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: tongue }), signal: AbortSignal.timeout(7000) });
-      if (!reply.ok) { if (reply.status === 503) restUntil = Date.now() + 300_000; throw new Error(); }
-      const url = URL.createObjectURL(await reply.blob());
-      if (mine !== turn.current) { URL.revokeObjectURL(url); return false; }
+    const still = () => mine === turn.current;
+    const over = (heard: boolean) => { if (still()) setSpeaking(false); return heard; };
+    const play = async (sound: Blob) => {
+      if (!still()) return false;
+      const url = URL.createObjectURL(sound);
       const player = new Audio(url);
       audio.current = player;
       let heard = false;
-      const over = new Promise<void>((done) => {
-        finish.current = done;
-        player.onended = () => { heard = true; done(); };
-        player.onerror = () => done();
-      });
-      await player.play();
-      await over;
-      URL.revokeObjectURL(url);
-      if (mine === turn.current) setSpeaking(false);
+      try {
+        const ended = new Promise<void>((done) => {
+          finish.current = done;
+          player.onended = () => { heard = true; done(); };
+          player.onerror = () => done();
+        });
+        await player.play();
+        await ended;
+      } finally { URL.revokeObjectURL(url); }
       return heard;
-    } catch {
-      const heard = mine === turn.current && await phoneVoice(text, tongue, () => mine === turn.current);
-      if (mine === turn.current) setSpeaking(false);
-      return heard;
+    };
+    let text = line.hi;
+    let tongue = "hi-IN";
+    const other = lang !== "hinglish" && lang !== "hi-IN" ? inLanguage(line, lang, await dictFor(lang)) : null;
+    if (other) { text = other; tongue = lang; }
+    // Without the sentence in this language it stays on screen, not read out in the wrong one.
+    if (!canSpeak(lang) && !other) return over(false);
+    if (canSpeak(lang) && Date.now() >= restUntil) {
+      try {
+        const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: tongue }), signal: AbortSignal.timeout(7000) });
+        if (reply.ok) return over(await play(await reply.blob()));
+        if (reply.status === 503) restUntil = Date.now() + 300_000;
+      } catch { /* the next voice tries */ }
     }
+    // The phone's own voice is instant and free. The second service is slower, and knows languages most phones do not.
+    if (await phoneVoice(text, tongue, still)) return over(true);
+    if (!still()) return false;
+    const sound = await secondVoice(text, tongue);
+    try { return over(!!sound && await play(sound)); } catch { return over(false); }
   }, [quiet, silent]);
 
   return { speaking, say, quiet };

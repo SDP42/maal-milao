@@ -67,4 +67,14 @@ describe("an answer in the owner's own language", () => {
   it("is replaced by our own translated sentence when it is missing or in other letters", async () => {
     for (const own of [null, "Aaj kul bikri 0 hai."]) { const r = await tell(own); expect(r?.say.show).not.toBe(end.show); expect(r?.say.own).toBeUndefined(); }
   });
+  it("is not taken when it only repeats the question", async () => {
+    const q = "இன்று விற்பனை எவ்வளவு?";
+    const r = await ask(q, [], shop, { ...scripted(sales, { ...end, own: "இன்று விற்பனை எவ்வளவு" }), similar: async () => [], guide: async () => null } as never, "ta-IN");
+    expect(r?.say.own).toBeUndefined();
+  });
+  it("still knows the commonest questions when no model can be reached", async () => {
+    const off = { think: async () => null, similar: async () => [], guide: async () => null } as never;
+    for (const [q, l] of [["விற்பனை எவ்வளவு?", "ta-IN"], ["વેચાણ કેટલું?", "gu-IN"], ["आज किती विक्री झाली?", "mr-IN"]] as const) expect((await ask(q, [], shop, off, l))?.trail).toEqual(["sales"]);
+    expect((await ask("எனக்கு ஒரு கதை சொல்", [], shop, off, "ta-IN"))?.trail).toEqual([]);
+  });
 });

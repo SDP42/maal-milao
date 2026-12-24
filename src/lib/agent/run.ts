@@ -125,6 +125,17 @@ export function reflex(question: string, shop: Shop): Call | null {
   }
 }
 
+/** The commonest shop words in other languages, for when no model can be reached. */
+const ABROAD: [string, RegExp][] = [
+  ["bikri", /விற்பனை|అమ్మక|विक्री|વેચાણ|বিক্রি|বিক্ৰী|ਵਿਕਰੀ|ಮಾರಾಟ|വിൽപ്പന|വില്പന|ବିକ୍ରି|فروخت|vilpanai|ammak|vikri|vechan|marata|vilpana/i],
+  ["mangana", /ஆர்டர்|ఆర్డర్|मागवा|मागवाय|ઓર્ડર|মাগাব|অর্ডার|ਮੰਗਵਾ|ਆਰਡਰ|ಆರ್ಡರ್|ഓർഡർ|ଅର୍ଡର|آرڈر/],
+  ["khata", /கடன்|అప్పు|उधारी|ઉધાર|ধার|বাকি খাতা|ਉਧਾਰ|ಸಾಲ|കടം|ଧାର|ادھار/],
+  ["hafte", /வாரம்|வார|వారం|आठवड|અઠવાડિ|সপ্তাহ|ਹਫ਼ਤ|ਹਫਤ|ವಾರ|ആഴ്ച|ସପ୍ତାହ|ہفتے/],
+  ["kal ", /நேற்று|నిన్న|काल |ગઈકાલ|গতকাল|ਕੱਲ੍ਹ|ನಿನ್ನೆ|ഇന്നലെ|ଗତକାଲି/],
+];
+export const inShort = (q: string) => ABROAD.filter(([, r]) => r.test(q)).map(([w]) => w).join(" ");
+const same = (a: string, b?: string) => !!b && a.replace(/[^\p{L}\p{M}\p{N}]/gu, "") === b.replace(/[^\p{L}\p{M}\p{N}]/gu, "");
+
 const SORRY: Line = { hi: "यह मुझे नहीं पता। मेरे पास इसका हिसाब नहीं है।", show: "Yeh mujhe nahi pata. Mere paas iska hisaab nahi hai." };
 const last = (found: Found[], say: Line, grounded: boolean): Reply => {
   const f = [...found].reverse().find((x) => x.action) ?? found.find((x) => x.panel) ?? found[0];
@@ -150,7 +161,7 @@ export async function ask(question: string, past: Turn[], shop: Shop, help: Help
     const step = await help.think({ question: own && own !== question ? `${question} (own words: ${own})`.slice(0, 400) : question, past, lang, found: found.map((f) => ({ tool: f.tool, facts: f.facts, sources: f.sources.map((s) => s.id) })) });
     if (!step) {
       if (found.length) break;
-      const call = offlineCall(question);
+      const call = offlineCall(question) ?? offlineCall(inShort(`${question} ${own ?? ""}`));
       if (!call) return last([], SORRY, true);
       found.push(await runTool(call, shop, help.similar, help.guide));
       break;
@@ -159,8 +170,8 @@ export async function ask(question: string, past: Turn[], shop: Shop, help: Help
     if (step.kind !== "calls" || !step.calls.length) {
       const plain = isHindi(lang);
       const say: Line = { hi: step.hi, show: step.show, ...(step.own && !plain ? { own: { [lang]: step.own } } : {}) };
-      // Not in the owner's language: the tools' own sentences, which are already translated, are better than Hindi.
-      if (!plain && found.length && (!step.own || (lang !== "en-IN" && spokenIn(step.own, lang) !== lang))) break;
+      // Missing, in another language, or only the question again: the tools' own sentences, which are already translated, are better than Hindi.
+      if (!plain && found.length && (!step.own || same(step.own, question) || same(step.own, own) || (lang !== "en-IN" && spokenIn(step.own, lang) !== lang))) break;
       // An answer is accepted only when it rests on lookups and invents no figure.
       if (found.length && say.hi && say.show && isGrounded(say, question, found)) return last(found, say, true);
       break;

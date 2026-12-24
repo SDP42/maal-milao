@@ -5,7 +5,7 @@ import type { LangId } from "@/lib/i18n/langs";
 import type { Persona } from "@/lib/speech/lines";
 import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 
-export interface Prefs { voice: Persona; big: boolean; lang: LangId; /** Open the microphone when the app opens. */ wake: boolean; /** Write a clear cash or UPI sale as soon as it is said. */ auto: boolean; /** Hear on this device first, with our own trained model. */ here: boolean; /** Answer in whichever language was spoken. */ follow: boolean; /** The language chosen by hand. */ home?: LangId; /** The one in use before the app followed the speaker. */ was?: LangId }
+export interface Prefs { voice: Persona; big: boolean; lang: LangId; /** Open the microphone when the app opens. */ wake: boolean; /** Write a clear cash or UPI sale as soon as it is said. */ auto: boolean; /** Hear on this device first, with our own trained model. */ here: boolean; /** Answer in whichever language was spoken. */ follow: boolean; /** The language chosen by hand, if any. */ mine?: LangId; /** The one in use before the app followed the speaker. */ was?: LangId }
 const KEY = "maal-milao-prefs";
 const START: Prefs = { voice: "busy", big: false, lang: "hinglish", wake: false, auto: true, here: false, follow: true };
 let cache: Prefs | null = null;

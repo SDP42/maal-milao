@@ -14,7 +14,7 @@ const HINDI = ["hinglish", "hi-IN", "en-IN"];
 async function hearElsewhere(audio: File, type: string, lang: LangId, terms: string[], follow: boolean) {
   const name = LANGS.find((l) => l[0] === lang)?.[2] ?? "Hinglish";
   const plain = ["Hinglish", "Hindi", "English"].includes(name);
-  const which = follow ? `The shopkeeper usually speaks ${name}, but may use another Indian language or English in this one. Trust the sound, not the usual language. "lang": the code of the language really spoken, one of ${LANGS.slice(1).map((l) => `${l[0]} ${l[2]}`).join(", ")}. Hindi mixed with English is hi-IN. Marathi, Nepali and Maithili only when their own grammar is heard. It may be` : `The language is ${name},`;
+  const which = follow ? `The shopkeeper usually speaks ${name}, but may use another Indian language or English in this one. Trust the sound, not the usual language. "lang": the code of the language really spoken, one of ${LANGS.slice(1).map((l) => `${l[0]} ${l[2]}`).join(", ")}. Hindi mixed with English is hi-IN, and is never written in Bengali or Gujarati letters. Marathi, Nepali and Maithili only when their own grammar is heard. It may be` : `The language is ${name},`;
   const letters = follow ? "the language really spoken (Devanagari for Hindi, Tamil letters for Tamil, and so on; Latin letters only for English words)" : name === "Hinglish" ? "Hindi" : name;
   const inEnglish = "a faithful English translation that keeps who gave and who took";
   const got = await askJson("listen", [

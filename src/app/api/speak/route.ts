@@ -1,13 +1,20 @@
-import { canSpeak, isLang } from "@/lib/i18n/langs";
+import { canSpeak, isLang, SECOND_VOICE } from "@/lib/i18n/langs";
+import { sayAloud } from "@/lib/server/gemini";
 import { fail, tooMany } from "@/lib/server/limit";
 import { noteRefusal, resting } from "@/lib/server/sarvam";
 
 export async function POST(request: Request) {
   if (tooMany(request, "speak", 30)) return fail("Too many requests.", 429);
+  const { text, lang, second } = (await request.json().catch(() => ({}))) as { text?: unknown; lang?: unknown; second?: unknown };
+  if (typeof text !== "string" || !text.trim() || text.length > 900) return fail("Nothing to say.", 400);
+  // Asked for only after our first service and the phone's own voice both could not say it.
+  if (second === true) {
+    if (text.length > 400 || !isLang(lang) || !SECOND_VOICE.has(lang) || tooMany(request, "speak-second", 10)) return fail("Voice is not set up.", 503);
+    const sound = await sayAloud(text);
+    return sound ? new Response(sound, { headers: { "Content-Type": "audio/wav" } }) : fail("The voice service is busy.", 503);
+  }
   const key = process.env.SARVAM_API_KEY;
   if (!key || resting()) return fail("Voice is not set up.", 503);
-  const { text, lang } = (await request.json().catch(() => ({}))) as { text?: unknown; lang?: unknown };
-  if (typeof text !== "string" || !text.trim() || text.length > 900) return fail("Nothing to say.", 400);
 
   try {
     const spoken = isLang(lang) && canSpeak(lang) && lang !== "hinglish" ? lang : "hi-IN";
