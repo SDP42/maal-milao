@@ -8,6 +8,12 @@
 
 Built during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
+## Watch the story first
+
+**[Open story mode](https://maal-milao.vercel.app/kahani)**, or tell Munshi "kahani sunao". Six short chapters show the problem and then the answer, in English or Hindi, in about three minutes. It walks through the real app: a hand presses the real buttons, a light follows what matters, and a voice explains. Start from any chapter, pause it, or go back.
+
+It runs on a copy of the sample shop, so nothing it does is saved. The bill shown was read by the AI earlier. All voices are computer-made.
+
 ## Try it
 
 **The delivery check** (`/dukaan`)
