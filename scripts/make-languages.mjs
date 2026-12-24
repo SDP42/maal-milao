@@ -61,6 +61,8 @@ function good(key, to, script) {
   const words = to.replace(/\{\d\}|UPI|QR|WhatsApp|ElevenLabs|Munshi|Sarvam|AI|PIN/g, "");
   const letters = words.match(/\p{L}/gu) ?? [];
   if (letters.length && letters.filter((c) => new RegExp(`\\p{Script=${script}}`, "u").test(c)).length / letters.length < 0.85) return false;
+  // One letter of a third script inside a word is a slip the reader sees at once.
+  if (letters.some((c) => !new RegExp(`[\\p{Script=${script}}\\p{Script=Latin}\\p{Script=Common}\\p{Script=Inherited}]`, "u").test(c))) return false;
   const figures = (s) => (s.replace(/\{\d\}/g, "").match(/\p{Nd}+/gu) ?? []).join();
   return figures(to) === figures(english[key].en);
 }

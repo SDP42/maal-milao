@@ -71,9 +71,6 @@
  "Poochho": {
   "en": "Ask"
  },
- "Mic khula hai. Har vaakya likhne ke liye Sarvam AI ko jata hai. Hum awaaz save nahi karte.": {
-  "en": "The mic is open. Every sentence goes to Sarvam AI to be written down. We do not save your voice."
- },
  "Pehle kya khatam hoga": {
   "en": "What runs out first"
  },
@@ -2872,5 +2869,84 @@
  },
  "Gupta Agency ko phone karke order do": {
   "en": "Call Gupta Agency and give the order"
+ },
+ "Forecast sunao": {
+  "en": "Read the forecast aloud"
+ },
+ "Live AI abhi nahi mila. Yeh is sample bill ki pehle se save ki hui reading hai.": {
+  "en": "The live AI is not reachable now. This is a saved reading of this sample bill."
+ },
+ "Camera nahi khula. Neeche se photo chuniye.": {
+  "en": "The camera did not open. Choose a photo below."
+ },
+ "Bolkar photo lo": {
+  "en": "Take the photo by voice"
+ },
+ "Dashboard sunao": {
+  "en": "Read the dashboard aloud"
+ },
+ "Pichhla": {
+  "en": "Previous"
+ },
+ "Agla": {
+  "en": "Next"
+ },
+ "Bill poora dikhe, phir boliye: photo lo": {
+  "en": "When the whole bill is in view, say: take photo"
+ },
+ "Photo lo": {
+  "en": "Take the photo"
+ },
+ "kaagaz": {
+  "en": "papers"
+ },
+ "{0} हफ़्ते में {1} बार मांगा गया और नहीं मिला। अगले ऑर्डर में जोड़िए।": {
+  "en": "{0} was asked for {1} times this week and was not there. Add it to the next order.",
+  "note": "0=product, 1=number of times"
+ },
+ "{0} वापस दीजिए।": {
+  "en": "Give back {0} rupees.",
+  "note": "0=amount in rupees"
+ },
+ "{0} रुपये और लीजिए।": {
+  "en": "Take {0} rupees more.",
+  "note": "0=amount in rupees"
+ },
+ "{0}। {1} रुपये, {2}।{3} लिख दूं?": {
+  "en": "{0}. {1} rupees, {2}.{3} Shall I write it?",
+  "note": "0=items sold, 1=total, 2=cash or UPI, 3=empty or a sentence about change"
+ },
+ "कौन सी स्क्रीन खोलूं?": {
+  "en": "Which screen shall I open?"
+ },
+ "{0}। {1} रुपये, लिख दिया।": {
+  "en": "{0}. {1} rupees, written down.",
+  "note": "0=items sold, 1=total"
+ },
+ "शेल्फ पर {0} बचे।": {
+  "en": "{0} left on the shelf.",
+  "note": "0=number of pieces"
+ },
+ "{0}, बराबर है।": {
+  "en": "{0}, it matches.",
+  "note": "0=number counted"
+ },
+ "{0}। हिसाब से {1} थे, {2} कम हैं।": {
+  "en": "{0}. By the book there were {1}, so {2} are missing.",
+  "note": "0=number counted, 1=number in the book, 2=difference"
+ },
+ "{0}। हिसाब से {1} थे, {2} ज़्यादा हैं।": {
+  "en": "{0}. By the book there were {1}, so {2} are extra.",
+  "note": "0=number counted, 1=number in the book, 2=difference"
+ },
+ "{0} गिनती हो गईं। लिख दूं?": {
+  "en": "{0} counts are done. Shall I write them?",
+  "note": "0=number of items counted"
+ },
+ "कितने हैं? सिर्फ़ गिनती बोलिए।": {
+  "en": "How many are there? Say only the number."
+ },
+ "Mic khula hai. Har vaakya likhne ke liye Sarvam ya Google Gemini ko jata hai. Hum awaaz save nahi karte.": {
+  "en": "The mic is open. Every sentence goes to Sarvam or Google Gemini to be written down. We do not save your voice."
  }
 }

@@ -15,9 +15,14 @@ import { localise } from "./say";
 const shop: Shop = { book: SAMPLE_BOOK, feedback: SAMPLE_FEEDBACK, products: PRODUCTS, model: train(sampleSales(), dateAt), now: new Date("2026-12-24T06:00:00Z"), waiting: 1 };
 const numbers = (s: string) => (toLatinDigits(s).match(/\d+/g) ?? []).map(Number).sort((a, b) => a - b).join();
 
+const SCRIPT: Record<string, string> = { "bn-IN": "Bengali", "as-IN": "Bengali", "te-IN": "Telugu", "ta-IN": "Tamil", "gu-IN": "Gujarati", "kn-IN": "Kannada", "ml-IN": "Malayalam", "pa-IN": "Gurmukhi", "od-IN": "Oriya", "ur-IN": "Arabic", "ks-IN": "Arabic", "sd-IN": "Arabic", "mni-IN": "Meetei_Mayek", "sat-IN": "Ol_Chiki", "en-IN": "Latin" };
 /** Every spoken line, in every language file: it must come out, or fall back, with the same figures. */
 describe.each(LANGS.map((l) => l[0]).filter((l) => l !== "hinglish" && l !== "hi-IN"))("%s", (lang) => {
   const dict = JSON.parse(readFileSync(`public/lang/${lang}.json`, "utf8"));
+  it("never mixes in letters of another script", () => {
+    const strange = new RegExp(`[^\\p{Script=${SCRIPT[lang] ?? "Devanagari"}}\\p{Script=Latin}\\p{Script=Common}\\p{Script=Inherited}]`, "u");
+    expect(Object.values(dict as Record<string, string>).filter((v) => strange.test(v))).toEqual([]);
+  });
   it("keeps every figure in every answer", async () => {
     const calls = [...TOOLS.map((tool) => ({ tool })), ...["surf", "colgate"].flatMap((item) => (["last_rate", "last_delivery", "stock", "forecast", "order_plan", "sales", "finished", "sell"] as const).map((tool) => ({ tool, item }))), { tool: "dues", supplier: "Shree Traders" }, { tool: "problems", supplier: "Shree Traders" }, { tool: "khata", customer: "Ramesh" }, { tool: "credit", customer: "Ramesh", amount: 100, direction: "paid" }, { tool: "sell", customer: "Sunita", lines: [{ item: "maggi", pieces: 3 }] }];
     const lines = [brief(SAMPLE_BOOK, SAMPLE_FEEDBACK, 1, PRODUCTS, shop.now).hi];
