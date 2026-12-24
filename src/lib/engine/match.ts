@@ -71,3 +71,15 @@ export function matchProduct(text: string, products: Product[]): Match {
     choices: ranked.filter((r) => r.score >= 0.5 && best.score - r.score < 0.15).slice(0, 3).map((r) => r.product),
   };
 }
+
+const VOWEL: Record<string, string> = { "ा": "a", "ि": "i", "ी": "i", "ु": "u", "ू": "u", "े": "e", "ै": "ai", "ो": "o", "ौ": "au", "ृ": "ri", "अ": "a", "आ": "a", "इ": "i", "ई": "i", "उ": "u", "ऊ": "u", "ए": "e", "ऐ": "ai", "ओ": "o", "औ": "au" };
+const LETTER: Record<string, string> = { "क": "k", "ख": "kh", "ग": "g", "घ": "gh", "च": "ch", "छ": "chh", "ज": "j", "झ": "jh", "ट": "t", "ठ": "th", "ड": "d", "ढ": "dh", "ण": "n", "त": "t", "थ": "th", "द": "d", "ध": "dh", "न": "n", "प": "p", "फ": "f", "ब": "b", "भ": "bh", "म": "m", "य": "y", "र": "r", "ल": "l", "व": "v", "श": "sh", "ष": "sh", "स": "s", "ह": "h" };
+/** A Hindi-script name in Latin letters, close enough to compare: "रमेश" gives "ramesh". Other text is left as it is. */
+export function roman(text: string): string {
+  if (!/[\u0900-\u097F]/.test(text)) return text;
+  const c = [...text.normalize("NFC").replace(/़/g, "")];
+  return c.map((x, i) => {
+    if (LETTER[x]) return LETTER[x] + (c[i + 1] && (LETTER[c[i + 1]] || c[i + 1] === "ं") ? "a" : "");
+    return VOWEL[x] ?? (x === "ं" || x === "ँ" ? "n" : x === "्" ? "" : x);
+  }).join("");
+}

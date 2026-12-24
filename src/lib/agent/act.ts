@@ -5,7 +5,7 @@ import { addCredit, addSale, closeCash, setShelf, undo } from "@/lib/shop/till";
 import { setPrice } from "@/lib/shop/profit";
 import type { Action } from "./types";
 
-export type Write = Exclude<Action, { do: "open" } | { do: "run" } | { do: "many" } | { do: "walk" } | { do: "count_round" }>;
+export type Write = Exclude<Action, { do: "open" } | { do: "run" } | { do: "many" } | { do: "walk" } | { do: "count_round" }> | { /** Something only one tile can write. It returns how to take it back. */ do: "page"; run: () => (() => boolean) | null };
 
 /** Writes one confirmed action. Returns how to take it back, or null when the phone refused to store it. */
 export function perform(action: Write): (() => boolean) | null {
@@ -14,6 +14,7 @@ export function perform(action: Write): (() => boolean) | null {
   const restore = <K extends keyof Book>(key: K) => { const old = getBook()[key]; return () => change((b) => ({ ...b, [key]: old })); };
   const back = () => change((b) => ({ ...b, shelf, finished, gaps }));
   switch (action.do) {
+    case "page": return action.run();
     case "sell": { const id = addSale(action.lines.map(({ productId, item, pieces, price }) => ({ productId, item, pieces, price })), action.pay, action.customer); return id ? () => undo(id) : null; }
     case "credit": { const id = addCredit(action.customer, action.amount); return id ? () => undo(id) : null; }
     case "note_expiry": { const id = addExpiry(action.productId, action.date, action.pieces); return id ? () => removeExpiry(id) : null; }

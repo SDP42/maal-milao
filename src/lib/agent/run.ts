@@ -8,7 +8,7 @@ import type { LangId } from "@/lib/i18n/langs";
 import { J } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
 import { isMany, jobIn } from "./jobs";
-import { said } from "./said";
+import { figures, said } from "./said";
 import { lookFor, spotIn } from "./screens";
 import { runTool, type Note, type Shop } from "./tools";
 import { Call, type Found, type Reply, type Step } from "./types";
@@ -39,6 +39,29 @@ export function plainSale(question: string, products: Shop["products"]): Call | 
   const lines = parseCount(goods);
   if (!lines.length || lines.some((l) => l.quantity === null || l.unit === "case" || !Number.isInteger(l.quantity) || !matchProduct(l.spoken, products).product)) return null;
   return Call.parse({ tool: "sell", pay, amount: given ? Number(given[1]) : null, lines: lines.map((l) => ({ item: matchProduct(l.spoken, products).product!.name, pieces: l.quantity! })) });
+}
+
+/** What a customer or the owner adds around an item: "bhaiya ek Maggi dena please". */
+const POLITE = /(^|[\s,])(bhaiya|bhai|bhaiyya|uncle|aunty|please|zara|jara|ji|mujhe|humko|hume|dena|dedo|de do|de dijiye|dijiye|dijiyega|chahiye|chaiye|lena hai|le lo|lelo|give me|i want|cash|nakad|upi|online|scan|gpay|phonepe|mein|se|par|भैया|भाई|अंकल|आंटी|प्लीज|प्लीज़|ज़रा|जरा|जी|मुझे|हमको|हमें|देना|दे दो|दे दीजिए|दीजिए|दीजिएगा|चाहिए|लेना है|ले लो|कैश|नकद|यूपीआई|ऑनलाइन|स्कैन|में|से|पर)(?=$|[\s,.।!])/gi;
+/** Stock, orders, bills and complaints also name items with numbers. None of those is a sale. */
+const NOT_SALE = /(^|\s)(hai|hain|the|tha|thi|bach[aei]|aay[ae]|aa gay[ae]|baaki|nahi|है|हैं|थे|था|थी|बचे|बचा|आया|आए|बाकी|नहीं)(?=$|[\s,.।!])|order|mang|hata|nikal|khar?ab|toot|phat|gin|shelf|stock|daa?m|price|rate|phone|call|bill|supplier|khatam|expir|free|peti|box|carton|ऑर्डर|मंग|मँग|हटा|निकाल|खराब|ख़राब|टूट|फट|गिन|शेल्फ|स्टॉक|दाम|रेट|फोन|फ़ोन|बिल|सप्लायर|खत्म|ख़त्म|फ्री|मुफ्त|पेटी|डब्ब|बॉक्स/i;
+/** "1 Maggi", said at the counter, is a sale by itself. Every word must be a number, an item or a polite filler, or it steps aside. */
+export function counterSale(question: string, products: Shop["products"]): Call | null {
+  if (NOT_PLAIN.test(question) || NOT_SALE.test(question)) return null;
+  let text = question;
+  for (let i = 0; i < 3; i++) text = text.replace(POLITE, "$1 ");
+  // "Maggi do" can mean two or "give me", so it is not guessed.
+  if (/(^|\s)(do|दो)[\s.,।!]*$/i.test(text) && figures(text).length === 1) return null;
+  const lines = parseCount(text.replace(/[.।!]+/g, " "));
+  if (!lines.length || lines.length > 6) return null;
+  const all: { item: string; pieces: number }[] = [];
+  for (const l of lines) {
+    const p = matchProduct(l.spoken, products).product;
+    if (!p?.price || l.quantity === null || l.unit === "case" || !Number.isInteger(l.quantity) || l.quantity < 1) return null;
+    if (!l.spoken.split(" ").every((w) => w.length < 3 || matchProduct(w, products).product?.id === p.id || p.name.split(" ").some((x) => closeness(w, x) >= 0.75))) return null;
+    all.push({ item: p.name, pieces: l.quantity });
+  }
+  return Call.parse({ tool: "sell", pay: /(^|\s)(upi|online|scan|gpay|phonepe|यूपीआई|ऑनलाइन|स्कैन)(?=$|[\s,.।!])/i.test(question) ? "upi" : "cash", lines: all });
 }
 
 /** The questions the Aage page answers, understood on the phone. A named supplier or customer still goes to the model. */
