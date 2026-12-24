@@ -6,6 +6,7 @@ import { toLatinDigits } from "@/lib/engine/numbers";
 import type { LangId } from "@/lib/i18n/langs";
 import { J } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
+import { isMany, jobIn } from "./jobs";
 import { runTool, type Note, type Shop } from "./tools";
 import { Call, type Found, type Reply, type Step } from "./types";
 
@@ -26,7 +27,7 @@ export function isGrounded(line: Line, question: string, found: { facts: unknown
 export function offlineCall(question: string): Call | null {
   const q = question.toLowerCase();
   const has = (...w: string[]) => w.some((x) => q.includes(x));
-  const blank = { item: null, supplier: null, customer: null, query: null, period: null, amount: null, date: null, direction: null, pay: null, lines: [] };
+  const blank = { item: null, supplier: null, customer: null, query: null, period: null, amount: null, date: null, job: null, direction: null, pay: null, lines: [] };
   if (has("becha", "bech diya", "bika", "बेचा", "बिका") && /\d/.test(toLatinDigits(q))) {
     const lines = parseCount(q.replace(/becha|bech diya|bika|diya|cash|upi|बेचा|बिका|दिया/g, " ")).filter((l) => l.quantity !== null && l.unit !== "case").map((l) => ({ item: l.spoken, pieces: l.quantity! }));
     return Call.parse({ ...blank, tool: "sell", lines, pay: has("upi") ? "upi" : "cash" });
@@ -78,7 +79,8 @@ const last = (found: Found[], say: Line, grounded: boolean): Reply => {
 
 /** Think, look something up, think again: at most three rounds. Returns null when nobody was talking to it. */
 export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish"): Promise<Reply | null> {
-  const quick = reflex(question, shop);
+  const job = jobIn(question);
+  const quick = job ? Call.parse({ tool: "automate", job }) : reflex(question, shop);
   if (quick) { const f = await runTool(quick, shop); return last([f], f.say, true); }
   const found: Found[] = [];
   for (let round = 0; round < 3; round++) {
@@ -97,6 +99,8 @@ export async function ask(question: string, past: Turn[], shop: Shop, help: Help
       if (found.length && say.hi && say.show && isGrounded(say, question, found)) return last(found, say, true);
       break;
     }
+    // Several things in one breath, with something to write: done one after another, out loud.
+    if (round === 0 && isMany(step.calls)) return { ...last([], { hi: "", show: "" }, true), action: { do: "many", calls: step.calls } };
     const seen = new Set(found.map((f) => f.tool + JSON.stringify(f.facts)));
     const fresh = await Promise.all(step.calls.map((c) => runTool(c, shop, help.similar)));
     found.push(...fresh.filter((f) => !seen.has(f.tool + JSON.stringify(f.facts))));

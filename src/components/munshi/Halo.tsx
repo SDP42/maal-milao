@@ -1,18 +1,20 @@
 "use client";
 
 import { useEffect, useRef, type RefObject } from "react";
+import type { StepState } from "@/lib/agent/jobs";
 import type { Mode } from "./useMunshi";
 
 const TICKS = 132;
 
 /**
  * The voice. The ring is a clock of sound: each tick is one moment, and what was just said
- * travels round it. Asleep, it is a plain circle.
+ * travels round it. Asleep, it is a plain circle. During an automation an outer band shows one part per step.
  */
-export default function Halo({ mode, level, onPress, label }: { mode: Mode; level: RefObject<number>; onPress: () => void; label: string }) {
+export default function Halo({ mode, level, onPress, label, steps }: { steps: StepState[] | null; mode: Mode; level: RefObject<number>; onPress: () => void; label: string }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const now = useRef(mode);
-  useEffect(() => { now.current = mode; }, [mode]);
+  const parts = useRef(steps);
+  useEffect(() => { now.current = mode; parts.current = steps; }, [mode, steps]);
   useEffect(() => {
     const c = canvas.current;
     const g = c?.getContext("2d");
@@ -55,6 +57,18 @@ export default function Halo({ mode, level, onPress, label }: { mode: Mode; leve
         g.strokeStyle = v > 0.13 || chase > 0.05 ? `rgba(255,${190 + v * 40},${50 + v * 90},${0.5 + 0.5 * Math.max(v, chase)})` : `rgba(255,255,255,${0.32 + 0.18 * wake})`;
         g.lineWidth = i % 11 ? 2 : 3.2;
         g.beginPath(); g.moveTo(Math.cos(a) * inner, Math.sin(a) * inner); g.lineTo(Math.cos(a) * outer, Math.sin(a) * outer); g.stroke();
+      }
+      const band = parts.current;
+      if (band) for (const [i, s] of band.entries()) {
+        const gap = 0.05, span = (Math.PI * 2) / band.length;
+        const a = i * span - Math.PI / 2 + gap, b = (i + 1) * span - Math.PI / 2 - gap;
+        g.lineWidth = s === "now" || s === "ask" ? 6 : 4;
+        g.strokeStyle = s === "done" ? "#8fd6bd" : s === "failed" ? "#ff8a7a" : "rgba(255,255,255,.26)";
+        g.beginPath(); g.arc(0, 0, 163, a, b); g.stroke();
+        if (s === "now" || s === "ask") {
+          g.strokeStyle = s === "ask" ? `rgba(255,255,255,${0.6 + 0.4 * Math.sin(t * 6)})` : "#ffb81c";
+          g.beginPath(); g.arc(0, 0, 163, a, s === "ask" ? b : a + (b - a) * (0.25 + 0.7 * (0.5 - 0.5 * Math.cos(t * 2.2)))); g.stroke();
+        }
       }
       const beat = 62 + (m === "listening" ? (level.current ?? 0) * 12 : m === "waiting" ? Math.sin(t * 2) * 1.5 : 0);
       g.fillStyle = m === "asleep" ? "#fff" : "#ffb81c";

@@ -9,6 +9,7 @@ import { atRisk, expiring, toDate } from "@/lib/shop/expiry";
 import { margins, profit } from "@/lib/shop/profit";
 import { dayReport, reportLine } from "@/lib/shop/report";
 import type { CustomerOrder, Post } from "@/lib/shop/inbox";
+import { GUIDE } from "./guide";
 import type { Feedback, Kind } from "@/lib/shop/feedback";
 import { accounts, dayOf, saleTotal, stock, today } from "@/lib/shop/till";
 import type { Line } from "@/lib/speech/lines";
@@ -191,6 +192,15 @@ export async function runTool(call: Call, shop: Shop, similar?: (query: string, 
       const p = product ?? (call.lines[0] ? matchProduct(call.lines[0].item, products).product : null);
       return p && n !== null && Number.isInteger(n) ? found({ hi: T`शेल्फ पर ${hindiName(p)} ${n}। लिख दूं?`, show: `Shelf par ${p.name} ${n}. Likh doon?` }, {}, "stock", [], { do: "shelf_count", productId: p.id, pieces: n }, p.id) : none(tool, { hi: "कौन सा माल, और कितने?", show: "Kaun sa maal, aur kitne?" });
     }
+    case "how_to": {
+      const all = GUIDE.map((g) => ({ id: g.id, label: g.title, text: `${g.ask}. ${g.show}` }));
+      const hit = (similar ? await similar(call.query ?? "", all) : all.map((n) => ({ n, s: closeness(call.query ?? "", n.text) })).filter((x) => x.s >= 0.6).sort((a, b) => b.s - a.s).map((x) => x.n))[0];
+      const g = GUIDE.find((x) => x.id === hit?.id);
+      return g ? found({ hi: g.hi, show: g.show }, { answer: g.show }, null, [{ id: `guide-${g.id}`, label: g.source ? `${g.title}: ${g.source}` : g.title }]) : none(tool);
+    }
+    case "automate": return call.job
+      ? found({ hi: "ठीक है, शुरू करती हूं।", show: "Theek hai, shuru karti hoon." }, {}, null, [], { do: "run", job: call.job, supplier: call.supplier })
+      : found({ hi: "कौन सा काम करूं, चुनिए।", show: "Kaun sa kaam karoon, chuniye." }, {}, "jobs", [], { do: "open", panel: "jobs" });
     case "new_delivery": return found({ hi: "ठीक है, माल गिनते हैं।", show: "Theek hai, maal ginte hain." }, {}, null, [], { do: "open", panel: "delivery" });
     case "count_cash": return found({ hi: "नकद गिनकर बताइए।", show: "Cash ginkar bataiye." }, {}, "cash", [], { do: "open", panel: "cash" });
     case "call_supplier": return found({ hi: "किस सप्लायर को फ़ोन करना है, चुनिए।", show: "Kis supplier ko phone karna hai, chuniye." }, {}, "call", [], { do: "open", panel: "call" });

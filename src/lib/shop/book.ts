@@ -33,7 +33,9 @@ export interface ShelfCount { productId: string; pieces: number; at: string }
 export interface CashCount { id: string; at: string; expected: number; counted: number }
 /** A lot with a printed date. `pieces` is null when it covers everything on the shelf. */
 export interface Lot { id: string; productId: string; date: string; pieces: number | null; sample?: boolean }
-export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[] }
+/** An automation that ran, with what each step really did. */
+export interface Run { id: string; at: string; job: string; name: string; state: "done" | "stopped"; lines: { name: string; state: "done" | "left" | "failed"; result: string }[] }
+export interface Book { deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [

@@ -34,7 +34,8 @@ export function accounts(book: Book): Account[] {
   const list: Account[] = [];
   for (const c of [...(book.credits ?? [])].sort((a, b) => a.at.localeCompare(b.at))) {
     const row = list.find((r) => normalise(r.customer) === normalise(c.customer));
-    if (row) { row.amount = (paise(row.amount) + paise(c.amount)) / 100; row.entries.push(c); }
+    // Once everything was paid back, new credit starts from its own date.
+    if (row) { if (row.amount === 0) row.since = c.at; row.amount = (paise(row.amount) + paise(c.amount)) / 100; row.entries.push(c); }
     else list.push({ customer: c.customer, amount: c.amount, since: c.at, entries: [c] });
   }
   return list.filter((r) => r.amount !== 0).sort((a, b) => b.amount - a.amount);
