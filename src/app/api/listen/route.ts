@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { PRODUCTS } from "@/lib/shop/sample";
 import { isLang, LANGS, type LangId } from "@/lib/i18n/langs";
-import { askJson } from "@/lib/server/gemini";
+import { askJson, MODELS, writeDown } from "@/lib/server/gemini";
 import { fail, tooMany } from "@/lib/server/limit";
 import { noteRefusal, resting } from "@/lib/server/sarvam";
 
@@ -10,18 +10,34 @@ const KEYTERMS = PRODUCTS.flatMap((p) => [p.name, p.aliases[0]]).slice(0, 50);
 
 const Heard = z.object({ heard: z.string().max(600), text: z.string().max(600), lang: z.string().optional() });
 const HINDI = ["hinglish", "hi-IN", "en-IN"];
+const isPlain = (l: string) => HINDI.includes(l);
+/** Without this, short sentences in Gujarati, Marathi or Punjabi were written down as Hindi. */
+const TELL = `India's languages share many words, so first decide which language this is from its small words and verb endings, by sound: Gujarati has "કેટલું, થયું, છે, મને કહો"; Marathi "किती, झाली, आहे, मला सांगा"; Punjabi "ਕਿੰਨੀ, ਹੋਈ, ਵਿੱਚ, ਮੈਨੂੰ ਦੱਸੋ"; Bengali "কত, হয়েছে, আমাকে বলো"; Odia "କେତେ, ହେଲା, ମୋତେ କୁହନ୍ତୁ"; Assamese "কিমান, হ'ল, মোক"; Nepali "कति, भयो, छ"; Hindi "कितनी, हुई, में, मुझे बताओ". Do not turn another language into Hindi.`;
 /** A second pair of ears, for when Sarvam cannot be reached or has no credit left. */
 async function hearElsewhere(audio: File, type: string, lang: LangId, terms: string[], follow: boolean) {
   const name = LANGS.find((l) => l[0] === lang)?.[2] ?? "Hinglish";
   const plain = ["Hinglish", "Hindi", "English"].includes(name);
-  const which = follow ? `The shopkeeper usually speaks ${name}, but may use another Indian language or English in this one. Trust the sound, not the usual language. "lang": the code of the language really spoken, one of ${LANGS.slice(1).map((l) => `${l[0]} ${l[2]}`).join(", ")}. Hindi mixed with English is hi-IN, and is never written in Bengali or Gujarati letters. Marathi, Nepali and Maithili only when their own grammar is heard. It may be` : `The language is ${name},`;
-  const letters = follow ? "the language really spoken (Devanagari for Hindi, Tamil letters for Tamil, and so on; Latin letters only for English words)" : name === "Hinglish" ? "Hindi" : name;
   const inEnglish = "a faithful English translation that keeps who gave and who took";
-  const got = await askJson("listen", [
-    { text: `Write down exactly what the shopkeeper says in this recording. ${which} mixed with English shop words. "heard": the words as spoken, in the usual letters of ${letters}. "text": ${follow ? `the same as heard for Hindi or English, otherwise ${inEnglish}` : plain ? "the same as heard" : inEnglish}. Write quantities as they were said. Names of goods that may occur: ${terms.join(", ")}. Add nothing and guess nothing. If nobody speaks, return two empty strings.` },
-    { inlineData: { mimeType: type, data: Buffer.from(await audio.arrayBuffer()).toString("base64") } },
-  ], { type: "OBJECT", properties: { heard: { type: "STRING" }, text: { type: "STRING" }, lang: { type: "STRING" } }, required: ["heard", "text", ...(follow ? ["lang"] : [])] }, (v) => Heard.safeParse(v).data ?? null, 15_000);
-  return got?.value ?? null;
+  const goods = `Write quantities as they were said. Names of goods that may occur: ${terms.join(", ")}. Add nothing and guess nothing. If nobody speaks, return empty strings.`;
+  const task = follow
+    ? `Listen to one sentence from someone in an Indian shop. ${TELL}${plain ? "" : ` Only when the sentence itself does not tell, it is ${name}.`} "lang": its code, one of ${LANGS.slice(1).map((l) => `${l[0]} ${l[2]}`).join(", ")}. Hindi mixed with English is hi-IN. "heard": the exact words, in that language's own letters. "text": the same as heard for Hindi or English, otherwise ${inEnglish}. ${goods}`
+    : `Write down exactly what the shopkeeper says in this recording. The language is ${name}, mixed with English shop words. "heard": the words as spoken, in the usual letters of ${name === "Hinglish" ? "Hindi" : name}. "text": ${plain ? "the same as heard" : inEnglish}. ${goods}`;
+  const data = Buffer.from(await audio.arrayBuffer()).toString("base64");
+  const from = (models: string[]) => askJson("listen", [
+    { text: task },
+    { inlineData: { mimeType: type, data } },
+  ], { type: "OBJECT", properties: { lang: { type: "STRING" }, heard: { type: "STRING" }, text: { type: "STRING" } }, propertyOrdering: [...(follow ? ["lang"] : []), "heard", "text"], required: ["heard", "text", ...(follow ? ["lang"] : [])] }, (v) => {
+    const h = Heard.safeParse(v).data;
+    // Now and then the words come back as broken signs. The other model then tries.
+    return h && (!h.text.trim() || /\p{L}|\d/u.test(h.heard)) ? h : null;
+  }, 8_000, models);
+  const first = (await from(MODELS.slice(0, 1)))?.value;
+  if (first) return isPlain(first.lang ?? lang) ? { ...first, text: first.heard } : first;
+  // Exact words in their own letters, with no translation. The app tells the language from the letters.
+  const words = await writeDown(type, data);
+  if (words) return { heard: words, text: words };
+  const later = (await from(MODELS.slice(1)))?.value;
+  return later && isPlain(later.lang ?? lang) ? { ...later, text: later.heard } : later ?? null;
 }
 
 export async function POST(request: Request) {
