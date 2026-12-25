@@ -18,6 +18,8 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 | **Story mode**: the product in six short chapters | https://maal-milao.vercel.app/kahani |
 | **Video** | [Google Drive folder](https://drive.google.com/drive/folders/1vj2K-dLPXGvQJFnjkTUc-p21nlhmOyzM?usp=sharing) |
 | **Slides** | [Google Drive, PDF](https://drive.google.com/file/d/10wqBzOWAcVIpCs5aeGAlI6THlqXRRJg0/view?usp=drive_link) |
+| **Project report**, PDF, 23 pages | [Maal-Milao-Project-Report.pdf](https://maal-milao.vercel.app/reports/Maal-Milao-Project-Report.pdf) |
+| **Technical documentation**, PDF, 12 pages | [Maal-Milao-Technical-Documentation.pdf](https://maal-milao.vercel.app/reports/Maal-Milao-Technical-Documentation.pdf) |
 | **All reports** | [`docs`](docs/README.md) |
 
 **In this file:** [Problem](#the-problem) · [Solution](#our-solution) · [Uniqueness](#what-makes-it-different) · [One-minute demo](#try-it-in-one-minute) · [Screens](#screens-from-the-app) · [All features](#everything-it-can-do-and-what-to-say) · [Architecture](#architecture) · [Our own AI model](#the-ai-we-trained-ourselves) · [Scores](#how-well-it-works) · [Limits](#what-we-have-not-proved) · [Run it](#run-it)
@@ -299,7 +301,11 @@ The app explains this at [/niji](https://maal-milao.vercel.app/niji). More in [P
 
 ## Reports
 
-All of them are in [`docs`](docs/README.md). Start here:
+| [![Cover of the project report](public/reports/project.webp)](public/reports/Maal-Milao-Project-Report.pdf) | [![Cover of the technical documentation](public/reports/technical.webp)](public/reports/Maal-Milao-Technical-Documentation.pdf) |
+|---|---|
+| [**Project report**](public/reports/Maal-Milao-Project-Report.pdf), 23 pages: the problem, the answer, every feature, scores, cost, limits and sources | [**Technical documentation**](public/reports/Maal-Milao-Technical-Documentation.pdf), 12 pages: the engine, our hearing model, the assistant, data, security and tests |
+
+The longer notes behind them are in [`docs`](docs/README.md). Start here:
 
 - [Technical report](docs/TECHNICAL-REPORT.md): how it is built.
 - [Models](docs/MODELS.md) and [accuracy](docs/ACCURACY.md): what each one does, and how often it is right.

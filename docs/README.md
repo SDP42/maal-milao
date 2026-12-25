@@ -4,6 +4,9 @@ Start with the [self-review](SELF-REVIEW.md) if you want to know what is weak, o
 
 | Report | Answers |
 |---|---|
+| **In one document each, as PDF** | |
+| [Project report](../public/reports/Maal-Milao-Project-Report.pdf) | What is it, for whom, how well does it work, and what is not proved? |
+| [Technical documentation](../public/reports/Maal-Milao-Technical-Documentation.pdf) | How does it work inside? |
 | **The product** | |
 | [USER-GUIDE.md](USER-GUIDE.md) | How does a shopkeeper use it? |
 | [BUILD-REPORT.md](BUILD-REPORT.md) | What was built, tested and decided, in full? |
@@ -28,3 +31,5 @@ Start with the [self-review](SELF-REVIEW.md) if you want to know what is weak, o
 | [THIRD-PARTY.md](THIRD-PARTY.md) | What did we use from others, and under which licence? |
 
 Every figure in these reports was measured by us, or its source is named. What we did not measure is marked as not measured.
+
+The two PDFs are built from plain text by `python3 scripts/reports/build.py project` and `python3 scripts/reports/build.py technical`. This needs Google Chrome and Node.js.

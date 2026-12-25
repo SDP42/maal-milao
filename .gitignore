@@ -18,7 +18,10 @@ Toli-*.pdf
 Kaan-Mein-*.pdf
 Sahi-Bhav-*.pdf
 Maal-Milao-*.pdf
+# the two public reports
+!public/reports/*.pdf
 Shop-Visit-Sheet.pdf
 # real supplier bills must never be published
 /private-bills/
 .claude/
+.vitest/
