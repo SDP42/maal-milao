@@ -46,7 +46,8 @@ function measureFor(counts: CountLine[], bills: BillLine[], product: Product | n
 }
 
 /** What else the shop knows. `sizes` holds the answer to "how many in one box, how many kilos in one sack" for goods not on its list. */
-export interface Known { sizes?: Record<string, number | undefined>; /** What suppliers agreed to and have not billed yet. */ deals?: Agreed[]; /** Goods the owner hands back at the door, by product id or by name, with their printed date. */ back?: Record<string, { pieces: number; date: string }> }
+export interface Known { sizes?: Record<string, number | undefined>; /** What suppliers agreed to and have not billed yet. */ deals?: Agreed[]; /** Goods handed back at the door, by product id or by the name that was said. The date is null when they came torn or broken. */ back?: Record<string, { pieces: number; date: string | null }>; /** What the supplier owed from before, to take off this bill. */ owed?: Owed[] }
+export interface Owed { id: string; productId: string | null; item: string; pieces: number; rupees: number }
 
 /** Bills print "GUPTA AGENCY", owners say "Gupta". */
 export const sameSupplier = (a: string, b: string) => normalise(a) === normalise(b) || closeness(a, b) >= 0.85;
@@ -60,7 +61,7 @@ interface Group { product: Product | null; item: string; counts: CountLine[]; bi
  * Compares the spoken count, the bill and earlier rates.
  * All sums are done here in whole paise. No model output is trusted for a total.
  */
-export function checkDelivery(counts: CountLine[], bill: Bill, products: Product[], history: PastRate[], { sizes = {}, deals = [], back = {} }: Known = {}): CheckResult {
+export function checkDelivery(counts: CountLine[], bill: Bill, products: Product[], history: PastRate[], { sizes = {}, deals = [], back = {}, owed = [] }: Known = {}): CheckResult {
   const groups = new Map<string, Group>();
   const findings: Finding[] = [];
 
@@ -182,7 +183,7 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
       open = true;
       add("ask_rate", null, { billed: expected });
     }
-    const refused = back[product?.id ?? item];
+    const refused = back[product?.id ?? item] ?? said.map((l) => back[l.spoken]).find(Boolean);
     const returned = refused ? Math.min(refused.pieces, counted?.quantity ?? 0) : 0;
     const taken = Math.min(counted?.quantity ?? expected ?? 0, paid?.quantity ?? 0);
     /** Pieces that stay in the shop and are paid for. */
@@ -217,6 +218,13 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
       }
     }
     lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, agreed: wanted, ...(returned ? { back: returned } : {}), state });
+  }
+
+  for (const o of owed) {
+    // A bill never goes below zero. What does not fit stays owed.
+    if (paise(o.rupees) > payable - over) continue;
+    payable -= paise(o.rupees);
+    findings.push({ kind: "old_claim", productId: o.productId, item: o.item, rupees: o.rupees, evidence: { id: o.id, pieces: o.pieces } });
   }
 
   if (bill.total !== null && bill.lines.every((l) => l.amount !== null)) {

@@ -40,6 +40,12 @@ export function saidBack(lines: CountLine[], products: Product[]): Line {
   return { hi: T`${J(all.map((x) => x.hi))}।`, show: `${all.map((x) => x.show).join(", ")}.` };
 }
 
+/** Torn pieces are said back with the item, so a wrong one is heard at once. */
+export const tornLine = (item: string, pieces: number, products: Product[]): Line => ({ hi: T`${spokenName(item, products)} में ${pieces} खराब, वापस जाएंगे।`, show: `${short(item)} mein ${pieces} kharab, wapas jayenge.` });
+/** Said before paying, while the supplier's man is still at the door. */
+export const owingLine = (supplier: string, rupees: number): Line => ({ hi: T`${supplier} से पहले के ${rupees} रुपये बाकी हैं। घटाने हों तो बोलिए, पहले का घटा दो।`, show: `${supplier} se pehle ke ${money(rupees)} baaki hain. Ghatane hon toh boliye, pehle ka ghata do.` });
+export const joined = (lines: Line[]): Line => ({ hi: J(lines.map((l) => l.hi), " "), show: lines.map((l) => l.show).join(" ") });
+
 function one(f: Finding, products: Product[]): Line | null {
   const hi = spokenName(f.item, products);
   const name = short(f.item);
@@ -59,7 +65,8 @@ function one(f: Finding, products: Product[]): Line | null {
     case "free_deal": return { hi: T`${hi} में ${e.buy} पर ${e.free} मुफ़्त तय था, ${e.missing} नहीं आए।`, show: `${name} mein ${e.buy} par ${e.free} free tay tha, ${e.missing} nahi aaye.` };
     case "over_order": return u ? { hi: T`${hi} ${e.ordered} ${u[0]} मंगाया था, ${e.more} ${u[0]} ज़्यादा भेजा है।`, show: `${name} ${e.ordered} ${u[1]} mangaya tha, ${e.more} ${u[1]} zyada bheja hai.` }
       : { hi: T`${hi} ${e.ordered} मंगाए थे, ${e.more} ज़्यादा भेजे हैं।`, show: `${name} ${e.ordered} mangaye the, ${e.more} zyada bheje hain.` };
-    case "hand_back": return { hi: T`${hi} ${e.pieces} वापस जा रहे हैं।`, show: `${name} ${e.pieces} wapas ja rahe hain.` };
+    case "hand_back": return e.date === null ? { hi: T`${hi} ${e.pieces} खराब निकले, वापस जा रहे हैं।`, show: `${name} ${e.pieces} kharab nikle, wapas ja rahe hain.` } : { hi: T`${hi} ${e.pieces} वापस जा रहे हैं।`, show: `${name} ${e.pieces} wapas ja rahe hain.` };
+    case "old_claim": return { hi: T`पहले के ${e.pieces} ${hi} के ${f.rupees} रुपये घटाए।`, show: `Pehle ke ${e.pieces} ${name} ke ${money(f.rupees!)} ghataye.` };
     case "line_sum": return { hi: T`${hi} का हिसाब ${e.worked} होना चाहिए, बिल में ${e.printed} है।`, show: `${name} ka hisaab ${e.worked} hona chahiye, bill mein ${e.printed} hai.` };
     case "bill_sum": return { hi: T`बिल का जोड़ ${e.worked} आता है, लिखा ${e.printed} है।`, show: `Bill ka jod ${e.worked} aata hai, likha ${e.printed} hai.` };
     case "ask_quantity": return { hi: T`${hi} कितने हैं?`, show: `${name} kitne hain?` };
@@ -69,7 +76,7 @@ function one(f: Finding, products: Product[]): Line | null {
   }
 }
 
-const ORDER: Finding["kind"][] = ["short", "rate_deal", "free_deal", "ask_item", "ask_quantity", "ask_unit", "not_counted", "ask_rate", "line_sum", "bill_sum", "over_order", "rate_up", "not_on_bill", "extra", "hand_back"];
+const ORDER: Finding["kind"][] = ["short", "rate_deal", "free_deal", "ask_item", "ask_quantity", "ask_unit", "not_counted", "ask_rate", "line_sum", "bill_sum", "over_order", "rate_up", "not_on_bill", "extra", "hand_back", "old_claim"];
 const rank = (f: Finding) => ORDER.indexOf(f.kind);
 
 export function resultLine(result: CheckResult, products: Product[], persona: Persona): Line {
@@ -93,8 +100,9 @@ export function resultLine(result: CheckResult, products: Product[], persona: Pe
 export function politeLine(result: CheckResult, products: Product[]): Line | null {
   const missing = result.findings.find((f) => f.kind === "short");
   const deal = result.findings.find((f) => f.kind === "rate_deal");
-  const back = result.findings.find((f) => f.kind === "hand_back");
-  if (deal || back) {
+  const back = result.findings.filter((f) => f.kind === "hand_back");
+  const old = result.findings.filter((f) => f.kind === "old_claim");
+  if (deal || back.length || old.length) {
     // The word already given is the strongest thing to ask with, so the amount is the agreed one.
     const parts: Line[] = [];
     if (deal) {
@@ -103,15 +111,16 @@ export function politeLine(result: CheckResult, products: Product[]): Line | nul
     }
     if (missing) {
       const [hi, name, n, u] = [spokenName(missing.item, products), short(missing.item), missing.evidence.missing, unitOf(missing)];
-      if (!deal) parts.push({ hi: "भैया,", show: "Bhaiya," });
       parts.push(u ? { hi: T`${hi} ${n} ${u[0]} कम है।`, show: `${name} ${n} ${u[1]} kam hai.` } : { hi: T`${hi} ${n} कम हैं।`, show: `${name} ${n} kam hain.` });
     }
-    if (back) {
-      const [hi, name, n, date] = [spokenName(back.item, products), short(back.item), back.evidence.pieces, String(back.evidence.date)];
+    for (const f of back.slice(0, 2)) {
+      const [hi, name, n, date] = [spokenName(f.item, products), short(f.item), f.evidence.pieces, f.evidence.date];
+      if (date === null) { parts.push({ hi: T`${hi} ${n} खराब हैं, वापस ले जाइए।`, show: `${name} ${n} kharab hain, wapas le jaiye.` }); continue; }
       const shown = new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" });
-      if (!deal && !missing) parts.push({ hi: "भैया,", show: "Bhaiya," });
-      parts.push({ hi: T`${hi} की तारीख ${D(date)} है। ${n} वापस ले जाइए।`, show: `${name} ki tareekh ${shown} hai. ${n} wapas le jaiye.` });
+      parts.push({ hi: T`${hi} की तारीख ${D(String(date))} है। ${n} वापस ले जाइए।`, show: `${name} ki tareekh ${shown} hai. ${n} wapas le jaiye.` });
     }
+    if (old.length) { const sum = old.reduce((n, f) => n + Math.round((f.rupees ?? 0) * 100), 0) / 100; parts.push({ hi: T`पिछली बार के ${sum} रुपये भी बाकी हैं।`, show: `Pichhli baar ke ${money(sum)} bhi baaki hain.` }); }
+    if (!deal) parts.unshift({ hi: "भैया,", show: "Bhaiya," });
     const pay = result.agreed ?? result.payable;
     if (pay !== null) parts.push({ hi: T`बिल ${pay} का कर दीजिए।`, show: `Bill ${money(pay)} ka kar dijiye.` });
     return { hi: J(parts.map((x) => x.hi), " "), show: parts.map((x) => x.show).join(" ") };

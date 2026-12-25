@@ -80,8 +80,10 @@ export type FindingKind =
   | "free_deal"
   /** More came, and was billed, than was ordered. */
   | "over_order"
-  /** The owner hands goods back at the door, because their date is too near. */
+  /** The owner hands goods back at the door: torn, or too near their date. */
   | "hand_back"
+  /** Something this supplier still owed from before, taken off this bill. */
+  | "old_claim"
   | "extra"
   | "not_on_bill"
   | "not_counted"
