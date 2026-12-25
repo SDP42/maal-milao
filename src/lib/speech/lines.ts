@@ -1,5 +1,5 @@
 import type { LangId } from "@/lib/i18n/langs";
-import { J, N, T } from "@/lib/i18n/say";
+import { D, J, N, T } from "@/lib/i18n/say";
 import { isLoose } from "@/lib/engine/loose";
 import { matchProduct } from "@/lib/engine/match";
 import type { CheckResult, CountLine, Finding, Product } from "@/lib/engine/types";
@@ -21,7 +21,7 @@ export interface Line {
   own?: Partial<Record<LangId, string>>;
 }
 
-const spokenName = (item: string, products: Product[]) =>
+export const spokenName = (item: string, products: Product[]) =>
   N(products.find((p) => p.name === item)?.aliases.find((a) => /[\u0900-\u097F]/.test(a)) ?? item, item);
 const short = (item: string) => item.replace(/\s+\d+\s?(kg|g|l|ml)$/i, "");
 const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
@@ -59,6 +59,7 @@ function one(f: Finding, products: Product[]): Line | null {
     case "free_deal": return { hi: T`${hi} में ${e.buy} पर ${e.free} मुफ़्त तय था, ${e.missing} नहीं आए।`, show: `${name} mein ${e.buy} par ${e.free} free tay tha, ${e.missing} nahi aaye.` };
     case "over_order": return u ? { hi: T`${hi} ${e.ordered} ${u[0]} मंगाया था, ${e.more} ${u[0]} ज़्यादा भेजा है।`, show: `${name} ${e.ordered} ${u[1]} mangaya tha, ${e.more} ${u[1]} zyada bheja hai.` }
       : { hi: T`${hi} ${e.ordered} मंगाए थे, ${e.more} ज़्यादा भेजे हैं।`, show: `${name} ${e.ordered} mangaye the, ${e.more} zyada bheje hain.` };
+    case "hand_back": return { hi: T`${hi} ${e.pieces} वापस जा रहे हैं।`, show: `${name} ${e.pieces} wapas ja rahe hain.` };
     case "line_sum": return { hi: T`${hi} का हिसाब ${e.worked} होना चाहिए, बिल में ${e.printed} है।`, show: `${name} ka hisaab ${e.worked} hona chahiye, bill mein ${e.printed} hai.` };
     case "bill_sum": return { hi: T`बिल का जोड़ ${e.worked} आता है, लिखा ${e.printed} है।`, show: `Bill ka jod ${e.worked} aata hai, likha ${e.printed} hai.` };
     case "ask_quantity": return { hi: T`${hi} कितने हैं?`, show: `${name} kitne hain?` };
@@ -68,7 +69,7 @@ function one(f: Finding, products: Product[]): Line | null {
   }
 }
 
-const ORDER: Finding["kind"][] = ["short", "rate_deal", "free_deal", "ask_item", "ask_quantity", "ask_unit", "not_counted", "ask_rate", "line_sum", "bill_sum", "over_order", "rate_up", "not_on_bill", "extra"];
+const ORDER: Finding["kind"][] = ["short", "rate_deal", "free_deal", "ask_item", "ask_quantity", "ask_unit", "not_counted", "ask_rate", "line_sum", "bill_sum", "over_order", "rate_up", "not_on_bill", "extra", "hand_back"];
 const rank = (f: Finding) => ORDER.indexOf(f.kind);
 
 export function resultLine(result: CheckResult, products: Product[], persona: Persona): Line {
@@ -92,18 +93,28 @@ export function resultLine(result: CheckResult, products: Product[], persona: Pe
 export function politeLine(result: CheckResult, products: Product[]): Line | null {
   const missing = result.findings.find((f) => f.kind === "short");
   const deal = result.findings.find((f) => f.kind === "rate_deal");
-  if (deal) {
+  const back = result.findings.find((f) => f.kind === "hand_back");
+  if (deal || back) {
     // The word already given is the strongest thing to ask with, so the amount is the agreed one.
-    const [hi, name, e] = [spokenName(deal.item, products), short(deal.item), deal.evidence];
-    const u = missing ? unitOf(missing) : null;
-    const less = !missing ? { hi: "", show: "" } : u
-      ? { hi: T`${spokenName(missing.item, products)} ${missing.evidence.missing} ${u[0]} कम है।`, show: `${short(missing.item)} ${missing.evidence.missing} ${u[1]} kam hai.` }
-      : { hi: T`${spokenName(missing.item, products)} ${missing.evidence.missing} कम हैं।`, show: `${short(missing.item)} ${missing.evidence.missing} kam hain.` };
-    const ask = result.agreed === null ? { hi: "", show: "" } : { hi: T`बिल ${result.agreed} का कर दीजिए।`, show: `Bill ${money(result.agreed)} ka kar dijiye.` };
-    return {
-      hi: J([T`भैया, ${hi} ${e.agreed} का तय हुआ था, बिल में ${e.rate} है।`, less.hi, ask.hi].filter(Boolean), " "),
-      show: [`Bhaiya, ${name} ${e.agreed} ka tay hua tha, bill mein ${e.rate} hai.`, less.show, ask.show].filter(Boolean).join(" "),
-    };
+    const parts: Line[] = [];
+    if (deal) {
+      const [hi, name, e] = [spokenName(deal.item, products), short(deal.item), deal.evidence];
+      parts.push({ hi: T`भैया, ${hi} ${e.agreed} का तय हुआ था, बिल में ${e.rate} है।`, show: `Bhaiya, ${name} ${e.agreed} ka tay hua tha, bill mein ${e.rate} hai.` });
+    }
+    if (missing) {
+      const [hi, name, n, u] = [spokenName(missing.item, products), short(missing.item), missing.evidence.missing, unitOf(missing)];
+      if (!deal) parts.push({ hi: "भैया,", show: "Bhaiya," });
+      parts.push(u ? { hi: T`${hi} ${n} ${u[0]} कम है।`, show: `${name} ${n} ${u[1]} kam hai.` } : { hi: T`${hi} ${n} कम हैं।`, show: `${name} ${n} kam hain.` });
+    }
+    if (back) {
+      const [hi, name, n, date] = [spokenName(back.item, products), short(back.item), back.evidence.pieces, String(back.evidence.date)];
+      const shown = new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" });
+      if (!deal && !missing) parts.push({ hi: "भैया,", show: "Bhaiya," });
+      parts.push({ hi: T`${hi} की तारीख ${D(date)} है। ${n} वापस ले जाइए।`, show: `${name} ki tareekh ${shown} hai. ${n} wapas le jaiye.` });
+    }
+    const pay = result.agreed ?? result.payable;
+    if (pay !== null) parts.push({ hi: T`बिल ${pay} का कर दीजिए।`, show: `Bill ${money(pay)} ka kar dijiye.` });
+    return { hi: J(parts.map((x) => x.hi), " "), show: parts.map((x) => x.show).join(" ") };
   }
   if (missing) {
     const n = missing.evidence.missing;

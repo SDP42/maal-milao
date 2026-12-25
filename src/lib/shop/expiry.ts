@@ -15,6 +15,13 @@ export function toDate(text: string | null): string | null {
   return real(text) ? text : null;
 }
 
+/** Pieces that sell from today up to a day this many days away, by the shop's own sales. Null when they are not known. */
+export function sellsBy(model: Forecaster | null, productId: string, days: number): number | null {
+  const daily = model?.forecast(productId, 14);
+  if (!daily) return null;
+  return days <= 14 ? daily.daily.slice(0, Math.max(0, days)).reduce((n, x) => n + x, 0) : (daily.total / 14) * days;
+}
+
 /** Every dated lot, soonest first. The oldest lot is taken to sell first. */
 export function expiring(book: Book, products: Product[], model: Forecaster | null, now: Date): Expiring[] {
   const have = new Map(stock(book, products).map((s) => [s.productId, s.pieces]));
@@ -28,8 +35,7 @@ export function expiring(book: Book, products: Product[], model: Forecaster | nu
     if (pieces === 0) return [];
     ahead.set(e.productId, earlier + (pieces ?? 0));
     const days = daysTo(e.date, now);
-    const daily = model?.forecast(e.productId, 14);
-    const sells = daily ? (days <= 14 ? daily.daily.slice(0, Math.max(0, days)).reduce((n, x) => n + x, 0) : (daily.total / 14) * days) : null;
+    const sells = sellsBy(model, e.productId, days);
     const left = pieces === null || sells === null ? null : Math.max(0, Math.round(earlier + pieces - Math.max(sells, earlier)));
     return [{ id: e.id, productId: p.id, item: p.name, date: e.date, days, pieces, left, rupees: left !== null && p.price ? (left * Math.round(p.price * 100)) / 100 : null, sample: e.sample }];
   });

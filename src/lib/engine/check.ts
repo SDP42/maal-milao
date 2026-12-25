@@ -46,7 +46,7 @@ function measureFor(counts: CountLine[], bills: BillLine[], product: Product | n
 }
 
 /** What else the shop knows. `sizes` holds the answer to "how many in one box, how many kilos in one sack" for goods not on its list. */
-export interface Known { sizes?: Record<string, number | undefined>; /** What suppliers agreed to and have not billed yet. */ deals?: Agreed[] }
+export interface Known { sizes?: Record<string, number | undefined>; /** What suppliers agreed to and have not billed yet. */ deals?: Agreed[]; /** Goods the owner hands back at the door, by product id or by name, with their printed date. */ back?: Record<string, { pieces: number; date: string }> }
 
 /** Bills print "GUPTA AGENCY", owners say "Gupta". */
 export const sameSupplier = (a: string, b: string) => normalise(a) === normalise(b) || closeness(a, b) >= 0.85;
@@ -60,7 +60,7 @@ interface Group { product: Product | null; item: string; counts: CountLine[]; bi
  * Compares the spoken count, the bill and earlier rates.
  * All sums are done here in whole paise. No model output is trusted for a total.
  */
-export function checkDelivery(counts: CountLine[], bill: Bill, products: Product[], history: PastRate[], { sizes = {}, deals = [] }: Known = {}): CheckResult {
+export function checkDelivery(counts: CountLine[], bill: Bill, products: Product[], history: PastRate[], { sizes = {}, deals = [], back = {} }: Known = {}): CheckResult {
   const groups = new Map<string, Group>();
   const findings: Finding[] = [];
 
@@ -182,17 +182,26 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
       open = true;
       add("ask_rate", null, { billed: expected });
     }
-    const pieces = Math.min(counted?.quantity ?? expected ?? 0, paid?.quantity ?? 0);
+    const refused = back[product?.id ?? item];
+    const returned = refused ? Math.min(refused.pieces, counted?.quantity ?? 0) : 0;
+    const taken = Math.min(counted?.quantity ?? expected ?? 0, paid?.quantity ?? 0);
+    /** Pieces that stay in the shop and are paid for. */
+    const pieces = round(Math.max(0, taken - returned));
+    if (returned) {
+      const off = rate === null ? null : Math.round((taken - pieces) * rate * 100);
+      add("hand_back", off === null ? null : rupees(off), { pieces: returned, date: refused.date });
+      payable -= off ?? 0;
+    }
     const wanted = sameMeasure ? deal!.rate : null;
     if (rate !== null && wanted !== null) {
       // A rise the owner agreed to raises no alarm. Anything above it does.
-      if (paise(rate) > paise(wanted)) {
+      if (paise(rate) > paise(wanted) && pieces) {
         if (state === "ok") state = "rate_up";
         const dearer = Math.round((rate - wanted) * pieces * 100);
         over += dearer;
         add("rate_deal", rupees(dearer), { ...told, rate: shown, agreed: wanted, fair: rupees(Math.round((wanted * first.rate! * 100) / rate)), pieces });
       }
-    } else if (rate !== null && last && paise(rate) > paise(last.rate)) {
+    } else if (rate !== null && last && pieces && paise(rate) > paise(last.rate)) {
       if (state === "ok") state = "rate_up";
       add("rate_up", rupees(Math.round((paise(rate) - paise(last.rate)) * pieces)), {
         rate: shown, lastRate: last.rate, lastDate: last.date, lastBill: last.billNumber, pieces,
@@ -207,7 +216,7 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
         add("line_sum", rupees(paise(line.amount) - own), { printed: line.amount, worked: rupees(own) });
       }
     }
-    lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, agreed: wanted, state });
+    lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, agreed: wanted, ...(returned ? { back: returned } : {}), state });
   }
 
   if (bill.total !== null && bill.lines.every((l) => l.amount !== null)) {

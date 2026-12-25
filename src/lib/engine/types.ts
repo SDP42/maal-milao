@@ -80,6 +80,8 @@ export type FindingKind =
   | "free_deal"
   /** More came, and was billed, than was ordered. */
   | "over_order"
+  /** The owner hands goods back at the door, because their date is too near. */
+  | "hand_back"
   | "extra"
   | "not_on_bill"
   | "not_counted"
@@ -111,6 +113,8 @@ export interface MatchedLine {
   lastRate: PastRate | null;
   /** The rate the supplier agreed to, when one was written down. */
   agreed: number | null;
+  /** Pieces that came and are handed back before paying. */
+  back?: number;
   state: "ok" | "short" | "extra" | "ask" | "rate_up";
 }
 

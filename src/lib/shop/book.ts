@@ -143,7 +143,7 @@ export function makeDelivery(bill: Bill, result: CheckResult, photo: string | nu
   return {
     id: crypto.randomUUID(), at: now.toISOString(), supplier: bill.supplier ?? "Supplier", billNumber: bill.number, billDate: bill.date,
     billTotal: bill.total, agreed: result.payable ?? 0, due, photo,
-    items: result.lines.filter((l) => l.counted !== null).map((l) => ({ productId: l.product?.id ?? null, item: l.item, pieces: l.counted!, rate: l.rate, ...(l.unit === "piece" ? {} : { unit: l.unit }) })),
+    items: result.lines.filter((l) => l.counted !== null).map((l) => ({ productId: l.product?.id ?? null, item: l.item, pieces: l.counted! - (l.back ?? 0), rate: l.rate, ...(l.unit === "piece" ? {} : { unit: l.unit }) })),
     issues: result.findings.map((f) => ({ kind: f.kind, item: f.item, rupees: f.rupees, missing: f.kind === "short" ? Number(f.evidence.missing) : null })),
   };
 }
