@@ -53,7 +53,7 @@ describe("what a supplier still owes", () => {
     expect(JSON.stringify((await runTool(call, shop("2026-12-16"))).facts)).not.toContain("base64");
   });
   it("learns the supplier's rule by voice, and only after haan", async () => {
-    for (const text of ["Gupta kharab maal 2 din mein leta hai", "Gupta Agency ko do din ke andar claim batana hai", "गुप्ता खराब माल दो दिन में लेता है"]) {
+    for (const text of ["Gupta kharab maal 2 din mein leta hai", "Gupta Agency ko do din ke andar claim batana hai", "Gupta ko 2 din mein batana hota hai", "गुप्ता खराब माल दो दिन में लेता है", "गुप्ता को दो दिन में बताना होता है"]) {
       const call = quickCall(text, shop("2026-12-16"));
       expect(call, text).toMatchObject({ tool: "claim_days", supplier: "Gupta Agency", amount: 2 });
       const found = await runTool(call!, shop("2026-12-16"));

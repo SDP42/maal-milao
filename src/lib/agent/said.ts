@@ -63,7 +63,7 @@ export function said(text: string, shop: Shop): Call | null {
     if (customer && has(text, "ne|ने|from") && /diy[ae]|lauta|wapas|jama|chuka|दिए|दिये|दिया|लौटा|वापस|जमा|चुका/i.test(text)) return make({ tool: "credit", customer, amount: n[0], direction: "paid" });
     if (customer && /udhaa?r|उधार/i.test(text) && has(text, "ko|ka|ke|को|का|के")) return make({ tool: "credit", customer, amount: n[0], direction: "took" });
   }
-  if (n.length === 1 && n[0] >= 1 && n[0] <= 90 && /(^|\s)(din|days?|दिन)(?=\s|$)/i.test(text) && /kharab|claim|wapas|waapas|badal|return|shikayat|damage|खराब|ख़राब|क्लेम|वापस|बदल|शिकायत/i.test(text) && !/\?|kitn|कितन/i.test(text)) {
+  if (n.length === 1 && n[0] >= 1 && n[0] <= 90 && /(^|\s)(din|days?|दिन)(?=\s|$)/i.test(text) && /kharab|claim|wapas|waapas|badal|return|shikayat|damage|bata\w+ (hota|padta)|खराब|ख़राब|क्लेम|वापस|बदल|शिकायत|बताना (होता|पड़ता)/i.test(text) && !/\?|kitn|कितन/i.test(text)) {
     const supplier = nearest(text, suppliersOf(shop.book));
     if (supplier) return make({ tool: "claim_days", supplier, amount: n[0] });
   }
