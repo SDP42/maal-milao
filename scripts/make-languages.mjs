@@ -61,12 +61,13 @@ const holes = (s) => (s.match(/\{\d\}/g) ?? []).sort().join();
 /** Same blanks, right letters, and no figure that was not in the English. */
 function good(key, to, script) {
   if (typeof to !== "string" || !to.trim() || holes(key) !== holes(to)) return false;
-  const words = to.replace(/\{\d\}|UPI|QR|WhatsApp|ElevenLabs|Munshi|Sarvam|AI|PIN/g, "");
+  const words = to.replace(/\{\d\}|UPI|QR|WhatsApp|ElevenLabs|Munshi|Sarvam|AI|PIN|MRP|cybercrime\.gov\.in|“[A-Za-z0-9 ]+”/g, "");
   const letters = words.match(/\p{L}/gu) ?? [];
   if (letters.length && letters.filter((c) => new RegExp(`\\p{Script=${script}}`, "u").test(c)).length / letters.length < 0.85) return false;
   // One letter or vowel sign of a third script inside a word is a slip the reader sees at once.
   if (new RegExp(`[^\\p{Script=${script}}\\p{Script=Latin}\\p{Script=Common}\\p{Script=Inherited}]`, "u").test(to)) return false;
-  const figures = (s) => (s.replace(/\{\d\}/g, "").match(/\p{Nd}+/gu) ?? []).join();
+  // In any order: "1 free on 10" is "10 par 1" in most of these languages.
+  const figures = (s) => (s.replace(/\{\d\}/g, "").match(/\p{Nd}+/gu) ?? []).sort().join();
   return figures(to) === figures(english[key].en);
 }
 /** Lines in one request, and languages worked on at the same time. */
