@@ -26,6 +26,8 @@ describe("saying where to go", () => {
 
 describe("words that steer", () => {
   it.each([["aage", "next"], ["Munshi, agla", "next"], ["पीछे", "back"], ["phir se bolo", "again"], ["neeche karo", "scroll"], ["band karo", "close"], ["kya bol sakta hoon", "help"], ["Gujarati mein bolo", "lang"], ["तमिल में बात करो", "lang"], ["speak in English", "lang"], ["chup raho", "quiet"], ["bade akshar", "big"]])("%s", (said, to) => expect(steerIn(said)?.do).toBe(to));
+  it.each(["supplier ko Tamil mein bolo", "सप्लायर को तमिल में बोलो", "driver ko Gujarati mein batao", "unko Marathi mein bolo"])("leaves the owner's own language alone: %s", (said) => expect(steerIn(said)).toBeNull());
+  it.each(["Tamil mein bolo", "bhai, Tamil mein bolo"])("still changes the owner's language: %s", (said) => expect(steerIn(said)).toEqual({ do: "lang", lang: "ta-IN" }));
   it.each(["aage kya hoga", "neeche wali shelf par kitne hain", "Surf 18", "phir se order do", "main dukaan mein hoon", "dukaan band karo"])("is not steering: %s", (said) => expect(steerIn(said)).toBeNull());
 });
 

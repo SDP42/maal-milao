@@ -90,12 +90,15 @@ const HINDI_LANG: Partial<Record<LangId, string>> = { "hi-IN": "हिंदी|
 /** The language named in a sentence, such as "Tamil mein bolo". */
 export const languageIn = (text: string): LangId | null => (/(^|\s)(mein|me|main|in|to|bhasha|language|में|भाषा)(?=$|[\s,.।!])/i.test(text) ? LANGS.find(([id, , english]) => new RegExp(`(^|\\s)(${english}${HINDI_LANG[id] ? `|${HINDI_LANG[id]}` : ""})(?=$|[\\s,.।!])`, "i").test(text))?.[0] ?? null : null);
 
+/** Said about the supplier's man, not about the owner's own screen. */
+const ABOUT_HIM = /supplier|driver|(^|\s)(unhe|unko|inhe|inko|usko)(?=\s)|सप्लायर|ड्राइवर|उन्हें|उनको|इन्हें|इनको|उसको|उसे/i;
+
 /** Words that move about the app. They must be nearly the whole sentence, so shop talk cannot set them off. */
 export function steerIn(text: string): Steer | null {
   const hit = STEER.find(([, r]) => r.test(text));
   if (hit) return hit[0];
   if (text.trim().split(/\s+/).length <= 7 && /bol|baat|bata|speak|talk|language|bhasha|switch|change|likho|बोल|बात|बता|भाषा/i.test(text)) {
-    const lang = languageIn(text);
+    const lang = ABOUT_HIM.test(text) ? null : languageIn(text);
     if (lang) return { do: "lang", lang };
   }
   return null;
