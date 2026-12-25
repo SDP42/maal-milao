@@ -95,7 +95,7 @@ export default function Bahi() {
 
       {part === "maal" && <section data-mark="maal" className="block" role="tabpanel">
         <p>{t("Bill se jo maal aaya, woh yahan hai. Kitna bacha, woh Munshi batati hai.")}</p>
-        <ul className="goods">{goods.map((g) => <li key={g.item} data-done={g.finished || undefined} onPointerEnter={() => setWorld({ lit: g.productId ?? g.item })} onPointerLeave={() => setWorld({ lit })}><div><b>{g.item}</b><small>{g.pieces} {t("aaye")}, {day(g.at)}, {g.supplier}</small></div><button type="button" className="btn quiet" aria-pressed={g.finished} onClick={() => setFinished(g, !g.finished)}>{t("Khatam")}</button></li>)}</ul>
+        <ul className="goods">{goods.map((g) => <li key={g.item} data-done={g.finished || undefined} onPointerEnter={() => setWorld({ lit: g.productId ?? g.item })} onPointerLeave={() => setWorld({ lit })}><div><b>{g.item}</b><small>{g.pieces} {g.unit && `${t(LABEL[g.unit]!)} `}{t("aaye")}, {day(g.at)}, {g.supplier}</small></div><button type="button" className="btn quiet" aria-pressed={g.finished} onClick={() => setFinished(g, !g.finished)}>{t("Khatam")}</button></li>)}</ul>
         {wanted.length > 0 && <div className="heard-from"><h3>{t("Grahak ne maanga, mila nahi")}</h3>{wanted.map((f) => <p key={f.id}>“{f.text}”{f.sample && <small> {t("sample")}</small>}</p>)}</div>}
       </section>}
 

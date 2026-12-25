@@ -1,6 +1,7 @@
+import { LABEL } from "@/lib/engine/loose";
 import { normalise } from "@/lib/engine/match";
 import { J, N, T } from "@/lib/i18n/say";
-import type { Product } from "@/lib/engine/types";
+import type { Measure, Product } from "@/lib/engine/types";
 import type { Line } from "@/lib/speech/lines";
 import { dues, incoming, type Book } from "./book";
 import type { Feedback } from "./feedback";
@@ -12,7 +13,7 @@ export const daysTo = (due: string, now: Date) => {
   return Math.round((Date.parse(`${due}T00:00:00Z`) - Date.parse(`${today}T00:00:00Z`)) / DAY);
 };
 
-export interface OrderLine { item: string; productId: string | null; pieces: number; why: string }
+export interface OrderLine { item: string; productId: string | null; pieces: number; unit?: Measure; why: string }
 export interface Order { supplier: string; lines: OrderLine[] }
 
 /** What to ask each supplier for: finished items, with the last arrival as a first guess at the quantity. */
@@ -20,13 +21,13 @@ export function orders(book: Book, feedback: Feedback[]): Order[] {
   const list: Order[] = [];
   for (const g of incoming(book).filter((i) => i.finished)) {
     const asked = feedback.filter((f) => f.kind === "not_found" && f.item && normalise(g.item).includes(normalise(f.item))).length;
-    const line = { item: g.item, productId: g.productId, pieces: g.pieces, why: asked ? `Khatam, ${asked} grahak ne maanga` : "Khatam" };
+    const line = { item: g.item, productId: g.productId, pieces: g.pieces, ...(g.unit ? { unit: g.unit } : {}), why: asked ? `Khatam, ${asked} grahak ne maanga` : "Khatam" };
     const row = list.find((o) => normalise(o.supplier) === normalise(g.supplier));
     if (row) row.lines.push(line); else list.push({ supplier: g.supplier, lines: [line] });
   }
   return list;
 }
-export const orderText = (o: Order) => `Namaste ${o.supplier}, yeh maal bhejna hai:\n${o.lines.filter((l) => l.pieces > 0).map((l) => `${l.item}: ${l.pieces}`).join("\n")}\nDhanyavaad.`;
+export const orderText = (o: Order) => `Namaste ${o.supplier}, yeh maal bhejna hai:\n${o.lines.filter((l) => l.pieces > 0).map((l) => `${l.item}: ${l.pieces}${l.unit ? ` ${LABEL[l.unit]}` : ""}`).join("\n")}\nDhanyavaad.`;
 
 /** The morning summary. Every part comes from the book; an empty part is left out. */
 export function brief(book: Book, feedback: Feedback[], waiting: number, products: Product[], now: Date): Line {

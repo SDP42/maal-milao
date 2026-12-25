@@ -117,7 +117,7 @@ export function pastRates(book: Book): PastRate[] {
   })));
 }
 
-export interface Incoming { item: string; productId: string | null; pieces: number; at: string; supplier: string; deliveryId: string; finished: boolean }
+export interface Incoming { item: string; productId: string | null; pieces: number; unit?: Measure; at: string; supplier: string; deliveryId: string; finished: boolean }
 
 /** The last arrival of each item. It is not a stock count, because counter sales are not recorded. */
 export function incoming(book: Book): Incoming[] {
@@ -126,7 +126,7 @@ export function incoming(book: Book): Incoming[] {
     if (i.pieces <= 0) continue;
     const key = i.productId ?? normalise(i.item);
     const done = book.finished.some((f) => (f.productId ?? normalise(f.item)) === key && f.at > d.at);
-    latest.set(key, { item: i.item, productId: i.productId, pieces: i.pieces, at: d.at, supplier: d.supplier, deliveryId: d.id, finished: done });
+    latest.set(key, { item: i.item, productId: i.productId, pieces: i.pieces, ...(i.unit ? { unit: i.unit } : {}), at: d.at, supplier: d.supplier, deliveryId: d.id, finished: done });
   }
   return [...latest.values()].sort((a, b) => Number(b.finished) - Number(a.finished) || b.at.localeCompare(a.at));
 }
