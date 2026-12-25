@@ -12,6 +12,8 @@ const NOT = new Set(["nahi", "nahin", "no", "नहीं"]);
 /** "Do" is two, but in "likh do" and "wapas kar do" it only means please. */
 const PLEASE = new Set(["do", "दो"]);
 const VERB = /^(likh|kar|de|bata|dikha|rakh|hata|bhej|nikal|nikaal|jod|ghata|bana|suna|chhod|chhor|rehne|band|mita|khol|laga|padh|bol|लिख|कर|दे|बता|दिखा|रख|हटा|भेज|निकाल|जोड़|घटा|बना|सुना|छोड़|रहने|बंद|मिटा|खोल|लगा|पढ़|बोल)$/;
+/** The "do" of "likh do" and "wapas kar do" asks for something. It is not a two. */
+export const isRequest = (tokens: string[], i: number) => PLEASE.has(tokens[i]) && VERB.test(tokens[i - 1] ?? "");
 
 export function words(text: string): string[] {
   return toLatinDigits(text.toLowerCase())
@@ -58,7 +60,7 @@ export function parseCount(text: string): CountLine[] {
       parts.push({ type: "not" });
       continue;
     }
-    if (PLEASE.has(token) && VERB.test(tokens[i - 1] ?? "")) {
+    if (isRequest(tokens, i)) {
       if (name.at(-1) === tokens[i - 1]) name.pop();
       continue;
     }

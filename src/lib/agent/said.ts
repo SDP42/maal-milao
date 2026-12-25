@@ -1,4 +1,4 @@
-import { words } from "@/lib/engine/count";
+import { isRequest, words } from "@/lib/engine/count";
 import { readNumber } from "@/lib/engine/numbers";
 import { suppliersOf } from "@/lib/shop/book";
 import { accounts } from "@/lib/shop/till";
@@ -15,7 +15,7 @@ import { Call } from "./types";
 export function figures(text: string): number[] {
   const all = words(text);
   const out: number[] = [];
-  for (let i = 0; i < all.length;) { const n = readNumber(all, i); if (n) { out.push(n.value); i += n.used; } else i++; }
+  for (let i = 0; i < all.length;) { const n = isRequest(all, i) ? null : readNumber(all, i); if (n) { out.push(n.value); i += n.used; } else i++; }
   return out;
 }
 const has = (text: string, r: string) => new RegExp(`(^|[\\s,])(${r})(?=$|[\\s,.।!?])`, "i").test(text);
