@@ -64,9 +64,9 @@ export function useSpeaker(silent = false) {
   useEffect(() => () => { turn.current++; audio.current?.pause(); }, []);
 
   /** Resolves when the sentence has ended or was cut off. True means it was heard to the end. */
-  const say = useCallback(async (line: Line): Promise<boolean> => {
+  const say = useCallback(async (line: Line, to?: LangId): Promise<boolean> => {
     // Read now, not at the last draw: the app may just have turned to the language it heard.
-    const { lang } = prefsNow();
+    const lang = to ?? prefsNow().lang;
     if (silent) return false;
     quiet();
     const mine = turn.current;

@@ -348,5 +348,5 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const speak = useCallback((line: Line) => void say(line), [say]);
 
   const mode: Mode = busy ? "thinking" : speaking ? "speaking" : !on ? "asleep" : talking ? "listening" : "waiting";
-  return { reply, propose, wrote, mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, borrow, tell: say, hush: quiet, live, lend, setEar, tour, hop, endTour: () => { quiet(); endTour(); }, round, listen: start, forget: () => { quiet(); setTalk(null); setTakeBack(null); state.current.onLook(null); }, runJob: start_, halt, clearLive: () => setLive(null) };
+  return { reply, propose, wrote, mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, borrow, tell: say, /** Says a line in a language of someone else, such as the supplier's man. */ tellIn: ownVoice, hush: quiet, live, lend, setEar, tour, hop, endTour: () => { quiet(); endTour(); }, round, listen: start, forget: () => { quiet(); setTalk(null); setTakeBack(null); state.current.onLook(null); }, runJob: start_, halt, clearLive: () => setLive(null) };
 }

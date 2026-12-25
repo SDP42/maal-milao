@@ -9,6 +9,7 @@ import { useBays } from "@/components/app/useBays";
 import type { Stack } from "@/components/scene/packs";
 import { useHost } from "@/components/munshi/Host";
 import Packet, { backLine, type PacketHandle } from "@/components/Packet";
+import Polite from "@/components/Polite";
 import Tay from "@/components/Tay";
 import Snap, { type SnapHandle } from "@/components/voice/Snap";
 import Orb, { type OrbState } from "@/components/voice/Orb";
@@ -29,12 +30,14 @@ import { netOf, type Seen } from "@/lib/shop/packet";
 import { margins, withPrices } from "@/lib/shop/profit";
 import { aboutBill, feedbackLine } from "@/lib/shop/feedback";
 import { SAMPLE_BILL, SAMPLE_COUNT } from "@/lib/shop/sample";
+import { setTongue, tongueOf } from "@/lib/shop/tongue";
 import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 import { shrink } from "@/components/app/photo";
 import { makeSlip, packSlip } from "@/lib/shop/slip";
 import { T } from "@/lib/i18n/say";
 import { joined, owingLine, politeLine, resultLine, saidBack, spokenName, tornLine, type Line } from "@/lib/speech/lines";
 import { quickCall } from "@/lib/agent/run";
+import { languageIn } from "@/lib/agent/screens";
 import { figures } from "@/lib/agent/said";
 
 const rupee = (n: number | null) => (n === null ? "?" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
@@ -89,6 +92,8 @@ export default function Dukaan() {
   const result = useMemo(() => (ready ? checkDelivery(counts, bill!, products, pastRates(book), { sizes: packs, deals, back, owed }) : null), [ready, counts, bill, products, book, packs, deals, back, owed]);
   const line = useMemo(() => (result ? resultLine(result, products, persona) : null), [result, products, persona]);
   const polite = useMemo(() => (result ? politeLine(result, products) : null), [result, products]);
+  const supplier = bill?.supplier ?? "Supplier";
+  const tongue = tongueOf(book, supplier);
 
   const eaten = useMemo(() => (result && saved === null ? margins(book, withPrices(book, products), result.lines.filter((l) => l.product && l.rate !== null && l.lastRate && l.rate > l.lastRate.rate).map((l) => ({ productId: l.product!.id, rate: l.rate! }))).filter((m) => m.lost > 0 && result.lines.some((l) => l.product?.id === m.productId)) : []), [result, saved, book, products]);
   const [dates, setDates] = useState<Record<string, string>>({});
@@ -258,7 +263,10 @@ export default function Dukaan() {
     if (is(/photo|foto|camera|bill (dikha|padh|scan|lo)|फोटो|फ़ोटो|कैमरा|बिल (दिखा|पढ़|लो)/i) && !bill) { openCamera(); return true; }
     if (is(/helper.{0,12}(ginti|count)|हेल्पर.{0,12}गिनती/i) && waiting.length) { const c = waiting[0]; setCounts(c.body.lines); setFrom(c.body.name); setCountDone(true); if (bill) announce(c.body.lines, bill); return true; }
     if (is(/shuru se|nayi delivery|naye? sire|start (over|again)|शुरू से|नई डिलीवरी/i)) { reset(); return true; }
-    if (polite && is(/supplier.{0,10}(suna|bol|kaho)|bolkar suna|सप्लायर.{0,10}(सुना|बोल|कहो)/i)) { say(polite); return true; }
+    // "Supplier ko Tamil mein bolo" speaks to him in Tamil. The app itself stays in the owner's language.
+    const named = polite && languageIn(text);
+    if (named && is(/supplier|driver|deliver|bhai|unhe|unko|inhe|inko|usko|use |सप्लायर|ड्राइवर|डिलीवरी|भाई|भैया|उन्हें|उनको|इन्हें|इनको|उसको|उसे/i)) { setTongue(supplier, named); void m.tellIn(polite, named); return true; }
+    if (polite && is(/supplier.{0,10}(suna|bol|kaho)|bolkar suna|सप्लायर.{0,10}(सुना|बोल|कहो)/i)) { if (tongue) void m.tellIn(polite, tongue); else say(polite); return true; }
     if (line && is(/farak|kya mila|result|फर्क|फ़र्क|क्या मिला/i) && text.split(/\s+/).length <= 6) { say(line); return true; }
     if (owing.length && result && saved === null && is(/(pehle|pahle|pichh?l|puran|claim|baaki|baki|पहले|पिछल|पुरान|क्लेम|बाकी).{0,24}(ghata|kaat|kat do|minus|adjust|less|घटा|काट|कम कर)/i)) { takeOff(); return true; }
     // "Do Surf phate hue" is about these goods when Surf was just counted.
@@ -382,7 +390,7 @@ export default function Dukaan() {
           {repeat && <p className="note">{t("Yeh bill pehle se bahi mein hai. Do baar nahi likhungi.")}</p>}
           {saved === null ? <button type="button" className="btn main wide" disabled={result.payable === null || repeat} onClick={save}>{t("Haan, likh do")}: {rupee(result.payable)}</button> : <p className="saved">{t("Likh diya.")} {rupee(saved)} <Link href="/bahi">{t("Bahi mein dekho")}</Link></p>}
           {saved !== null && <div className="block"><h2>{t("Packet ki tareekh likho")}</h2><ul className="count-list">{result.lines.filter((l) => l.product && l.counted && l.counted > (l.back ?? 0)).map((l) => <li key={l.item}><span>{l.item}</span><input type="date" aria-label={`${l.item}: ${t("Expiry ki tareekh")}`} value={dates[l.item] ?? ""} onChange={(e) => setDate(l.item, l.product!.id, l.counted! - (l.back ?? 0), e.target.value)} /></li>)}</ul></div>}
-          {polite && <blockquote><p>“{show(polite)}”</p><div className="acts"><button type="button" className="btn quiet" onClick={() => say(polite)} disabled={persona === "silent"}>{t("Bolkar sunao")}</button>{slipLink && <><Link className="btn quiet" href={slipLink} target="_blank">{t("Parchi dekho")}</Link><button type="button" className="btn quiet" onClick={() => open(`https://wa.me/?text=${encodeURIComponent(`${polite.show}\n${location.origin}${slipLink}`)}`, "_blank", "noopener")}>{t("WhatsApp par bhejo")}</button></>}</div></blockquote>}
+          {polite && <Polite line={polite} supplier={supplier} tongue={tongue} slip={slipLink} silent={persona === "silent"} onSay={() => { if (tongue) void m.tellIn(polite, tongue); else say(polite); }} />}
           {complaints.length > 0 && <div className="heard-from"><h3>{t("Grahak ne kaha tha")}</h3>{complaints.map((f) => { const l = feedbackLine(f, products); return <div key={f.id}><p>“{f.text}”{f.sample && <small> sample</small>}</p><button type="button" className="link" disabled={persona === "silent"} onClick={() => say(l)}>{t("Supplier ko sunao")}</button></div>; })}</div>}
           {photo && <details><summary>{t("Bill ki photo")}</summary><Image src={photo} alt="The bill that was read" width={870} height={640} unoptimized /></details>}
         </section>

@@ -87,13 +87,16 @@ const STEER: [Steer, RegExp][] = [
 ];
 const HINDI_LANG: Partial<Record<LangId, string>> = { "hi-IN": "हिंदी|हिन्दी", "en-IN": "अंग्रेजी|अंग्रेज़ी|इंग्लिश|angrezi", "bn-IN": "बंगाली|बांग्ला|bangla", "te-IN": "तेलुगु|तेलुगू", "mr-IN": "मराठी", "ta-IN": "तमिल", "gu-IN": "गुजराती", "kn-IN": "कन्नड़|कन्नड", "ml-IN": "मलयालम", "pa-IN": "पंजाबी", "od-IN": "उड़िया|ओड़िया|oriya|odiya", "ur-IN": "उर्दू", "as-IN": "असमिया", "mai-IN": "मैथिली", "ne-IN": "नेपाली", "kok-IN": "कोंकणी", "sd-IN": "सिंधी", "ks-IN": "कश्मीरी", "doi-IN": "डोगरी", "sa-IN": "संस्कृत", "brx-IN": "बोडो", "mni-IN": "मणिपुरी", "sat-IN": "संथाली", "hinglish": "हिंग्लिश" };
 
+/** The language named in a sentence, such as "Tamil mein bolo". */
+export const languageIn = (text: string): LangId | null => (/(^|\s)(mein|me|main|in|to|bhasha|language|में|भाषा)(?=$|[\s,.।!])/i.test(text) ? LANGS.find(([id, , english]) => new RegExp(`(^|\\s)(${english}${HINDI_LANG[id] ? `|${HINDI_LANG[id]}` : ""})(?=$|[\\s,.।!])`, "i").test(text))?.[0] ?? null : null);
+
 /** Words that move about the app. They must be nearly the whole sentence, so shop talk cannot set them off. */
 export function steerIn(text: string): Steer | null {
   const hit = STEER.find(([, r]) => r.test(text));
   if (hit) return hit[0];
-  if (text.trim().split(/\s+/).length <= 7 && /(^|\s)(mein|me|main|in|to|bhasha|language|में|भाषा)(?=$|[\s,.।!])/i.test(text) && /bol|baat|bata|speak|talk|language|bhasha|switch|change|likho|बोल|बात|बता|भाषा/i.test(text)) {
-    const l = LANGS.find(([id, , english]) => new RegExp(`(^|\\s)(${english}${HINDI_LANG[id] ? `|${HINDI_LANG[id]}` : ""})(?=$|[\\s,.।!])`, "i").test(text));
-    if (l) return { do: "lang", lang: l[0] };
+  if (text.trim().split(/\s+/).length <= 7 && /bol|baat|bata|speak|talk|language|bhasha|switch|change|likho|बोल|बात|बता|भाषा/i.test(text)) {
+    const lang = languageIn(text);
+    if (lang) return { do: "lang", lang };
   }
   return null;
 }
