@@ -2,7 +2,8 @@ import { closeness, matchProduct } from "@/lib/engine/match";
 import { D, J, T } from "@/lib/i18n/say";
 import { basket, creditCheck, raise, scheme } from "@/lib/shop/ahead";
 import { broughtBy, countToday, unconfirmed } from "@/lib/shop/care";
-import { dues } from "@/lib/shop/book";
+import { dues, suppliersOf } from "@/lib/shop/book";
+import { measureOfItem, openDeals, terms } from "@/lib/shop/deals";
 import { toDate } from "@/lib/shop/expiry";
 import { costAt, margins } from "@/lib/shop/profit";
 import { dayOf, saleTotal, today } from "@/lib/shop/till";
@@ -99,6 +100,25 @@ export function doing(call: Call, shop: Shop): Found | null {
       if (!pick.length) return unknown(line(T`${due.supplier} के कुल ${due.amount} रुपये बाकी हैं। पूरा दिया या एक बिल का?`, `${due.supplier} ke kul ${rs(due.amount)} baaki hain. Poora diya ya ek bill ka?`));
       const sum = Math.round(pick.reduce((n, a) => n + a.left, 0) * 100) / 100;
       return propose(line(T`${due.supplier} को ${sum} रुपये दे दिए। लिख दूं?`, `${due.supplier} ko ${rs(sum)} de diye. Likh doon?`), { do: "paid_supplier", supplier: due.supplier, deliveries: pick.map((a) => a.d.id) }, null);
+    }
+    case "deal": {
+      const item = p?.name ?? call.item ?? first?.item;
+      if (!item) return which;
+      const known = suppliersOf(book).map((s) => ({ s, n: Math.max(closeness(call.supplier ?? "", s), closeness(call.supplier ?? "", s.split(" ")[0])) })).sort((a, b) => b.n - a.n)[0];
+      const supplier = !call.supplier ? null : known && known.n >= 0.75 ? known.s : call.supplier;
+      if (!supplier) return unknown(line("किस सप्लायर ने बोला?", "Kis supplier ne bola?"));
+      const offer = /(\d+)\s*(?:\+|par|plus)\s*(\d+)/i.exec(call.query ?? "");
+      const deal = { supplier, productId: p?.id ?? null, item, rate: call.amount || null, unit: measureOfItem(book, p?.id ?? null, item), buy: offer ? Number(offer[1]) || null : null, free: offer ? Number(offer[2]) || null : null, ordered: first?.pieces || null };
+      if (deal.rate === null && !deal.buy && deal.ordered === null) return unknown(line("क्या रेट बोला?", "Kya rate bola?"));
+      const said = terms(deal);
+      return propose(line(T`${supplier}, ${p ? hindiName(p) : item}: ${said.hi}। लिख लूं?`, `${supplier}, ${item}: ${said.show}. Likh loon?`), { do: "deal", deal }, { place: "bahi/supplier", mark: "deals" });
+    }
+    case "deals": {
+      const look: Look = { place: "bahi/supplier", mark: "deals" };
+      const list = openDeals(book).filter((d) => (!call.supplier || Math.max(closeness(call.supplier, d.supplier), closeness(call.supplier, d.supplier.split(" ")[0])) >= 0.75) && (!p || d.productId === p.id));
+      if (!list.length) return say(line("ऐसी कोई बात नहीं लिखी है। सप्लायर जो बोले, मुझे बता दीजिए।", "Aisi koi baat nahi likhi hai. Supplier jo bole, mujhe bata dijiye."), look, { facts: { found: false } });
+      const told = list.slice(0, 3).map((d) => { const it = products.find((x) => x.id === d.productId); const w = terms(d); return line(T`${d.supplier} ने ${D(d.at.slice(0, 10))} को बोला था: ${it ? hindiName(it) : d.item}, ${w.hi}।`, `${d.supplier} ne ${d.at.slice(0, 10)} ko bola tha: ${d.item}, ${w.show}.`); });
+      return say(line(J(told.map((x) => x.hi), " "), told.map((x) => x.show).join(" ")), look, { facts: list.slice(0, 6).map(({ supplier, item, rate, buy, free, ordered, at }) => ({ supplier, item, rate, buy, free, ordered, on: at.slice(0, 10) })), sources: [{ id: "deals", label: "Jo tay hua" }] });
     }
     case "claim": {
       if (!p) return which;

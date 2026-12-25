@@ -1,5 +1,6 @@
 import { change, getBook, incoming, pay, setFinished, type Book } from "@/lib/shop/book";
 import { addClaim, addPaper, confirmUpi } from "@/lib/shop/care";
+import { addDeal } from "@/lib/shop/deals";
 import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { addCredit, addSale, closeCash, setShelf, undo } from "@/lib/shop/till";
 import { setPrice } from "@/lib/shop/profit";
@@ -25,6 +26,7 @@ export function perform(action: Write): (() => boolean) | null {
     case "paid_supplier": { const undoIt = restore("payments"); return getBook().deliveries.filter((d) => action.deliveries.includes(d.id)).every((d) => pay(d)) ? undoIt : null; }
     case "claim": { const undoIt = restore("claims"); const { supplier, productId, item, pieces, rupees, kind } = action; return addClaim({ supplier, productId, item, pieces, rupees, kind }) ? undoIt : null; }
     case "upi_arrived": { const undoIt = restore("upiOk"); return confirmUpi(action.ids) ? undoIt : null; }
+    case "deal": { const undoIt = restore("deals"); return addDeal(action.deal) ? undoIt : null; }
     case "paper": { const undoIt = restore("papers"); return addPaper(action.name, action.until) ? undoIt : null; }
     case "missed": { const undoIt = restore("missed"); return change((b) => ({ ...b, missed: [{ at: new Date().toISOString(), productId: action.productId, item: action.item }, ...(b.missed ?? [])].slice(0, 200) })) ? undoIt : null; }
     case "shelf_many": return action.list.every((x) => setShelf(x.productId, x.pieces)) ? back : null;

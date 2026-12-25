@@ -101,7 +101,7 @@ export function steerIn(text: string): Steer | null {
 /** Where the answer to a question can be seen. Nothing listed means the answer lights up on Munshi's own screen. */
 const HOME: Partial<Record<Tool, Look>> = {
   events: { place: "aage/events", mark: "Aage ke din" }, advice: { place: "aage/do", mark: "advice" }, money_ahead: { place: "aage/money", mark: "Do hafte ka paisa" },
-  slow_stock: { place: "aage/goods", mark: "Kitne din ka maal pada hai" }, forecast: { place: "aage/goods", mark: "Kitne din ka maal pada hai" }, claims: { place: "aage/goods", mark: "Supplier se wapas lena hai" }, problems: { place: "bahi/supplier" },
+  slow_stock: { place: "aage/goods", mark: "Kitne din ka maal pada hai" }, forecast: { place: "aage/goods", mark: "Kitne din ka maal pada hai" }, claims: { place: "aage/goods", mark: "Supplier se wapas lena hai" }, problems: { place: "bahi/supplier" }, deals: { place: "bahi/supplier", mark: "deals" },
 };
 const PLAIN = new Set<Tool>(["how_to", "brief", "search_notes"]);
 export function lookFor(reply: Reply): Look | null {

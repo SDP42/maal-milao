@@ -55,8 +55,31 @@ export interface PastRate {
   billNumber: string;
 }
 
+/** What a supplier said before the goods came, as the owner wrote it down. It is a note, not proof. */
+export interface Agreed {
+  supplier: string;
+  productId: string | null;
+  item: string;
+  /** For one piece, or for one kilo or litre of loose goods. */
+  rate: number | null;
+  /** Left out for pieces. */
+  unit?: Measure;
+  /** "10 par 1 free" is buy 10, free 1. */
+  buy: number | null;
+  free: number | null;
+  ordered: number | null;
+  /** When it was said. */
+  at: string;
+}
+
 export type FindingKind =
   | "short"
+  /** The bill's rate is above the one the supplier agreed to. */
+  | "rate_deal"
+  /** Free pieces were promised and did not come. */
+  | "free_deal"
+  /** More came, and was billed, than was ordered. */
+  | "over_order"
   | "extra"
   | "not_on_bill"
   | "not_counted"
@@ -86,6 +109,8 @@ export interface MatchedLine {
   unit: Measure;
   rate: number | null;
   lastRate: PastRate | null;
+  /** The rate the supplier agreed to, when one was written down. */
+  agreed: number | null;
   state: "ok" | "short" | "extra" | "ask" | "rate_up";
 }
 
@@ -93,6 +118,8 @@ export interface CheckResult {
   lines: MatchedLine[];
   findings: Finding[];
   billTotal: number | null;
-  /** Amount for the goods that came. Null while a question is open. */
+  /** Amount for the goods that came, at the bill's own rates. Null while a question is open. */
   payable: number | null;
+  /** The same goods at the agreed rates. Null when the bill keeps to what was agreed. */
+  agreed: number | null;
 }

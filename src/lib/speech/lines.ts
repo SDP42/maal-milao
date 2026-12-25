@@ -55,6 +55,10 @@ function one(f: Finding, products: Product[]): Line | null {
     case "not_on_bill": return { hi: T`${hi} बिल में नहीं है।`, show: `${name} bill mein nahi hai.` };
     case "not_counted": return { hi: T`${hi} बिल में है, पर आपने गिना नहीं।`, show: `${name} bill mein hai, par aapne gina nahi.` };
     case "rate_up": return { hi: T`${hi} का रेट ${e.lastRate} से ${e.rate} हो गया।`, show: `${name} ka rate ${e.lastRate} se ${e.rate} ho gaya.` };
+    case "rate_deal": return { hi: T`${e.supplier} ने ${hi} ${e.agreed} का बोला था, बिल में ${e.rate} है।`, show: `${e.supplier} ne ${name} ${e.agreed} ka bola tha, bill mein ${e.rate} hai.` };
+    case "free_deal": return { hi: T`${hi} में ${e.buy} पर ${e.free} मुफ़्त तय था, ${e.missing} नहीं आए।`, show: `${name} mein ${e.buy} par ${e.free} free tay tha, ${e.missing} nahi aaye.` };
+    case "over_order": return u ? { hi: T`${hi} ${e.ordered} ${u[0]} मंगाया था, ${e.more} ${u[0]} ज़्यादा भेजा है।`, show: `${name} ${e.ordered} ${u[1]} mangaya tha, ${e.more} ${u[1]} zyada bheja hai.` }
+      : { hi: T`${hi} ${e.ordered} मंगाए थे, ${e.more} ज़्यादा भेजे हैं।`, show: `${name} ${e.ordered} mangaye the, ${e.more} zyada bheje hain.` };
     case "line_sum": return { hi: T`${hi} का हिसाब ${e.worked} होना चाहिए, बिल में ${e.printed} है।`, show: `${name} ka hisaab ${e.worked} hona chahiye, bill mein ${e.printed} hai.` };
     case "bill_sum": return { hi: T`बिल का जोड़ ${e.worked} आता है, लिखा ${e.printed} है।`, show: `Bill ka jod ${e.worked} aata hai, likha ${e.printed} hai.` };
     case "ask_quantity": return { hi: T`${hi} कितने हैं?`, show: `${name} kitne hain?` };
@@ -64,7 +68,7 @@ function one(f: Finding, products: Product[]): Line | null {
   }
 }
 
-const ORDER: Finding["kind"][] = ["short", "ask_item", "ask_quantity", "ask_unit", "not_counted", "ask_rate", "line_sum", "bill_sum", "rate_up", "not_on_bill", "extra"];
+const ORDER: Finding["kind"][] = ["short", "rate_deal", "free_deal", "ask_item", "ask_quantity", "ask_unit", "not_counted", "ask_rate", "line_sum", "bill_sum", "over_order", "rate_up", "not_on_bill", "extra"];
 const rank = (f: Finding) => ORDER.indexOf(f.kind);
 
 export function resultLine(result: CheckResult, products: Product[], persona: Persona): Line {
@@ -87,6 +91,20 @@ export function resultLine(result: CheckResult, products: Product[], persona: Pe
 /** One polite sentence for the delivery person. It asks; it never accuses. */
 export function politeLine(result: CheckResult, products: Product[]): Line | null {
   const missing = result.findings.find((f) => f.kind === "short");
+  const deal = result.findings.find((f) => f.kind === "rate_deal");
+  if (deal) {
+    // The word already given is the strongest thing to ask with, so the amount is the agreed one.
+    const [hi, name, e] = [spokenName(deal.item, products), short(deal.item), deal.evidence];
+    const u = missing ? unitOf(missing) : null;
+    const less = !missing ? { hi: "", show: "" } : u
+      ? { hi: T`${spokenName(missing.item, products)} ${missing.evidence.missing} ${u[0]} कम है।`, show: `${short(missing.item)} ${missing.evidence.missing} ${u[1]} kam hai.` }
+      : { hi: T`${spokenName(missing.item, products)} ${missing.evidence.missing} कम हैं।`, show: `${short(missing.item)} ${missing.evidence.missing} kam hain.` };
+    const ask = result.agreed === null ? { hi: "", show: "" } : { hi: T`बिल ${result.agreed} का कर दीजिए।`, show: `Bill ${money(result.agreed)} ka kar dijiye.` };
+    return {
+      hi: J([T`भैया, ${hi} ${e.agreed} का तय हुआ था, बिल में ${e.rate} है।`, less.hi, ask.hi].filter(Boolean), " "),
+      show: [`Bhaiya, ${name} ${e.agreed} ka tay hua tha, bill mein ${e.rate} hai.`, less.show, ask.show].filter(Boolean).join(" "),
+    };
+  }
   if (missing) {
     const n = missing.evidence.missing;
     const hi = spokenName(missing.item, products);
@@ -101,6 +119,16 @@ export function politeLine(result: CheckResult, products: Product[]): Line | nul
       show: `Bhaiya, ${short(missing.item)} ${n} kam hain. ${n} packet de dijiye${pay !== null ? `, ya bill ${money(pay)} ka kar dijiye` : ""}.`,
     };
   }
+  const gift = result.findings.find((f) => f.kind === "free_deal");
+  if (gift) return {
+    hi: T`भैया, ${spokenName(gift.item, products)} में ${gift.evidence.buy} पर ${gift.evidence.free} मुफ़्त तय था। ${gift.evidence.missing} पैकेट बाकी हैं।`,
+    show: `Bhaiya, ${short(gift.item)} mein ${gift.evidence.buy} par ${gift.evidence.free} free tay tha. ${gift.evidence.missing} packet baaki hain.`,
+  };
+  const more = result.findings.find((f) => f.kind === "over_order" && !f.evidence.unit);
+  if (more) return {
+    hi: T`भैया, ${spokenName(more.item, products)} ${more.evidence.ordered} ही मंगाए थे। ${more.evidence.more} वापस ले जाइए।`,
+    show: `Bhaiya, ${short(more.item)} ${more.evidence.ordered} hi mangaye the. ${more.evidence.more} wapas le jaiye.`,
+  };
   const rate = result.findings.find((f) => f.kind === "rate_up");
   if (rate) {
     const hi = spokenName(rate.item, products);

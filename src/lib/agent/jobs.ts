@@ -2,6 +2,7 @@
 import { J, T } from "@/lib/i18n/say";
 import { cashAhead, eventPlans, slow } from "@/lib/shop/ahead";
 import { broughtBy, canClaim, claimText, countToday, openClaims, unconfirmed } from "@/lib/shop/care";
+import { openDeals } from "@/lib/shop/deals";
 import { CATEGORY } from "@/lib/shop/events";
 import { dues, TOLD, type Run } from "@/lib/shop/book";
 import { atRisk, expiring } from "@/lib/shop/expiry";
@@ -139,6 +140,10 @@ const prepare = (supplier: string | null): Job => ({
   steps: [
     look("Pichhle farak dekhna", { tool: "problems", supplier }),
     look("Baaki dena dekhna", { tool: "dues", supplier }),
+    { name: "Supplier ki baat dekhna", run: async (shop) => {
+      const f = await runTool(Call.parse({ tool: "deals", supplier }), shop), n = openDeals(shop.book, supplier).length;
+      return { say: n ? f.say : plain("कोई रेट पहले से तय नहीं लिखा है।", "Koi rate pehle se tay nahi likha hai."), result: count(n, "tay hui baat") };
+    } },
     look("Purane claim dekhna", { tool: "claims", supplier }, (s) => count(openClaims(s.book, supplier).length, "baaki")),
     { name: "Ginti kholna", run: () => ({ say: plain("अब माल गिनिए, मैं बिल से मिलाऊंगी।", "Ab maal giniye, main bill se milaungi."), result: "Ginti shuru", go: "delivery" }) },
   ],
@@ -190,7 +195,7 @@ const stopLeaks = (): Job => ({
 
 export const JOBS: Record<JobId, (supplier: string | null) => Job> = { open_day: openDay, restock, reminders, clear_old: clearOld, delivery_prep: prepare, close_day: closeDay, festival_prep: festivalPrep, money_plan: moneyPlan, stop_leaks: stopLeaks };
 
-const CALLS: Partial<Record<string, string>> = { sell: "Bikri likhna", credit: "Khata likhna", finished: "Khatam likhna", shelf_count: "Shelf ginti likhna", note_expiry: "Tareekh likhna", order_plan: "Order dekhna", sales: "Bikri dekhna", khata: "Khata dekhna", dues: "Supplier ka dena dekhna", stock: "Shelf dekhna", forecast: "Bikri ka andaaza lagana", profit: "Munafa nikaalna", expiry: "Expiry dekhna", day_report: "Hisaab dekhna" };
+const CALLS: Partial<Record<string, string>> = { sell: "Bikri likhna", credit: "Khata likhna", finished: "Khatam likhna", deal: "Supplier ki baat likhna", deals: "Supplier ki baat dekhna", shelf_count: "Shelf ginti likhna", note_expiry: "Tareekh likhna", order_plan: "Order dekhna", sales: "Bikri dekhna", khata: "Khata dekhna", dues: "Supplier ka dena dekhna", stock: "Shelf dekhna", forecast: "Bikri ka andaaza lagana", profit: "Munafa nikaalna", expiry: "Expiry dekhna", day_report: "Hisaab dekhna" };
 /** Several things asked in one breath: "Maggi khatam likho, phir Ramesh ka khata batao". Each write still waits for its own "haan". */
 export const custom = (calls: Call[], help: Pick<Helpers, "similar" | "guide"> = {}): Job => ({
   id: "custom", name: "Aapka kaam", about: "", start: { hi: T`ठीक है, ${calls.length} काम एक एक करके करती हूं।`, show: `Theek hai, ${calls.length} kaam ek ek karke karti hoon.` },
