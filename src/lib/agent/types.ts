@@ -3,7 +3,7 @@ import type { Agreed } from "@/lib/engine/types";
 import type { Line } from "@/lib/speech/lines";
 
 export const READS = ["dues", "last_rate", "last_delivery", "problems", "stock", "forecast", "order_plan", "sales", "khata", "search_notes", "brief", "profit", "expiry", "customer_orders", "day_report", "how_to", "events", "advice", "money_ahead", "slow_stock", "claims", "show_screen", "scheme_check", "raise_check", "spend_plan", "credit_check", "count_list", "deals"] as const;
-export const WRITES = ["sell", "credit", "finished", "shelf_count", "note_expiry", "set_price", "cash_in_hand", "drawer", "paid_supplier", "claim", "upi_arrived", "paper", "order_given", "missed", "deal"] as const;
+export const WRITES = ["sell", "credit", "finished", "shelf_count", "note_expiry", "set_price", "cash_in_hand", "drawer", "paid_supplier", "claim", "upi_arrived", "paper", "order_given", "missed", "deal", "claim_days"] as const;
 export const OPENS = ["new_delivery", "dashboard", "count_cash", "call_supplier", "show_customers", "automate"] as const;
 export const TOOLS = [...READS, ...WRITES, ...OPENS] as const;
 export type Tool = (typeof TOOLS)[number];
@@ -61,6 +61,7 @@ export type Action =
   | { do: "paper"; name: string; until: string }
   | { do: "order_given"; id: string }
   | { do: "deal"; deal: Omit<Agreed, "at"> }
+  | { do: "claim_days"; supplier: string; days: number }
   | { do: "missed"; productId: string | null; item: string }
   | { do: "shelf_many"; list: { productId: string; item: string; pieces: number }[] }
   | { do: "count_round"; list: { productId: string; item: string; expected: number }[] }

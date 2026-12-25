@@ -1,5 +1,5 @@
 import { change, getBook, incoming, pay, setFinished, type Book } from "@/lib/shop/book";
-import { addClaim, addPaper, confirmUpi } from "@/lib/shop/care";
+import { addClaim, addPaper, confirmUpi, setClaimDays } from "@/lib/shop/care";
 import { addDeal } from "@/lib/shop/deals";
 import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { addCredit, addSale, closeCash, setShelf, undo } from "@/lib/shop/till";
@@ -25,6 +25,7 @@ export function perform(action: Write): (() => boolean) | null {
     case "drawer": { const undoIt = restore("cash"); return closeCash(action.expected, action.counted) ? undoIt : null; }
     case "paid_supplier": { const undoIt = restore("payments"); return getBook().deliveries.filter((d) => action.deliveries.includes(d.id)).every((d) => pay(d)) ? undoIt : null; }
     case "claim": { const undoIt = restore("claims"); const { supplier, productId, item, pieces, rupees, kind } = action; return addClaim({ supplier, productId, item, pieces, rupees, kind }) ? undoIt : null; }
+    case "claim_days": { const undoIt = restore("claimDays"); return setClaimDays(action.supplier, action.days) ? undoIt : null; }
     case "upi_arrived": { const undoIt = restore("upiOk"); return confirmUpi(action.ids) ? undoIt : null; }
     case "deal": { const undoIt = restore("deals"); return addDeal(action.deal) ? undoIt : null; }
     case "paper": { const undoIt = restore("papers"); return addPaper(action.name, action.until) ? undoIt : null; }

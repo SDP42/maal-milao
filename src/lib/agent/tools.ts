@@ -10,7 +10,7 @@ import { margins, profit } from "@/lib/shop/profit";
 import { dayReport, reportLine } from "@/lib/shop/report";
 import { cashAhead, eventPlans, payFirst, slow } from "@/lib/shop/ahead";
 import { advise } from "@/lib/shop/advice";
-import { canClaim, openClaims } from "@/lib/shop/care";
+import { canClaim, lastDay, openClaims } from "@/lib/shop/care";
 import type { CustomerOrder, Post } from "@/lib/shop/inbox";
 import { doing } from "./doing";
 import { GUIDE } from "./guide";
@@ -33,7 +33,7 @@ const LABEL: Record<Kind, string> = { damaged: "Kharab ya phata maal", expired: 
 /** Everything written in words: complaints and bill problems. The label in front makes search by meaning much sharper. */
 export const notes = (shop: Shop): Note[] => [
   ...shop.feedback.map((f) => ({ id: f.id, label: `Grahak, ${dayOf(f.at)}`, text: `${LABEL[f.kind]}: ${f.text}` })),
-  ...shop.book.deliveries.flatMap((d) => d.issues.map((i, n) => ({ id: `${d.id}#${n}`, label: `Bill ${d.billNumber ?? d.supplier}`, text: `Delivery mein farak: ${d.supplier}, ${i.item} ${i.kind === "short" ? `${i.missing} kam nikla` : i.kind === "rate_up" ? "rate badha" : "bill mein sawaal"}` }))),
+  ...shop.book.deliveries.flatMap((d) => d.issues.map((i, n) => ({ id: `${d.id}#${n}`, label: `Bill ${d.billNumber ?? d.supplier}`, text: `Delivery mein farak: ${d.supplier}, ${i.item} ${i.kind === "short" ? `${i.missing} kam nikla` : i.kind === "rate_up" ? "rate badha" : i.kind === "rate_deal" ? "tay rate se zyada" : i.kind === "free_deal" ? "bola hua free nahi aaya" : i.kind === "hand_back" ? "wapas kiya" : i.kind === "old_claim" ? "pehle ka baaki ghataya" : "bill mein sawaal"}` }))),
 ];
 
 export interface Outlook { productId: string; item: string; pieces: number; days: number | null; week: number; order: number }
@@ -246,7 +246,7 @@ async function look(call: Call, shop: Shop, similar?: (query: string, notes: Not
     }
     case "claims": {
       const open = openClaims(book, call.supplier);
-      if (open.length) return found({ hi: T`${open.length} क्लेम बाकी हैं। पहला ${open[0].supplier} से, ${open[0].pieces} ${hindiName(products.find((p) => p.id === open[0].productId) ?? { id: "", name: open[0].item, aliases: [], color: "", shape: "box" })}।`, show: `${open.length} claim baaki hain. Pehla ${open[0].supplier} se, ${open[0].pieces} ${open[0].item}.` }, open, "expiry", [{ id: "claims", label: "Likhe hue claim" }]);
+      if (open.length) return found({ hi: T`${open.length} क्लेम बाकी हैं। पहला ${open[0].supplier} से, ${open[0].pieces} ${hindiName(products.find((p) => p.id === open[0].productId) ?? { id: "", name: open[0].item, aliases: [], color: "", shape: "box" })}।`, show: `${open.length} claim baaki hain. Pehla ${open[0].supplier} se, ${open[0].pieces} ${open[0].item}.` }, open.map(({ supplier, item, pieces, rupees, kind, state, came }) => ({ supplier, item, pieces, rupees, kind, state, came, lastDay: lastDay(book, { supplier, came }) })), "expiry", [{ id: "claims", label: "Likhe hue claim" }]);
       const can = canClaim(shop)[0];
       return found(can ? { hi: T`कोई क्लेम बाकी नहीं है। पर ${hindiName(products.find((p) => p.id === can.productId)!)} ${can.pieces} के लिए ${can.supplier} से कह सकते हैं।`, show: `Koi claim baaki nahi hai. Par ${can.item} ${can.pieces} ke liye ${can.supplier} se keh sakte hain.` } : { hi: "सप्लायर से कोई क्लेम बाकी नहीं है।", show: "Supplier se koi claim baaki nahi hai." }, { open: 0, can }, "expiry", [{ id: "claims", label: "Likhe hue claim" }]);
     }

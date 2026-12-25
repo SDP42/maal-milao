@@ -129,6 +129,13 @@ export function doing(call: Call, shop: Shop): Found | null {
       const cost = costAt(book, p.id, shop.now.toISOString());
       return propose(line(T`${from.supplier} से ${hindiName(p)} ${pieces} का क्लेम। लिख दूं?`, `${from.supplier} se ${p.name} ${pieces} ka claim. Likh doon?`), { do: "claim", supplier: from.supplier, productId: p.id, item: p.name, pieces, rupees: cost === null ? null : Math.round(cost * pieces * 100) / 100, kind: call.query === "expiry" ? "expiry" : call.query === "free" ? "free" : "damage" }, { place: "aage/goods", mark: "Supplier se wapas lena hai" });
     }
+    case "claim_days": {
+      const supplier = suppliersOf(book).find((s) => call.supplier && Math.max(closeness(call.supplier, s), closeness(call.supplier, s.split(" ")[0])) >= 0.75);
+      const days = Math.round(call.amount ?? 0);
+      if (!supplier) return unknown(line("कौन सा सप्लायर?", "Kaun sa supplier?"));
+      if (days < 1 || days > 90) return unknown(line("कितने दिन में बताना होता है?", "Kitne din mein batana hota hai?"));
+      return propose(line(T`${supplier} को खराब माल ${days} दिन के अंदर बताना है। लिख लूं?`, `${supplier} ko kharab maal ${days} din ke andar batana hai. Likh loon?`), { do: "claim_days", supplier, days }, { place: "aage/goods", mark: "Supplier se wapas lena hai" });
+    }
     case "upi_arrived": {
       const look: Look = { place: "aage/money", mark: "UPI aaya ya nahi?" };
       const list = unconfirmed(shop);

@@ -1,4 +1,5 @@
 import type { Shop } from "@/lib/agent/tools";
+import { sameSupplier, type Owed } from "@/lib/engine/check";
 import { normalise } from "@/lib/engine/match";
 import { ahead } from "./ahead";
 import { change, dues, type Book, type Sale } from "./book";
@@ -15,14 +16,37 @@ const now = () => new Date().toISOString();
 
 export type ClaimKind = "expiry" | "damage" | "free";
 /** Money or goods a supplier still owes the shop. "free" is an offer the salesman made by mouth. */
-export interface Claim { id: string; at: string; supplier: string; productId: string; item: string; pieces: number; rupees: number | null; kind: ClaimKind; state: "open" | "asked" | "got"; note?: string }
-export const addClaim = (c: Omit<Claim, "id" | "at" | "state">) => change((b) => ({ ...b, claims: [{ ...c, id: id(), at: now(), state: "open" as const }, ...(b.claims ?? [])].slice(0, 100) }));
-export const setClaim = (which: string, state: Claim["state"]) => change((b) => ({ ...b, claims: (b.claims ?? []).map((c) => (c.id === which ? { ...c, state } : c)) }));
-export const openClaims = (book: Book, supplier?: string | null) => (book.claims ?? []).filter((c) => c.state !== "got" && (!supplier || normalise(c.supplier) === normalise(supplier)));
+export interface Claim { id: string; at: string; supplier: string; productId: string; item: string; pieces: number; rupees: number | null; kind: ClaimKind; state: "open" | "asked" | "got"; note?: string; /** The day these goods came. */ came?: string; /** A small photo, kept on this phone until the claim is settled. */ photo?: string }
+type NewClaim = Omit<Claim, "id" | "at" | "state">;
+/** Phone storage is small, so only the newest claims keep their photo. */
+const PHOTOS = 10;
+export const addClaim = (c: NewClaim) => change((b) => {
+  const came = c.came ?? (c.kind === "free" ? dayOf(new Date()) : dayOf(broughtBy(b, c.productId)?.at ?? new Date()));
+  return { ...b, claims: [{ ...c, came, id: id(), at: now(), state: "open" as const }, ...(b.claims ?? [])].slice(0, 100).map((x, i) => (i < PHOTOS || !x.photo ? x : { ...x, photo: undefined })) };
+});
+export const setClaims = (which: string[], state: Claim["state"]) => change((b) => ({ ...b, claims: (b.claims ?? []).map((c) => (which.includes(c.id) ? { ...c, state, ...(state === "got" ? { photo: undefined } : {}) } : c)) }));
+export const setClaim = (which: string, state: Claim["state"]) => setClaims([which], state);
+export const openClaims = (book: Book, supplier?: string | null) => (book.claims ?? []).filter((c) => c.state !== "got" && (!supplier || sameSupplier(c.supplier, supplier)));
+/** What can be taken off the next bill from this supplier. A claim with no known price cannot. */
+export const owedBy = (book: Book, supplier: string | null): Owed[] => (supplier ? openClaims(book, supplier) : []).flatMap((c) => (c.rupees ? [{ id: c.id, productId: c.productId, item: c.item, pieces: c.pieces, rupees: c.rupees }] : []));
+
+/** Days a supplier gives to report bad goods, as he told the owner. There is no usual figure, so none is assumed. */
+export const claimDays = (book: Book, supplier: string) => Object.entries(book.claimDays ?? {}).find(([s]) => sameSupplier(s, supplier))?.[1] ?? null;
+export const setClaimDays = (supplier: string, days: number | null) => change((b) => ({ ...b, claimDays: Object.fromEntries([...Object.entries(b.claimDays ?? {}).filter(([s]) => !sameSupplier(s, supplier)), ...(days ? [[supplier, days]] : [])]) }));
+/** The last day to tell the supplier, when his rule is known. */
+export function lastDay(book: Book, c: Pick<Claim, "supplier" | "came">): string | null {
+  const days = claimDays(book, c.supplier);
+  return days === null || !c.came ? null : addDays(c.came, days);
+}
+/** Claims nobody has told the supplier about yet, the most urgent first. */
+export const closing = (shop: Pick<Shop, "book" | "now">) => openClaims(shop.book).flatMap((claim) => {
+  const by = claim.state === "open" ? lastDay(shop.book, claim) : null;
+  return by ? [{ claim, by, days: between(dayOf(shop.now), by) }] : [];
+}).sort((a, b) => a.days - b.days);
 /** Who brought this item last, so a claim goes to the right place. */
 export const broughtBy = (book: Book, productId: string) => [...book.deliveries].sort((a, b) => b.at.localeCompare(a.at)).find((d) => !d.opening && d.items.some((i) => i.productId === productId && i.pieces > 0)) ?? null;
 /** Goods that will not sell before their date and are not claimed yet. */
-export function canClaim(shop: Shop): Omit<Claim, "id" | "at" | "state">[] {
+export function canClaim(shop: Shop): NewClaim[] {
   return expiring(shop.book, shop.products, shop.model, shop.now).filter((e) => e.days <= 30 && e.left).flatMap((e) => {
     const from = broughtBy(shop.book, e.productId);
     if (!from || (shop.book.claims ?? []).some((c) => c.productId === e.productId && c.kind === "expiry" && (c.state !== "got" || c.note === e.date))) return [];

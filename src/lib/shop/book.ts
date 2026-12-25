@@ -49,7 +49,7 @@ export interface Talk { id: string; at: string; kind: string; to: string; about:
 /** Something a customer asked for and did not get. */
 export interface Missed { at: string; productId: string | null; item: string }
 export interface Own { name: string; products: Product[]; since: string }
-export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[]; plan?: Plan; claims?: Claim[]; /** What suppliers promised by mouth. */ deals?: Deal[]; upiOk?: string[]; gaps?: Gap[]; packs?: Pack[]; papers?: Paper[]; talks?: Talk[]; missed?: Missed[] }
+export interface Book { own?: Own; deliveries: Delivery[]; payments: Payment[]; finished: Finished[]; sales?: Sale[]; credits?: Credit[]; shelf?: ShelfCount[]; cash?: CashCount[]; prices?: Record<string, number>; expiry?: Lot[]; /** Customer orders already handed over or refused. */ closed?: string[]; runs?: Run[]; plan?: Plan; claims?: Claim[]; /** Days each supplier gives to report bad goods. */ claimDays?: Record<string, number>; /** What suppliers promised by mouth. */ deals?: Deal[]; upiOk?: string[]; gaps?: Gap[]; packs?: Pack[]; papers?: Paper[]; talks?: Talk[]; missed?: Missed[] }
 
 export const SAMPLE_BOOK: Book = {
   deliveries: [

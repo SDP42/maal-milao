@@ -4,7 +4,7 @@ import { promises } from "@/lib/agent/contact";
 import { D, T } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
 import { ahead, cashAhead, creditCheck, eventPlans, slow } from "./ahead";
-import { away, canClaim, losses, openClaims, papersDue, shrunk, todaySoFar, unconfirmed } from "./care";
+import { away, canClaim, closing, losses, openClaims, papersDue, shrunk, todaySoFar, unconfirmed } from "./care";
 import { dues } from "./book";
 import { between } from "./events";
 import { margins } from "./profit";
@@ -17,7 +17,7 @@ const rs = (n: number) => `₹${Math.round(n).toLocaleString("en-IN")}`;
 /** Everything worth doing now, the most pressing first. Each one comes from a rule that can be read here. */
 export function advise(shop: Shop): Advice[] {
   const out: Advice[] = [];
-  const name = (id: string) => { const p = shop.products.find((x) => x.id === id)!; return hindiName(p); };
+  const name = (id: string, item = "") => { const p = shop.products.find((x) => x.id === id); return p ? hindiName(p) : item; };
   const put = (id: string, kind: Advice["kind"], urgent: number, rupees: number | null, say: Line, go: Advice["go"]) => out.push({ id, kind, urgent, rupees: rupees === null ? null : Math.round(rupees), say, go });
   const today = dayOf(shop.now);
 
@@ -40,8 +40,12 @@ export function advise(shop: Shop): Advice[] {
   for (const x of shop.book.missed ?? []) { if (between(dayOf(x.at), today) > 7) continue; const row = asked.get(x.productId ?? x.item) ?? { hi: x.productId && shop.products.some((q) => q.id === x.productId) ? name(x.productId) : x.item, show: x.item, n: 0 }; row.n += 1; asked.set(x.productId ?? x.item, row); }
   const want = [...asked.values()].sort((a, b) => b.n - a.n)[0];
   if (want) put("missed", "seen", 70 + Math.min(20, want.n * 4), null, { hi: T`${want.hi} हफ़्ते में ${want.n} बार मांगा गया और नहीं मिला। अगले ऑर्डर में जोड़िए।`, show: `${want.show} hafte mein ${want.n} baar maanga gaya aur nahi mila. Agle order mein jodiye.` }, { job: "restock" });
+  const last = closing(shop)[0];
+  if (last && last.days <= 2) put("claim-last", "seen", last.days < 0 ? 66 : 94, last.claim.rupees, last.days < 0
+    ? { hi: T`${last.claim.supplier} को ${name(last.claim.productId, last.claim.item)} के बारे में बताने की तारीख़ निकल गई। फिर भी एक बार कहिए।`, show: `${last.claim.supplier} ko ${last.claim.item} ke baare mein batane ki tareekh nikal gayi. Phir bhi ek baar kahiye.` }
+    : { hi: T`${last.claim.supplier} को ${last.claim.pieces} ${name(last.claim.productId, last.claim.item)} के बारे में आज ही बताइए। आखिरी दिन ${D(last.by)} है।`, show: `${last.claim.supplier} ko ${last.claim.pieces} ${last.claim.item} ke baare mein aaj hi bataiye. Aakhri din ${new Date(`${last.by}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" })} hai.` }, { part: "goods" });
   const open = openClaims(shop.book);
-  if (open.length) put("claims", "seen", 60, open.reduce((n, c) => n + (c.rupees ?? 0), 0) || null, { hi: T`सप्लायर से ${open.length} क्लेम वापस मिलना बाकी है।`, show: `Supplier se ${open.length} claim wapas milna baaki hai.` }, { part: "goods" });
+  if (open.length && !(last && last.days <= 2)) put("claims", "seen", 60, open.reduce((n, c) => n + (c.rupees ?? 0), 0) || null, { hi: T`सप्लायर से ${open.length} क्लेम वापस मिलना बाकी है।`, show: `Supplier se ${open.length} claim wapas milna baaki hai.` }, { part: "goods" });
   const upi = unconfirmed(shop);
   if (upi.length) put("upi", "seen", 85, upi.reduce((n, s) => n + saleTotal(s), 0), { hi: T`${upi.length} यूपीआई बिक्री का पैसा आया या नहीं, यह पक्का नहीं है। बैंक ऐप में देखिए।`, show: `${upi.length} UPI bikri ka paisa aaya ya nahi, yeh pakka nahi hai. Bank app mein dekhiye.` }, { part: "money" });
   const m = margins(shop.book, shop.products).filter((x) => x.lost > 0);

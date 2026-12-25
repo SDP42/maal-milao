@@ -63,6 +63,10 @@ export function said(text: string, shop: Shop): Call | null {
     if (customer && has(text, "ne|ने|from") && /diy[ae]|lauta|wapas|jama|chuka|दिए|दिये|दिया|लौटा|वापस|जमा|चुका/i.test(text)) return make({ tool: "credit", customer, amount: n[0], direction: "paid" });
     if (customer && /udhaa?r|उधार/i.test(text) && has(text, "ko|ka|ke|को|का|के")) return make({ tool: "credit", customer, amount: n[0], direction: "took" });
   }
+  if (n.length === 1 && n[0] >= 1 && n[0] <= 90 && /(^|\s)(din|days?|दिन)(?=\s|$)/i.test(text) && /kharab|claim|wapas|waapas|badal|return|shikayat|damage|खराब|ख़राब|क्लेम|वापस|बदल|शिकायत/i.test(text) && !/\?|kitn|कितन/i.test(text)) {
+    const supplier = nearest(text, suppliersOf(shop.book));
+    if (supplier) return make({ tool: "claim_days", supplier, amount: n[0] });
+  }
   if (n.length === 1 && /kharab|toot|phat|damage|broken|खराब|ख़राब|टूट|फट/i.test(text)) { const p = item(); if (p) return make({ tool: "claim", item: p, amount: n[0], query: "damage" }); }
   if (/upi|यूपीआई/i.test(text) && /aa ga|aa chuk|mil ga|sab aay|आ ग|मिल ग|came|received|arrived/i.test(text)) return make({ tool: "upi_arrived" });
   if (/order|ऑर्डर/i.test(text) && /de diya|le ga|दे दिया|ले ग|handed over|picked up/i.test(text)) { const customer = nearest(text, (shop.orders ?? []).map((o) => o.body.name)); return make({ tool: "order_given", customer }); }

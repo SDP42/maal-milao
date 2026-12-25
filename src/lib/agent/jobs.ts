@@ -195,7 +195,7 @@ const stopLeaks = (): Job => ({
 
 export const JOBS: Record<JobId, (supplier: string | null) => Job> = { open_day: openDay, restock, reminders, clear_old: clearOld, delivery_prep: prepare, close_day: closeDay, festival_prep: festivalPrep, money_plan: moneyPlan, stop_leaks: stopLeaks };
 
-const CALLS: Partial<Record<string, string>> = { sell: "Bikri likhna", credit: "Khata likhna", finished: "Khatam likhna", deal: "Supplier ki baat likhna", deals: "Supplier ki baat dekhna", shelf_count: "Shelf ginti likhna", note_expiry: "Tareekh likhna", order_plan: "Order dekhna", sales: "Bikri dekhna", khata: "Khata dekhna", dues: "Supplier ka dena dekhna", stock: "Shelf dekhna", forecast: "Bikri ka andaaza lagana", profit: "Munafa nikaalna", expiry: "Expiry dekhna", day_report: "Hisaab dekhna" };
+const CALLS: Partial<Record<string, string>> = { sell: "Bikri likhna", credit: "Khata likhna", finished: "Khatam likhna", deal: "Supplier ki baat likhna", claim_days: "Supplier ka niyam likhna", deals: "Supplier ki baat dekhna", shelf_count: "Shelf ginti likhna", note_expiry: "Tareekh likhna", order_plan: "Order dekhna", sales: "Bikri dekhna", khata: "Khata dekhna", dues: "Supplier ka dena dekhna", stock: "Shelf dekhna", forecast: "Bikri ka andaaza lagana", profit: "Munafa nikaalna", expiry: "Expiry dekhna", day_report: "Hisaab dekhna" };
 /** Several things asked in one breath: "Maggi khatam likho, phir Ramesh ka khata batao". Each write still waits for its own "haan". */
 export const custom = (calls: Call[], help: Pick<Helpers, "similar" | "guide"> = {}): Job => ({
   id: "custom", name: "Aapka kaam", about: "", start: { hi: T`ठीक है, ${calls.length} काम एक एक करके करती हूं।`, show: `Theek hai, ${calls.length} kaam ek ek karke karti hoon.` },
