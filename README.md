@@ -4,6 +4,12 @@
 
 **Count it before you pay for it.** Count the goods aloud, photograph the bill, and hear what does not match, before the money goes. A voice assistant, Munshi, then keeps the rest of the shop's book.
 
+**[Open the live app](https://maal-milao.vercel.app)** · **[Watch the story](https://maal-milao.vercel.app/kahani)** · **[Project report, PDF](https://maal-milao.vercel.app/reports/Maal-Milao-Project-Report.pdf)** · **[Technical documentation, PDF](https://maal-milao.vercel.app/reports/Maal-Milao-Technical-Documentation.pdf)** · **[Slides](https://drive.google.com/file/d/10wqBzOWAcVIpCs5aeGAlI6THlqXRRJg0/view?usp=drive_link)** · **[Video](https://drive.google.com/drive/folders/1vj2K-dLPXGvQJFnjkTUc-p21nlhmOyzM?usp=sharing)**
+
+| 5 questions | ₹250 | 27 MB | ₹0.13 | 663 tests |
+|---|---|---|---|---|
+| answered before the owner pays | taken off our sample bill of ₹3,196 | for our own Hindi hearing model, on the phone | of AI for one delivery check | all pass |
+
 Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bharat).
 
 ![The first page: a kirana lane, with the words Count it before you pay for it](docs/images/land.jpg)
@@ -15,6 +21,11 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 | **Live app** (no sign-up, opens with a sample shop) | https://maal-milao.vercel.app |
 | **Delivery check**, the heart of the product | https://maal-milao.vercel.app/dukaan |
 | **Munshi**, the voice assistant | https://maal-milao.vercel.app/aaj |
+| **Bahi**, the shop's book: dues, goods, credit | https://maal-milao.vercel.app/bahi |
+| **Aage**, forecast, festivals and what to do today | https://maal-milao.vercel.app/aage |
+| **Dashboard** | https://maal-milao.vercel.app/dashboard |
+| **Set up your own shop** by voice | https://maal-milao.vercel.app/shuru |
+| **Privacy page**, in Hindi and English | https://maal-milao.vercel.app/niji |
 | **Story mode**: the product in six short chapters | https://maal-milao.vercel.app/kahani |
 | **Video** | [Google Drive folder](https://drive.google.com/drive/folders/1vj2K-dLPXGvQJFnjkTUc-p21nlhmOyzM?usp=sharing) |
 | **Slides** | [Google Drive, PDF](https://drive.google.com/file/d/10wqBzOWAcVIpCs5aeGAlI6THlqXRRJg0/view?usp=drive_link) |
@@ -22,7 +33,7 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 | **Technical documentation**, PDF, 12 pages | [Maal-Milao-Technical-Documentation.pdf](https://maal-milao.vercel.app/reports/Maal-Milao-Technical-Documentation.pdf) |
 | **All reports** | [`docs`](docs/README.md) |
 
-**In this file:** [Problem](#the-problem) · [Solution](#our-solution) · [Uniqueness](#what-makes-it-different) · [One-minute demo](#try-it-in-one-minute) · [Screens](#screens-from-the-app) · [All features](#everything-it-can-do-and-what-to-say) · [Architecture](#architecture) · [Our own AI model](#the-ai-we-trained-ourselves) · [Scores](#how-well-it-works) · [Limits](#what-we-have-not-proved) · [Run it](#run-it)
+**In this file:** [Problem](#the-problem) · [Solution](#our-solution) · [Uniqueness](#what-makes-it-different) · [One-minute demo](#try-it-in-one-minute) · [Screens](#screens-from-the-app) · [Features](#features-at-a-glance) · [What to say](#everything-it-can-do-and-what-to-say) · [Architecture](#architecture) · [Tech stack](#tech-stack) · [Our own AI model](#the-ai-we-trained-ourselves) · [Scores](#how-well-it-works) · [Cost](#what-it-costs) · [Limits](#what-we-have-not-proved) · [Plan](#what-comes-next) · [Reports](#reports) · [Sources](#sources) · [Run it](#run-it)
 
 ## The problem
 
@@ -31,11 +42,24 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 3. **Hidden gaps.** A few packs may be missing, or a rate may have quietly gone up.
 4. **No proof.** It is noticed days later. Then it is one person's word against another's.
 
+**Why the check is skipped, step by step**
+
+| Step | What happens at the counter | Why it is skipped |
+|---|---|---|
+| Counting | Goods arrive mixed while customers ask for things | It needs both hands and full attention |
+| Reading the bill | Short printed names such as "SUGAR M-30 LOOSE" | The owner has to link it to "cheeni" in the head |
+| Comparing rates | The last bill is in a drawer or on a nail | Nobody searches old paper while the driver waits |
+| Remembering promises | "118, and one free on ten", said last week | It was never written down |
+| Checking dates | Packets may be near their last day | The date is tiny, and is seen when a customer complains |
+| Speaking up | The owner has a doubt but no proof | It feels rude to accuse, so the bill is signed |
+
 **Who it is for:** the owner of a small neighbourhood shop, who may prefer speaking to typing, on an ordinary phone with a weak connection.
 
 **How big is the group?** India has [over 1.4 crore kirana stores](https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/), by a Commerce Ministry figure carried by ANI. Redseer estimates that they held [about 91% of India's grocery market in 2025](https://redseer.com/reports/why-indias-mass-grocery-still-leans-on-kirana-stores/).
 
 **Why one packet matters:** retailers of packaged goods earn [about 8 to 12%](https://www.business-standard.com/industry/news/fmcg-distributors-rally-to-defend-turf-against-online-competitors-125011200488_1.html), by one newspaper report. At 8%, one missing packet in a box of 12 costs about as much as the whole box earns. That last sum is ours.
+
+**A short time to claim:** sellers to kirana shops have their own claim rules, for example [within 24 hours, with a video](https://kirana.club/refund-policy) or [within 7 days](https://udaan.com/pages/udaan-return-faq-oct-2020/md) for short goods. A shop that checks late can lose the right to ask.
 
 **What we do not know yet:** how often a kirana delivery really comes short. We found no published figure, and our own shop visits are still to be done.
 
@@ -52,6 +76,15 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 In our sample delivery the bill falls from **₹3,196 to ₹2,946**. The app also speaks a polite line for the supplier: "Brother, 2 Surf are short. Please give 2 packets, or make the bill ₹2,946."
 
 ![Three phone screens: counting, the red warning, and the corrected amount](docs/images/delivery-check.jpg)
+
+**The same bill, with everything taken off**
+
+| Reason | Comes off | Left to pay |
+|---|---|---|
+| The printed bill: 20 Surf, 40 Maggi, 24 Parle-G | | ₹3,196 |
+| 2 Surf did not come | ₹250 | **₹2,946** |
+| 2 more Surf are torn | ₹250 | ₹2,696 |
+| Still owed by this supplier from last time | ₹240 | ₹2,456 |
 
 **Before paying, it also checks** torn goods, money still owed from last time, and one packet's date. Then it can say the difference in the supplier's own language.
 
@@ -72,6 +105,20 @@ Checking a delivery before paying is not our invention, and neither is counting 
 | Is anything torn, or still owed from last time? | Both come off the bill |
 
 In the two voice projects we did not find the last rate paid, the salesman's promise, the sales before the date, or hearing Hindi without internet. We may have missed something, so we never say "first" or "only".
+
+**What is checked before paying, by the ways we found** (read on 25 December 2026)
+
+| | Memory or notebook | Bill scanner apps | Photo match apps | Two voice projects | Maal Milao |
+|---|---|---|---|---|---|
+| Goods counted against the bill | Partly | No | Yes | Yes | **Yes** |
+| Spoken count, in Hindi or Hinglish | No | No | No | One of them | **Yes** |
+| Rate against the last bill | Partly | No | No | No | **Yes** |
+| What the salesman promised | Partly | No | No | No | **Yes** |
+| Will it sell before its date | No | No | No | No | **Yes** |
+| Old dues taken off this bill | Partly | No | No | One of them | **Yes** |
+| Hindi heard with no internet | No | No | No | No | **Yes** |
+
+"No" means that we did not find it on their public page.
 
 | | A notebook, or memory | Maal Milao |
 |---|---|---|
@@ -119,13 +166,30 @@ If the live AI is busy, the sample bill uses a saved reading and says so. Your o
 
 ![The dashboard](docs/images/dash.jpg)
 
-**Other people and jobs.** A helper counts on their own phone, a customer orders from the counter QR, Munshi rings suppliers, and goods near expiry are listed.
+**Other people and jobs.** A helper counts on their own phone, a customer orders from the counter QR, Munshi rehearses a talk with a supplier, and goods near expiry are listed.
 
 ![Helper, customer, supplier call and expiry screens](docs/images/people-and-jobs.jpg)
 
 **Story mode.** Six chapters, in English or Hindi, in about three minutes. It presses the real buttons on a copy of the sample shop, so nothing is saved. All voices are computer-made.
 
 ![Story mode](docs/images/kahani.jpg)
+
+## Features at a glance
+
+| Area | What it does | Open |
+|---|---|---|
+| **Delivery check** | Spoken count, bill photo, missing goods, rate rises, broken promises, torn goods, old dues, near dates, loose goods by weight | [/dukaan](https://maal-milao.vercel.app/dukaan) |
+| **Proof and claims** | Count, bill photo and result kept together. Claims with a photo and a last date | [/bahi](https://maal-milao.vercel.app/bahi) |
+| **Munshi** | Sales, credit, dues, stock, profit and expiry by voice, with the source of each answer | [/aaj](https://maal-milao.vercel.app/aaj) |
+| **Whole jobs** | Nine jobs from one sentence: open the day, make the order, reminders, close the shop and more. Each write asks first | [/aaj](https://maal-milao.vercel.app/aaj) |
+| **Looking ahead** | 30-day forecast, 183 dated events, two weeks of cash, best order for a budget, one ranked list | [/aage](https://maal-milao.vercel.app/aage) |
+| **Dashboard** | Sales, margin, mistakes caught, supplier record, credit age, Excel file | [/dashboard](https://maal-milao.vercel.app/dashboard) |
+| **Helper** | Counts on their own phone by a private link, and never sees a price | From Munshi |
+| **Supplier** | A slip with one difference, in his own language, and one button to answer | After a check |
+| **Customer** | Orders or complains by voice from the counter QR. No phone number is asked | From Munshi |
+| **Languages** | Hinglish, English and the 22 scheduled languages on screen. It answers in the language you speak | Every page |
+| **Offline** | Screens, book, sums, forecast, and Hindi speech with our own model | Every page |
+| **Own shop** | Set up by talking, or from a photo of an old bill. Backup to a file | [/shuru](https://maal-milao.vercel.app/shuru) |
 
 ## Everything it can do, and what to say
 
@@ -169,11 +233,7 @@ More that works on this page:
 
 **One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" stops it.
 
-**Munshi makes the call.** Say "Gupta Agency ko phone karke order do", "sabse sasta rate pata karo" or "Ramesh ko udhaar ke liye phone karo". She asks first, then the talk appears live with the day and rate she was told.
-
-- *Namoona dekho* plays both sides. *Aap jawab dijiye* lets you answer as the supplier. Both are demos and write nothing.
-- *Asli phone, speaker par* works on a real call: ring them from another phone and keep it on speaker.
-- She says she is an AI, never agrees to a price, and asks who is speaking before mentioning credit.
+**Practise a hard talk.** Munshi can rehearse an order or a credit reminder with you, playing the other side. It is a demo and writes nothing. No real call is made.
 
 **What is coming, and what to do** (`/aage`).
 
@@ -211,18 +271,22 @@ flowchart LR
 
 ### Tech stack
 
-| Layer | Made with |
-|---|---|
-| Screens | Next.js 16, React 19, TypeScript, Tailwind CSS 4, installable as an app |
-| 3D shop | Three.js, React Three Fiber, Drei. Surfaces are painted by our own code |
-| Hearing | Sarvam, Gemini, and our own model with ONNX Runtime Web |
-| Reading bills | Gemini Flash-Lite models |
-| Assistant | Our own rules, a small classifier on the phone, and Gemini choosing from fixed lookups |
-| Speaking | Sarvam, the phone's own voice, or Gemini. An ElevenLabs agent is optional |
-| Forecast | Four small models in our own code, retrained on the phone |
-| Data | The shop's book stays in the browser. Shared messages and guide search use Supabase Postgres with pgvector |
-| Checks | zod on every request, request limits, 663 Vitest tests |
-| Hosting | Vercel, Mumbai region |
+| Layer | Made with | Why |
+|---|---|---|
+| App | Next.js 16.5, React 19, TypeScript 5 | One project for screens and server, and pages that can be kept for offline use |
+| Style | Tailwind CSS 4, our own CSS | One look on laptop, tablet and phone. Installs from the browser |
+| 3D shop | Three.js, React Three Fiber, Drei | Every surface is painted by our own code. Weak phones get a still picture |
+| Hearing online | Sarvam Saaras v4, then Gemini | Made for Indian languages and mixed speech, with a backup |
+| Hearing on the phone | Our own model, ONNX Runtime Web, a Web Worker | Works with no internet, and the screen never freezes |
+| Reading photos | Gemini 3.5 Flash-Lite, with 3.1 Flash-Lite and 3 Flash behind it | Low price and strict JSON answers |
+| Assistant | Our rules, a small classifier on the phone, then Gemini choosing from 50 fixed lookups | Cheap steps first. It cannot do what is not on the list |
+| Speaking | Sarvam, the phone's own voice, or Gemini | Something always speaks, or the text is shown |
+| Forecast | Four small models in our own code | Trained on the phone in about 0.2 seconds |
+| Shop's book | Browser storage, service worker | Private, no sign-up, works offline |
+| Messages and guide search | Supabase Postgres, pgvector, Mumbai | Row level security, removed after 90 days |
+| Checks | zod, request limits, Vitest, ESLint | 663 tests that need no key or network |
+| Model training | Python, PyTorch, Whisper tiny, Kokoro voices | The scripts are in [`training`](training/README.md) |
+| Hosting | Vercel, Mumbai region | Every push to `main` goes live |
 
 ## How each part works
 
@@ -268,6 +332,10 @@ The training code is in [`training`](training/README.md), and the full story is 
 
 How each was measured, and how far to trust it, is in [ACCURACY.md](docs/ACCURACY.md).
 
+## What it costs
+
+One delivery check uses **about ₹0.13** of AI: ₹0.10 to read the bill and ₹0.03 to hear the count. Matching, sums and saving use none. A shop with ten deliveries a day would use about ₹40 a month for the checks. This comes from the tokens our own code sent and [Google's listed price](https://aistudio.google.com/docs/pricing) on 25 December 2026. Harder questions to Munshi cost extra. We have not asked any shopkeeper what they would pay. More in [COST-AND-SCALE.md](docs/COST-AND-SCALE.md).
+
 ## Without internet
 
 | Works | Needs internet |
@@ -297,13 +365,24 @@ The app explains this at [/niji](https://maal-milao.vercel.app/niji). More in [P
 6. Free AI limits can run out in a busy hour. The app then uses its backups, which know less.
 7. A salesman's promise is only the owner's own note until the supplier agrees in writing.
 
-**Next:** visit three shops, check ten real deliveries, and write down every mistake. The [self-review](docs/SELF-REVIEW.md) questions every feature this way.
+## What comes next
+
+| When | What |
+|---|---|
+| Weeks 1 to 2 | Visit three shops, check ten real deliveries, and write down every mistake |
+| Weeks 3 to 4 | Fix hearing and bill reading on what really failed |
+| Months 2 to 3 | One distributor's route, accounts, a lock and a safe copy of the book |
+| Later | Speech on the phone in more Indian languages |
+
+The [self-review](docs/SELF-REVIEW.md) questions every feature this way.
 
 ## Reports
 
 | [![Cover of the project report](public/reports/project.webp)](public/reports/Maal-Milao-Project-Report.pdf) | [![Cover of the technical documentation](public/reports/technical.webp)](public/reports/Maal-Milao-Technical-Documentation.pdf) |
 |---|---|
 | [**Project report**](public/reports/Maal-Milao-Project-Report.pdf), 23 pages: the problem, the answer, every feature, scores, cost, limits and sources | [**Technical documentation**](public/reports/Maal-Milao-Technical-Documentation.pdf), 12 pages: the engine, our hearing model, the assistant, data, security and tests |
+
+![Two pages from the reports: the worked example, and how each item is decided](docs/images/report-pages.jpg)
 
 The longer notes behind them are in [`docs`](docs/README.md). Start here:
 
@@ -313,6 +392,18 @@ The longer notes behind them are in [`docs`](docs/README.md). Start here:
 - [Self-review](docs/SELF-REVIEW.md): the hard questions, and what is still weak.
 - [Privacy](docs/PRIVACY-AND-SAFETY.md), [security](docs/SECURITY.md) and [responsible AI](docs/RESPONSIBLE-AI.md).
 - [Build report](docs/BUILD-REPORT.md): what is real, mocked and tested.
+
+## Sources
+
+| Used for | Source |
+|---|---|
+| Over 1.4 crore kirana stores | [The Tribune, with ANI](https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/) |
+| About 91% of the grocery market | [Redseer](https://redseer.com/reports/why-indias-mass-grocery-still-leans-on-kirana-stores/) |
+| Margin of 8 to 12% | [Business Standard, January 2025](https://www.business-standard.com/industry/news/fmcg-distributors-rally-to-defend-turf-against-online-competitors-125011200488_1.html) |
+| Scheme benefits not passed on | [KPMG, 2019](https://kpmg.com/content/dam/kpmg/in/pdf/2019/07/Sales-and-Distribution-spends-vulnerability-assessment.pdf) |
+| Similar projects | [MaalCheck](https://github.com/tannirutarunkumar27/voice_hack), [Supplier Delivery Truth Checker](https://github.com/ibrahim01-ibu/supplier-delivery-truth-checker), [Match Scanner](https://matchscanner.app/) |
+
+The full list is in [RESEARCH.md](docs/RESEARCH.md) and in chapter 13 of the project report.
 
 ## What is in this repository
 
