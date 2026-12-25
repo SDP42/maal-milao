@@ -4,6 +4,7 @@ import { useMemo, useState, useSyncExternalStore } from "react";
 import { Guest } from "@/components/app/Frame";
 import { useSpeaker } from "@/components/voice/useSpeaker";
 import { useWorld } from "@/components/world/store";
+import { LABEL } from "@/lib/engine/loose";
 import { useLang } from "@/lib/i18n/local";
 import { ANSWERS, type SlipReply } from "@/lib/shop/inbox";
 import { openSlip } from "@/lib/shop/slip";
@@ -41,8 +42,8 @@ export default function Parchi({ code }: { code: string }) {
     <Guest who={slip.supplier}>
       <p className="date">{slip.bill ? `${t("Bill")} ${slip.bill}` : t("Bill number nahi")}{slip.date && `, ${slip.date}`}</p>
       <h1>{t("Is bill mein farak hai.")}</h1>
-      <table className="match"><thead><tr><th>{t("Maal")}</th><th>{t("Bill")}</th><th>{t("Aaya")}</th><th>{t("Rate")}</th></tr></thead><tbody>{slip.rows.map((r) => <tr key={r.item} data-state={r.billed !== r.counted ? "short" : undefined}><th scope="row">{r.item}</th><td>{r.billed ?? "–"}</td><td>{r.counted ?? "–"}</td><td>{rs(r.rate)}</td></tr>)}</tbody></table>
-      <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rs(slip.total)}</dd></div><div className="big"><dt>{t("Jo maal aaya")}</dt><dd>{rs(slip.payable)}</dd></div></dl>
+      <table className="match"><thead><tr><th>{t("Maal")}</th><th>{t("Bill")}</th><th>{t("Aaya")}</th><th>{t("Rate")}</th></tr></thead><tbody>{slip.rows.map((r) => <tr key={r.item} data-state={r.billed !== r.counted ? "short" : undefined}><th scope="row">{r.item}{r.unit && <small>{t(LABEL[r.unit]!)}</small>}</th><td>{r.billed ?? "–"}</td><td>{r.counted ?? "–"}{r.back ? <small className="lost">{r.back} {t("wapas")}</small> : null}</td><td>{rs(r.rate)}</td></tr>)}</tbody></table>
+      <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rs(slip.total)}</dd></div>{slip.old?.map((o, i) => <div key={i}><dt>{t("Pehle ka baaki")}: {o.item} × {o.pieces}</dt><dd>−{rs(o.rupees)}</dd></div>)}<div className="big"><dt>{t(slip.old || slip.rows.some((r) => r.back) ? "Ab dene hain" : "Jo maal aaya")}</dt><dd>{rs(slip.payable)}</dd></div></dl>
       {slip.line && <blockquote><p>“{show(slip.line)}”</p><button type="button" className="btn quiet" onClick={() => (speaking ? quiet() : void say(slip.line!))}>{speaking ? "■" : "▶"} {t("Sunao")}</button></blockquote>}
       <label className="field">{t("Kuch kehna hai?")} <input value={text} maxLength={200} onChange={(e) => setText(e.target.value)} placeholder={t("Zaroori nahi")} /></label>
       {note && <p className="note" role="alert">{note}</p>}

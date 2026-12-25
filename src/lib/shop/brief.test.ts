@@ -6,7 +6,7 @@ import { SAMPLE_BOOK as book, makeDelivery, pastRates } from "./book";
 import { brief, daysTo, orders, orderText, records } from "./brief";
 import { SAMPLE_FEEDBACK, shopCode } from "./feedback";
 import { HelperCount } from "./inbox";
-import { PRODUCTS, SAMPLE_BILL } from "./sample";
+import { PRODUCTS, SAMPLE_BILL, SAMPLE_COUNT } from "./sample";
 import { makeSlip, openSlip, packSlip } from "./slip";
 
 const now = new Date("2026-12-24T04:00:00Z");
@@ -45,6 +45,12 @@ describe("links for other people", () => {
     expect(slip.rows.map((r) => r.item)).toEqual(["Surf 1kg"]);
     expect(openSlip(packSlip(slip))).toEqual(slip);
     expect(openSlip("not-a-slip")).toBeNull();
+    // Pieces handed back and money owed from before are on it too, or the lower amount would look wrong to him.
+    const less = checkDelivery(parseCount(SAMPLE_COUNT), SAMPLE_BILL, PRODUCTS, [], { back: { maggi: { pieces: 5, date: null } }, owed: [{ id: "c1", productId: "surf", item: "Surf 1kg", pieces: 2, rupees: 240 }] });
+    const full = openSlip(packSlip(makeSlip(SAMPLE_BILL, less, null)))!;
+    expect(full.rows.map((r) => [r.item, r.back])).toEqual([["Surf 1kg", undefined], ["Maggi 70g", 5]]);
+    expect([full.old, full.payable]).toEqual([[{ item: "Surf 1kg", pieces: 2, rupees: 240 }], 2946 - 5 * 12 - 240]);
+    expect(openSlip(btoa(JSON.stringify({ ...full, old: [{ item: 1 }] })))).toBeNull();
   });
   it("gives each person a different code", async () => {
     const codes = await Promise.all([shopCode("k"), shopCode("k", "count"), shopCode("k", "slip")]);
