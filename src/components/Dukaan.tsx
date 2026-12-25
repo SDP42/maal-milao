@@ -271,7 +271,7 @@ export default function Dukaan() {
     if (named && is(/supplier|driver|deliver|bhai|unhe|unko|inhe|inko|usko|use |सप्लायर|ड्राइवर|डिलीवरी|भाई|भैया|उन्हें|उनको|इन्हें|इनको|उसको|उसे/i)) { setTongue(supplier, named); void m.tellIn(polite, named); return true; }
     if (polite && is(/supplier.{0,10}(suna|bol|kaho)|bolkar suna|सप्लायर.{0,10}(सुना|बोल|कहो)/i)) { if (tongue) void m.tellIn(polite, tongue); else say(polite); return true; }
     if (line && is(/farak|kya mila|result|फर्क|फ़र्क|क्या मिला/i) && text.split(/\s+/).length <= 6) { say(line); return true; }
-    if (owing.length && result && saved === null && is(/(pehle|pahle|pichh?l|puran|claim|baaki|baki|पहले|पिछल|पुरान|क्लेम|बाकी).{0,24}(ghata|kaat|kat do|minus|adjust|less|घटा|काट|कम कर)/i)) { takeOff(); return true; }
+    if (owing.length && result && saved === null && is(/(pehle|pahle|pichh?l|puran|claim|baaki|baki|पहले|पिछल|पुरान|क्लेम|बाकी).{0,24}(ghata|kaat|kat do|minus|adjust|less|घटा|काट|कम कर)|(take off|take away|deduct|minus|cut).{0,20}(old|previous|earlier|last|claim|due)|(old|previous|earlier|last).{0,20}(off|minus|deduct)/i)) { takeOff(); return true; }
     // "Do Surf phate hue" is about these goods when Surf was just counted.
     if (saved === null && (counts.length || !ready)) { const { rest, bad } = damagedIn(text); const mine = [...parseCount(rest).filter((l) => l.quantity !== null), ...counts].map((l) => matchProduct(l.spoken, products).product?.id ?? normalise(l.spoken)); if (bad.some((b) => mine.includes(matchProduct(b.spoken, products).product?.id ?? normalise(b.spoken)))) return hear(text); }
     // "Gupta ne Surf 118 bola" is a promise about a rate. It is not a count of 118.
@@ -319,7 +319,7 @@ export default function Dukaan() {
 
   const bays = useBays(book);
   useWorld({ shot: ready ? "scale" : countDone ? "bill" : "count", free: "left", stacks, hasBill: ready, bays, lit: null });
-  const slipLink = result && bill && result.payable !== null && result.findings.length && inbox.slipCode ? `/parchi/${inbox.slipCode}#${packSlip(makeSlip(bill, result, polite))}` : null;
+  const slipLink = result && bill && result.payable !== null && result.findings.length && inbox.slipCode ? `/parchi/${inbox.slipCode}#${packSlip(makeSlip(bill, result, polite, tongue))}` : null;
 
   const orb: OrbState = busy || m.mode === "thinking" ? "thinking" : m.mode === "speaking" ? "speaking" : m.on ? "listening" : "idle";
   const step = saved !== null ? 4 : ready ? 3 : countDone ? 2 : 1;

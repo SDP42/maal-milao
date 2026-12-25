@@ -24,6 +24,8 @@ export function setPrefs(next: Partial<Prefs>) {
 }
 onRehearse(() => { cache = null; listeners.forEach((l) => l()); });
 const subscribe = (l: () => void) => { listeners.add(l); return () => { listeners.delete(l); }; };
+/** True when someone has already set something on this phone. */
+export const chosen = () => { try { return localStorage.getItem(KEY) !== null; } catch { return false; } };
 /** For code outside a component. */
 export const prefsNow = read;
 export const usePrefs = () => useSyncExternalStore(subscribe, read, () => START);

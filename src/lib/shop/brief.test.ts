@@ -51,6 +51,8 @@ describe("links for other people", () => {
     expect(full.rows.map((r) => [r.item, r.back])).toEqual([["Surf 1kg", undefined], ["Maggi 70g", 5]]);
     expect([full.old, full.payable]).toEqual([[{ item: "Surf 1kg", pieces: 2, rupees: 240 }], 2946 - 5 * 12 - 240]);
     expect(openSlip(btoa(JSON.stringify({ ...full, old: [{ item: 1 }] })))).toBeNull();
+    expect(openSlip(packSlip(makeSlip(SAMPLE_BILL, less, null, "gu-IN")))?.lang).toBe("gu-IN");
+    expect(openSlip(packSlip({ ...full, lang: "xx" as "gu-IN" }))).toBeNull();
   });
   it("gives each person a different code", async () => {
     const codes = await Promise.all([shopCode("k"), shopCode("k", "count"), shopCode("k", "slip")]);

@@ -1,7 +1,8 @@
 "use client";
 
-import { useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { Guest } from "@/components/app/Frame";
+import { chosen, setPrefs } from "@/components/app/prefs";
 import { useSpeaker } from "@/components/voice/useSpeaker";
 import { useWorld } from "@/components/world/store";
 import { LABEL } from "@/lib/engine/loose";
@@ -17,6 +18,8 @@ const NONE: never[] = [];
 export default function Parchi({ code }: { code: string }) {
   const hash = useSyncExternalStore(watch, () => location.hash.slice(1), () => null);
   const slip = useMemo(() => (hash === null ? null : openSlip(hash)), [hash]);
+  // The page opens in the language the shop chose for him, unless this phone already has its own.
+  useEffect(() => { if (slip?.lang && !chosen()) setPrefs({ lang: slip.lang }); }, [slip]);
   const { speaking, say, quiet } = useSpeaker();
   const { t, show } = useLang();
   const [text, setText] = useState("");
