@@ -5,6 +5,7 @@ import Image from "next/image";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { flushSync } from "react-dom";
 import Frame from "@/components/app/Frame";
+import Tay from "@/components/Tay";
 import { useBays } from "@/components/app/useBays";
 import { setWorld, useWorld } from "@/components/world/store";
 import { useHost, type BahiPart } from "@/components/munshi/Host";
@@ -13,6 +14,8 @@ import Orb, { type OrbState } from "@/components/voice/Orb";
 import { useLang } from "@/lib/i18n/local";
 import { dues, getBook, getServerBook, incoming, owed, pay, resetBook, setFinished, subscribe, undoPay, type Delivery } from "@/lib/shop/book";
 import { records } from "@/lib/shop/brief";
+import { LABEL } from "@/lib/engine/loose";
+import { keptBy } from "@/lib/shop/deals";
 import { KIND_NAMES } from "@/lib/shop/feedback";
 
 const rs = (n: number) => `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`;
@@ -27,11 +30,18 @@ function BillCard({ d, due }: { d: Delivery; due: number }) {
   return (
     <details className="bill-card" id={d.id}>
       <summary><span><b>{d.supplier}</b><small>{d.billNumber ?? t("Bill number nahi")}, {day(d.at)}{d.sample && `, ${t("sample")}`}</small></span><span className="amt">{rs(d.agreed)}<small>{due ? `${rs(due)} ${t("baaki")}` : t("chuka diya")}</small></span></summary>
-      <ul>{d.items.map((i) => <li key={i.item}><span>{i.item}</span><span>{i.pieces} × {i.rate === null ? "?" : rs(i.rate)}</span></li>)}</ul>
-      {d.issues.map((i, n) => <p key={n} className="issue">{i.kind === "short" ? `${i.item}: ${i.missing} ${t("kam nikle")}${i.rupees ? `, ${rs(i.rupees)}` : ""}` : i.kind === "rate_up" ? `${i.item}: ${t("rate badha")}, +${rs(i.rupees ?? 0)}` : `${i.item}: ${t("bill mein sawaal tha")}`}</p>)}
+      <ul>{d.items.map((i) => <li key={i.item}><span>{i.item}</span><span>{i.pieces}{i.unit && ` ${t(LABEL[i.unit]!)}`} × {i.rate === null ? "?" : rs(i.rate)}</span></li>)}</ul>
+      {d.issues.map((i, n) => <p key={n} className="issue">{i.kind === "short" ? `${i.item}: ${i.missing} ${t("kam nikle")}${i.rupees ? `, ${rs(i.rupees)}` : ""}` : i.kind === "rate_deal" ? `${i.item}: ${t("tay rate se zyada")}, +${rs(i.rupees ?? 0)}` : i.kind === "free_deal" ? `${i.item}: ${t("bola hua free nahi aaya")}` : i.kind === "over_order" ? `${i.item}: ${t("order se zyada aaya")}` : i.kind === "rate_up" ? `${i.item}: ${t("rate badha")}, +${rs(i.rupees ?? 0)}` : `${i.item}: ${t("bill mein sawaal tha")}`}</p>)}
       {d.photo ? <Image src={d.photo} alt={`Bill ${d.billNumber ?? ""} from ${d.supplier}`} width={700} height={515} unoptimized /> : <p className="fine">{t("Is bill ki photo nahi hai.")}</p>}
     </details>
   );
+}
+
+/** How often the bill matched what the supplier had said. */
+function Kept({ k }: { k: ReturnType<typeof keptBy> }) {
+  const { t } = useLang();
+  const all = [[k.kept, "nibhaya"], [k.fixed, "theek karaya"], [k.broken, "toota"]].filter(([n]) => n).map(([n, word]) => `${n} ${t(word as string)}`);
+  return all.length ? <p><b>{t("Tay rate")}:</b> {all.join(", ")}{k.saved > 0 && `. ${rs(k.saved)} ${t("bacha")}`}</p> : null;
 }
 
 export default function Bahi() {
@@ -90,9 +100,12 @@ export default function Bahi() {
       </section>}
 
       {part === "supplier" && <section data-mark="supplier" className="block" role="tabpanel">
+        <h2>{t("Jo tay hua tha")}</h2><Tay />
+        <h2>{t("Supplier ka record")}</h2>
         <p>{t("Yeh sirf aapki bahi ka record hai. Kam maal galti se bhi aa sakta hai.")}</p>
         {records(book).map((r) => <div key={r.supplier} className="record"><h3>{r.supplier}</h3>
           <dl><div><dt>{t("Delivery")}</dt><dd>{r.deliveries}</dd></div><div><dt>{t("Maal kam")}</dt><dd>{r.short}</dd></div><div><dt>{t("Pakda gaya")}</dt><dd>{rs(r.rupees)}</dd></div></dl>
+          <Kept k={keptBy(book, r.supplier)} />
           {r.rates.map((x) => <p key={x.item + x.at}>{x.item}: {rs(x.from)} → {rs(x.to)}, {day(x.at)}</p>)}</div>)}
       </section>}
 

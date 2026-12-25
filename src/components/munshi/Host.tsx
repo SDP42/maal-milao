@@ -91,6 +91,9 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
     if (page === "bahi" && inner) setBahi(inner as BahiPart);
     if (page === "aaj" && (inner || at.current !== "/aaj")) { if (inner === "call") setRoom({ wish: null }); else { setDraft(null); setOpen(inner ? (inner as Open) : null); } }
     if (look.fill && look.mark) setFill({ key: Date.now(), mark: look.mark, values: look.fill });
+    // What is spoken about may already be on this page, folded away.
+    const here = look.mark ? document.querySelector(`[data-mark="${CSS.escape(look.mark)}"]`) : null;
+    if (here && at.current !== PATH(look.place)) { here.closest("details")?.setAttribute("open", ""); here.setAttribute("data-said", ""); here.scrollIntoView({ behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth", block: "center" }); return; }
     go(PATH(look.place));
     const mark = look.mark;
     // A new page needs a moment. Reading starts only once the part is really there.

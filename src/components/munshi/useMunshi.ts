@@ -22,6 +22,7 @@ import { stock } from "@/lib/shop/till";
 import type { Action, Call, Look, Reply, Stop } from "@/lib/agent/types";
 import { J, T } from "@/lib/i18n/say";
 import { change } from "@/lib/shop/book";
+import { checking } from "@/lib/shop/draft";
 import type { Line } from "@/lib/speech/lines";
 
 export type Mode = "asleep" | "waiting" | "listening" | "thinking" | "speaking";
@@ -118,7 +119,8 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
 
   const answer = useCallback((q: string, reply: Reply) => {
     tune();
-    if (reply.look && !other.current) void state.current.onLook(reply.look);
+    // In the middle of a delivery the answer is shown there. Turning the page would lose the owner's place.
+    if (reply.look && !other.current && !checking()) void state.current.onLook(reply.look);
     setTalk({ q, reply });
     openUntil.current = Date.now() + OPEN_MS;
     void say(reply.say).then(() => { openUntil.current = Math.max(openUntil.current, Date.now() + OPEN_MS); });
