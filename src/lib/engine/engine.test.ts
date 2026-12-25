@@ -17,6 +17,15 @@ const billOf = (lines: BillLine[], total = lines.reduce((n, l) => n + (l.amount 
 const past: PastRate[] = [{ productId: "surf", supplier: "Gupta Agency", rate: 120, date: "2026-12-10", billNumber: "G-1" }];
 const kinds = (r: ReturnType<typeof checkDelivery>) => r.findings.map((f) => f.kind);
 
+describe("the word do", () => {
+  it("means please after a verb, and two after a name", () => {
+    for (const text of ["likh do", "wapas kar do", "लिख दो", "band kar do", "rehne do"]) expect(parseCount(text).filter((l) => l.quantity !== null), text).toEqual([]);
+    expect(parseCount("Surf do, Maggi teen")).toMatchObject([{ spoken: "surf", quantity: 2 }, { spoken: "maggi", quantity: 3 }]);
+    expect(parseCount("do Maggi de do")).toMatchObject([{ spoken: "maggi", quantity: 2 }]);
+    expect(parseCount("मैगी दो")).toMatchObject([{ quantity: 2 }]);
+  });
+});
+
 describe("numbers", () => {
   it.each([["atharah", 18], ["अठारह", 18], ["dhai sau", 250], ["saade teen sau", 350], ["ek sau pachis", 125], ["do darjan", 24], ["dedh sau", 150], ["do hazaar paanch sau", 2500]])("reads %s", (text, value) => {
     expect(readNumber(text.split(" "), 0)?.value).toBe(value);

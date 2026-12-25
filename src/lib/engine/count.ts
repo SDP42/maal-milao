@@ -9,6 +9,9 @@ const FILLER = new Set(["aur", "and", "और", "hai", "hain", "है", "है
 const HALF = new Set(["aadha", "adha", "aadhi", "half", "आधा", "आधी"]);
 const QUARTER = new Map([["sava", 1.25], ["sawa", 1.25], ["सवा", 1.25], ["pauna", 0.75], ["paun", 0.75], ["पौना", 0.75], ["पौन", 0.75]]);
 const NOT = new Set(["nahi", "nahin", "no", "नहीं"]);
+/** "Do" is two, but in "likh do" and "wapas kar do" it only means please. */
+const PLEASE = new Set(["do", "दो"]);
+const VERB = /^(likh|kar|de|bata|dikha|rakh|hata|bhej|nikal|nikaal|jod|ghata|bana|suna|chhod|chhor|rehne|band|mita|khol|laga|padh|bol|लिख|कर|दे|बता|दिखा|रख|हटा|भेज|निकाल|जोड़|घटा|बना|सुना|छोड़|रहने|बंद|मिटा|खोल|लगा|पढ़|बोल)$/;
 
 export function words(text: string): string[] {
   return toLatinDigits(text.toLowerCase())
@@ -53,6 +56,10 @@ export function parseCount(text: string): CountLine[] {
     if (NOT.has(token)) {
       flush();
       parts.push({ type: "not" });
+      continue;
+    }
+    if (PLEASE.has(token) && VERB.test(tokens[i - 1] ?? "")) {
+      if (name.at(-1) === tokens[i - 1]) name.pop();
       continue;
     }
     const number = numberAt(tokens, i);
