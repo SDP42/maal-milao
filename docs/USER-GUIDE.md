@@ -14,6 +14,31 @@ Six short chapters show the whole day on the real app, in English or Hindi. Or s
 4. Listen to what does not match. Correct a number by saying it again.
 5. Say "haan" to save.
 
+If you stop halfway, the delivery opens again where you left it.
+
+| Also at the door | Say or press |
+|---|---|
+| Loose goods | "Cheeni pachaas kilo" |
+| Something is torn | "Surf 18, do phate hue" |
+| Check one packet's date | *Packet ki photo*, then "10 wapas kar do" if you do not want them all |
+| Take off what this supplier still owes you | "Pehle ka ghata do" |
+| Speak to him in his language | "Supplier ko Tamil mein bolo" |
+| The bill is already on your phone | *Phone mein rakha bill chuniye* |
+
+## Note what the salesman promised
+
+Say it when he says it: "Gupta ne Surf 118 bola, 10 par 1 free". You can send it to him on WhatsApp for his "haan". When his bill comes, the app compares the two.
+
+This is your own note. It is stronger if he has agreed to it in writing.
+
+## Get your money back for bad goods
+
+1. Say "do Surf kharab nikle", or open **Aage → Maal**.
+2. Add a photo.
+3. Tell it how many days that supplier allows: "Gupta 7 din mein batana hota hai". It then shows the last date.
+4. *Photo ke saath bhejo* opens your phone's share screen. You choose who gets it.
+5. When that supplier comes next, the amount is shown before you pay.
+
 ## Talk to Munshi (`/aaj`)
 
 Press the microphone once and keep talking. Speak any language you like, and she answers in it. If she picked the wrong one, tap the arrow beside its name, or choose yours from the menu at the top. A chosen language is the surest.

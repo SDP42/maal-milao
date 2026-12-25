@@ -1,6 +1,6 @@
 # Self-review
 
-We questioned our own app as a strict judge would. Each row says what we found and what we did. Last pass: 24 December 2026, evening.
+We questioned our own app as a strict judge would. Each row says what we found and what we did. Last pass: 25 December 2026, night.
 
 **Are we satisfied?** With the core check and the honesty of the answers, yes. With how it hears real people, not yet, because we have not tested that.
 
@@ -11,6 +11,12 @@ We questioned our own app as a strict judge would. Each row says what we found a
 | Delivery check | Does the AI ever decide what is missing? | No. It reads the bill. Code compares, and the owner confirms |
 | Spoken count | What if a number is misheard? | It is read back, can be corrected by voice or hand, and nothing is saved without "haan" |
 | Bill photo | Does it work on a creased, handwritten bill? | Not tested. Our 3 of 3 lines came from one clean printed sample |
+| The whole idea | Is it new? | The check is not, and counting by voice is not. We found others and name them in [RESEARCH.md](RESEARCH.md). What we did not find elsewhere is the last rate, the salesman's promise, the sales before the date, and Hindi heard with no internet |
+| The salesman's promise | Is it proof? | No. It is the owner's own note. It becomes stronger when the supplier writes "haan" to the message |
+| One packet's date | Does one packet speak for the whole box? | No. It is the one the owner chose to show. The screen shows what is printed, and the owner can change the date |
+| "About 93 will sell" | How sure is it? | It is an estimate from this shop's own sales. On the sample shop those sales are made up |
+| Torn goods | Could it accuse a supplier wrongly? | It says "kharab" only when the owner did. It never names a person |
+| Claims | Who sets the last date? | The owner says how many days that supplier allows. Without that, the app only says to tell him now |
 | Automatic sales | Could shop talk become a sale? | Yes, it could. The sale is read back, "wapas lo" removes it, and a switch turns it off. More than the shelf holds is always asked |
 | Munshi's answers | Can she invent a figure? | An answer with a number that no lookup gave is rejected |
 | Forecast | Is it right for a real shop? | Unknown. The sample shop's sales are made up. A real shop's forecast starts after 7 days of its own sales |
@@ -37,6 +43,10 @@ We questioned our own app as a strict judge would. Each row says what we found a
 | Our hearing model turned new goods into goods it knew: 16 of 100 right | Trained again on more goods and everyday talk: 53 of 100. Known goods fell from 96.0% to 92.4% |
 | The model file failed to load when a phone was full | It loads first and is stored afterwards |
 | Safety headers were missing | Added and checked on the live site |
+| Our reports said we had found no one else who does this | We looked harder, found two similar projects and a paid app, and corrected every report |
+| Only packets could be counted | Loose goods by kilo and litre too, for the owner and for customers' orders |
+| Money owed for torn goods was easy to forget | It is shown before that supplier is paid again |
+| Closing the page in the middle lost the count | The delivery comes back |
 
 ## Still weak
 
@@ -46,6 +56,7 @@ We questioned our own app as a strict judge would. Each row says what we found a
 4. The book on the phone has no lock of its own.
 5. The free AI limits can run out in a busy hour. The app then uses its backups, which know less.
 6. The complaint link is a public page.
+7. There are many features. A new owner should learn one, the delivery check, and meet the others later.
 
 ## What we would do next
 
