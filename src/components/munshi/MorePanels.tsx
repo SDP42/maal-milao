@@ -6,7 +6,8 @@ import { matchProduct } from "@/lib/engine/match";
 import { useLang } from "@/lib/i18n/local";
 import { change, type Pay } from "@/lib/shop/book";
 import { addExpiry, atRisk, expiring, removeExpiry } from "@/lib/shop/expiry";
-import type { CustomerOrder, Post } from "@/lib/shop/inbox";
+import { LABEL } from "@/lib/engine/loose";
+import { wantText, type CustomerOrder, type Post } from "@/lib/shop/inbox";
 import { margins, profit, setPrice } from "@/lib/shop/profit";
 import { dayReport, reportText } from "@/lib/shop/report";
 import { addSale, dayOf, saleTotal } from "@/lib/shop/till";
@@ -106,7 +107,7 @@ export function RequestsPanel({ shop, code }: { shop: Shop; code: string | null 
   const [note, setNote] = useState("");
   const open = (shop.orders ?? []).filter((o) => !shop.book.closed?.includes(o.id)).toReversed();
   const close = (id: string) => change((b) => ({ ...b, closed: [...(b.closed ?? []), id].slice(-200) }));
-  const lines = (o: Post<CustomerOrder>) => o.body.lines.map((l) => { const p = matchProduct(l.item, shop.products).product; return { ...l, p: p?.price ? p : null }; });
+  const lines = (o: Post<CustomerOrder>) => o.body.lines.map((l) => { const p = matchProduct(l.item, shop.products).product; return { ...l, p: p?.price && !l.unit ? p : null }; });
   const give = (o: Post<CustomerOrder>, how: Pay) => {
     const known = lines(o).filter((l) => l.p);
     const ok = addSale(known.map((l) => ({ productId: l.p!.id, item: l.p!.name, pieces: l.pieces, price: l.p!.price! })), how, how === "khata" ? o.body.name : null);
@@ -123,7 +124,7 @@ export function RequestsPanel({ shop, code }: { shop: Shop; code: string | null 
     const drop = isDrop(text);
     if (isRead(text) && !how && !drop) {
       const x = o ?? open[0];
-      const items = x.body.lines.slice(0, 6).map((l) => `${l.item} ${l.pieces}`);
+      const items = x.body.lines.slice(0, 6).map(wantText);
       m.reply({ hi: T`${x.body.name} का ऑर्डर, ${J(items)}।`, show: `${x.body.name} ka order, ${items.join(", ")}.` }, heard);
       return true;
     }
@@ -142,7 +143,7 @@ export function RequestsPanel({ shop, code }: { shop: Shop; code: string | null 
   return (
     <div>{!open.length && <p>{t("Abhi koi order nahi hai.")}</p>}
       <div className="split">{open.map((o) => { const all = lines(o); const total = saleTotal({ lines: all.filter((l) => l.p).map((l) => ({ productId: l.p!.id, item: l.p!.name, pieces: l.pieces, price: l.p!.price! })) }); const lost = all.some((l) => !l.p); return (
-        <div key={o.id} className="order-card"><h3>{o.body.name}</h3><ul className="lines">{all.map((l, i) => <li key={i}><span>{l.p?.name ?? l.item}{!l.p && <small>{t("Daam nahi pata, alag se jodiye")}</small>}</span><b>× {l.pieces}</b></li>)}</ul>
+        <div key={o.id} className="order-card"><h3>{o.body.name}</h3><ul className="lines">{all.map((l, i) => <li key={i}><span>{l.p?.name ?? l.item}{!l.p && <small>{t("Daam nahi pata, alag se jodiye")}</small>}</span><b>{l.unit ? `${l.amount} ${t(LABEL[l.unit]!)}` : `× ${l.pieces}`}</b></li>)}</ul>
           <p className="grand">{rs(total)}{lost && " +"}</p><div className="acts">{([["cash", "Cash"], ["upi", "UPI"], ["khata", "Udhaar"]] as [Pay, string][]).map(([id, name]) => <button key={id} type="button" className={`btn small ${id === "cash" ? "main" : "quiet"}`} disabled={!total} onClick={() => give(o, id)}>{t(name)}</button>)}<button type="button" className="link" onClick={() => close(o.id)}>{t("Hatao")}</button></div></div>); })}</div>
       <p role="status">{note && t(note)}</p>
       <p className="fine">{t("Grahak QR scan karke bolta hai ki kya chahiye. Bikri tabhi likhi jati hai jab aap saamaan de kar cash, UPI ya udhaar dabate hain.")}</p>
