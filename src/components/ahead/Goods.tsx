@@ -1,15 +1,18 @@
 "use client";
 
+import Image from "next/image";
 import { useMemo, useState } from "react";
+import { shrink } from "@/components/app/photo";
 import type { Shop } from "@/lib/agent/tools";
 import { useHost } from "@/components/munshi/Host";
 import type { Look } from "@/lib/agent/types";
 import { useLang } from "@/lib/i18n/local";
 import { ahead, raise, scheme } from "@/lib/shop/ahead";
-import { addClaim, addPack, broughtBy, canClaim, claimText, coldStock, countToday, freshOrder, losses, openClaims, setClaim, shrunk, type ClaimKind } from "@/lib/shop/care";
+import { addClaim, addPack, broughtBy, canClaim, claimDays, claimText, coldStock, countToday, freshOrder, lastDay, losses, openClaims, setClaim, setClaimDays, shrunk, type Claim, type ClaimKind } from "@/lib/shop/care";
+import { between } from "@/lib/shop/events";
 import { costAt, margins } from "@/lib/shop/profit";
-import { setShelf } from "@/lib/shop/till";
-import { Card, day, each, Message, Num, rs } from "./parts";
+import { dayOf, setShelf } from "@/lib/shop/till";
+import { Card, day, each, Message, Num, rs, send } from "./parts";
 
 type Fill = NonNullable<Look["fill"]>;
 const KINDS: [ClaimKind, string][] = [["damage", "Toota ya kharab"], ["expiry", "Expiry paas hai"], ["free", "Free maal nahi mila"]];
@@ -35,6 +38,15 @@ function SchemeCheck({ shop, said }: { shop: Shop; said?: Fill }) {
   </Card>;
 }
 
+const asText = (b: Blob) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.onerror = fail; r.readAsDataURL(b); });
+/** Sends the photo with the words through the phone's own share sheet, so no copy goes to our server. */
+async function shareClaim(c: Claim) {
+  const bytes = Uint8Array.from(atob(c.photo!.split(",")[1]), (x) => x.charCodeAt(0));
+  const files = [new File([bytes], "maal.jpg", { type: "image/jpeg" })];
+  if (navigator.canShare?.({ files })) await navigator.share({ files, text: claimText(c) }).catch(() => {});
+  else open(send(claimText(c)), "_blank", "noopener");
+}
+
 function Claims({ shop }: { shop: Shop }) {
   const { t } = useLang();
   const [item, setItem] = useState(shop.products[0].id);
@@ -42,23 +54,28 @@ function Claims({ shop }: { shop: Shop }) {
   const [pieces, setPieces] = useState("");
   const [note, setNote] = useState("");
   const [bad, setBad] = useState("");
+  const [photo, setPhoto] = useState("");
   const open = openClaims(shop.book);
+  const today = dayOf(shop.now);
+  const until = (c: Claim) => { const by = c.state === "open" ? lastDay(shop.book, c) : null; return by ? { by, days: between(today, by) } : null; };
   const can = canClaim(shop);
   const from = broughtBy(shop.book, item);
   const save = () => {
     const n = Math.floor(Number(pieces)); const p = shop.products.find((x) => x.id === item)!;
     if (!(n > 0) || !from) return setBad(from ? "Kitne piece?" : "Is saamaan ka koi bill nahi hai.");
     const cost = costAt(shop.book, item, shop.now.toISOString());
-    const ok = addClaim({ supplier: from.supplier, productId: item, item: p.name, pieces: n, rupees: cost === null ? null : Math.round(cost * n * 100) / 100, kind, ...(note.trim() ? { note: note.trim() } : {}) });
-    setBad(ok ? "" : "Phone mein jagah nahi hai."); if (ok) { setPieces(""); setNote(""); }
+    const ok = addClaim({ supplier: from.supplier, productId: item, item: p.name, pieces: n, rupees: cost === null ? null : Math.round(cost * n * 100) / 100, kind, ...(note.trim() ? { note: note.trim() } : {}), ...(photo ? { photo } : {}) });
+    setBad(ok ? "" : "Phone mein jagah nahi hai."); if (ok) { setPieces(""); setNote(""); setPhoto(""); }
   };
   return <Card title="Supplier se wapas lena hai" wide>
     {can.map((c) => <p key={c.productId} className="note">{c.item} {c.pieces} {t("tareekh se pehle nahi bikenge")} ({day(c.note!)}). {c.rupees !== null && <b>{rs(c.rupees)}</b>} <button type="button" className="btn main small" onClick={() => addClaim(c)}>{t("Claim likho")}</button></p>)}
-    {open.length > 0 && <ul className="lines">{open.map((c) => <li key={c.id}><span><b>{c.item} × {c.pieces}</b><small>{c.supplier}, {t(KINDS.find((k) => k[0] === c.kind)![1])}, {t(c.state === "asked" ? "keh diya, milna baaki" : "abhi kehna hai")}</small></span><b className="fig">{c.rupees === null ? "–" : rs(c.rupees)}</b><Message text={claimText(c)} />{c.state === "open" && <button type="button" className="link" onClick={() => setClaim(c.id, "asked")}>{t("Keh diya")}</button>}<button type="button" className="link" onClick={() => setClaim(c.id, "got")}>{t("Mil gaya")}</button></li>)}</ul>}
+    {open.length > 0 && <ul className="lines">{open.map((c) => <li key={c.id}>{c.photo && <Image className="claim-photo" src={c.photo} alt={`${c.item}: ${t("photo")}`} width={56} height={56} unoptimized />}<span><b>{c.item} × {c.pieces}</b><small>{c.supplier}, {t(KINDS.find((k) => k[0] === c.kind)![1])}, {t(c.state === "asked" ? "keh diya, milna baaki" : "abhi kehna hai")}</small>{until(c) && <small className={until(c)!.days <= 1 ? "lost" : undefined}>{until(c)!.days < 0 ? t("batane ki tareekh nikal gayi") : `${t("Aakhri din")}: ${day(until(c)!.by)}`}</small>}</span><b className="fig">{c.rupees === null ? "–" : rs(c.rupees)}</b>{c.photo ? <button type="button" className="btn quiet small" onClick={() => void shareClaim(c)}>{t("Photo ke saath bhejo")}</button> : <Message text={claimText(c)} />}{c.state === "open" && <button type="button" className="link" onClick={() => setClaim(c.id, "asked")}>{t("Keh diya")}</button>}<button type="button" className="link" onClick={() => setClaim(c.id, "got")}>{t("Mil gaya")}</button></li>)}</ul>}
+    {[...new Set(open.map((c) => c.supplier))].map((s) => <Num key={`${s}${claimDays(shop.book, s)}`} label={`${s}: ${t("kitne din mein batana hota hai?")}`} value={claimDays(shop.book, s) ?? undefined} onChange={(n) => { if (n !== (claimDays(shop.book, s) ?? undefined)) setClaimDays(s, n ? Math.min(90, Math.floor(n)) : null); }} />)}
     <form className="setup-row" onSubmit={(e) => { e.preventDefault(); save(); }}><Pick shop={shop} value={item} onChange={setItem} />
       <label className="num-field"><span>{t("Kya hua?")}</span><select value={kind} onChange={(e) => setKind(e.target.value as ClaimKind)}>{KINDS.map(([k, name]) => <option key={k} value={k}>{t(name)}</option>)}</select></label>
       <label className="num-field"><span>{t("Piece")}</span><input type="number" min={1} step={1} inputMode="numeric" value={pieces} onChange={(e) => setPieces(e.target.value)} /></label>
       {kind !== "damage" && <label className="num-field"><span>{t(kind === "free" ? "Scheme, jaise 10 par 1" : "Tareekh")}</span><input required type={kind === "free" ? "text" : "date"} maxLength={30} value={note} onChange={(e) => setNote(e.target.value)} /></label>}
+      {kind !== "free" && <label className="btn quiet small file">{t(photo ? "Photo lag gayi" : "Photo lo")}<input type="file" accept="image/*" capture="environment" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void shrink(f, 640, 0.55).then(asText).then(setPhoto).catch(() => setBad("Photo nahi khuli. Phir se koshish kijiye.")); }} /></label>}
       <button className="btn main small">{t("Likh do")}</button></form>
     {bad && <p role="alert" className="lost">{t(bad)}</p>}
     <p className="fine">{t("Agli delivery ki taiyari mein Munshi yeh claim yaad dilayegi. Supplier maane ya na maane, yeh uska niyam hai.")}</p>
