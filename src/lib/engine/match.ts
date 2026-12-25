@@ -1,3 +1,4 @@
+import { carries, otherNames } from "./loose";
 import type { Product } from "./types";
 
 const DEVANAGARI: Record<string, string> = {
@@ -57,10 +58,15 @@ export interface Match {
 const SURE = 0.72;
 const MARGIN = 0.08;
 
+const known = new Map<string, string[]>();
+/** Bills print "SUGAR", owners say "cheeni". Worked out once for each name. */
+const namesOf = (name: string) => { let all = known.get(name); if (!all) known.set(name, (all = otherNames(name))); return all; };
+
 /** Links a spoken or printed name to a product, or offers choices when unsure. */
 export function matchProduct(text: string, products: Product[]): Match {
   const ranked = products
-    .map((product) => ({ product, score: Math.max(...[product.name, ...product.aliases].map((n) => closeness(text, n))) }))
+    .filter((product) => carries(text, [product.name, ...product.aliases]))
+    .map((product) => ({ product, score: Math.max(...[product.name, ...product.aliases, ...namesOf(product.name)].map((n) => closeness(text, n))) }))
     .sort((a, b) => b.score - a.score);
   const [best, second] = ranked;
   if (!best || best.score < 0.5) return { product: null, score: best?.score ?? 0, choices: [] };

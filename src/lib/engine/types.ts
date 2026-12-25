@@ -1,4 +1,7 @@
-export type Unit = "piece" | "case" | "unknown";
+/** "sack" is one full bag. "kg" and "litre" are for loose goods. */
+export type Unit = "piece" | "case" | "sack" | "kg" | "litre" | "unknown";
+/** What a compared amount is counted in. */
+export type Measure = "piece" | "kg" | "litre";
 
 export interface Product {
   id: string;
@@ -46,6 +49,8 @@ export interface PastRate {
   productId: string;
   supplier: string;
   rate: number;
+  /** Left out for pieces. A rate for a kilo is never compared with a rate for a packet. */
+  unit?: Measure;
   date: string;
   billNumber: string;
 }
@@ -78,6 +83,7 @@ export interface MatchedLine {
   item: string;
   counted: number | null;
   billed: number | null;
+  unit: Measure;
   rate: number | null;
   lastRate: PastRate | null;
   state: "ok" | "short" | "extra" | "ask" | "rate_up";

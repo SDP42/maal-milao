@@ -30,7 +30,9 @@ const THOUSAND = new Set(["hazaar", "hazar", "thousand", "हजार", "हज
 const FIXED = new Map<string, number>([
   ["dedh", 1.5], ["डेढ़", 1.5], ["dhai", 2.5], ["ढाई", 2.5], ["darjan", 12], ["dozen", 12], ["दर्जन", 12],
 ]);
-const HALF_MORE = new Set(["saade", "sadhe", "साढ़े"]);
+/** Said before a number: "saade teen" is 3.5, "sava do" is 2.25, "paune do" is 1.75. */
+const LEAN = new Map<string, number>([["saade", 0.5], ["sadhe", 0.5], ["saadhe", 0.5], ["साढ़े", 0.5], ["sava", 0.25], ["sawa", 0.25], ["सवा", 0.25], ["paune", -0.25], ["pone", -0.25], ["पौने", -0.25]]);
+const POINT = new Set(["point", "dashamlav", "पॉइंट", "प्वाइंट", "दशमलव"]);
 
 export function toLatinDigits(text: string): string {
   return text.replace(/[०-९]/g, (d) => String(d.charCodeAt(0) - 0x0966)).replace(/[০-৯]/g, (d) => String(d.charCodeAt(0) - 0x09e6)).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x06f0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x0660));
@@ -47,18 +49,22 @@ export function readNumber(words: string[], start: number): NumberAt | null {
   let i = start;
   let total = 0;
   let current: number | null = null;
-  let half = false;
+  let lean = 0;
 
   while (i < words.length) {
     const word = words[i];
     if (/^\d+(\.\d+)?$/.test(word)) {
       const n = Number(word);
       // "3 hazaar 500" and "5 sau 50" are one number; "Surf 18 40" is not.
-      if (current === null && (!total || (n < 1000 && THOUSAND.has(words[i - 1])))) current = n;
+      if (current === null && (!total || (n < 1000 && THOUSAND.has(words[i - 1])))) current = n + lean;
       else if (current !== null && n < 100 && HUNDRED.has(words[i - 1])) current += n;
       else break;
-    } else if (HALF_MORE.has(word) && current === null && !half) {
-      half = true;
+    } else if (LEAN.has(word) && current === null && !lean) {
+      lean = LEAN.get(word)!;
+    } else if (POINT.has(word) && current !== null && Number.isInteger(current) && (/^\d{1,3}$/.test(words[i + 1] ?? "") || SMALL.has(words[i + 1]))) {
+      current = Number(`${current}.${SMALL.get(words[++i]) ?? words[i]}`);
+      i++;
+      break;
     } else if (word === "darjan" || word === "dozen" || word === "दर्जन") {
       current = (current ?? 1) * 12;
       i++;
@@ -67,14 +73,14 @@ export function readNumber(words: string[], start: number): NumberAt | null {
       current = FIXED.get(word)!;
     } else if (SMALL.has(word)) {
       const small = SMALL.get(word)!;
-      if (current === null) current = small + (half ? 0.5 : 0);
+      if (current === null) current = small + lean;
       else if (current >= 100 && current % 100 === 0) current += small;
       else if (ONES.has(word) && current >= 20 && current % 10 === 0) current += small;
       else break;
     } else if (HUNDRED.has(word)) {
-      current = (current ?? 1) * 100;
+      current = (current ?? 1 + lean) * 100;
     } else if (THOUSAND.has(word)) {
-      total += (current ?? 1) * 1000;
+      total += (current ?? 1 + lean) * 1000;
       current = null;
     } else break;
     i++;

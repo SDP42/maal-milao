@@ -1,9 +1,13 @@
-import { readNumber, toLatinDigits } from "./numbers";
+import { isLoose, measureOf, round } from "./loose";
+import { readNumber, toLatinDigits, type NumberAt } from "./numbers";
 import type { CountLine, Unit } from "./types";
 
 const CASE = new Set(["box", "boxes", "case", "cases", "carton", "peti", "dabba", "dabbe", "पेटी", "डब्बा", "डब्बे", "बॉक्स", "कार्टन"]);
+const SACK = new Set(["bori", "boriyan", "boriya", "bora", "katta", "katte", "bag", "bags", "sack", "sacks", "बोरी", "बोरियां", "बोरा", "कट्टा", "कट्टे", "बैग"]);
 const PIECE = new Set(["piece", "pieces", "pcs", "pc", "packet", "packets", "pack", "packs", "nag", "पीस", "पैकेट", "नग"]);
 const FILLER = new Set(["aur", "and", "और", "hai", "hain", "है", "हैं", "ke", "ka", "ki", "के", "का", "की", "phir", "फिर", "bhi", "भी", "aaya", "aaye", "आया", "आए", "wala", "वाला", "toh", "तो", "haan", "हां", "हाँ"]);
+const HALF = new Set(["aadha", "adha", "aadhi", "half", "आधा", "आधी"]);
+const QUARTER = new Map([["sava", 1.25], ["sawa", 1.25], ["सवा", 1.25], ["pauna", 0.75], ["paun", 0.75], ["पौना", 0.75], ["पौन", 0.75]]);
 const NOT = new Set(["nahi", "nahin", "no", "नहीं"]);
 
 export function words(text: string): string[] {
@@ -15,14 +19,23 @@ export function words(text: string): string[] {
     .filter(Boolean);
 }
 
+/** A number, or "aadha" and "sava" when a weight follows: "sava kilo" is 1.25 kilos. */
+function numberAt(tokens: string[], i: number): NumberAt | null {
+  const found = readNumber(tokens, i);
+  if (found) return found;
+  const part = HALF.has(tokens[i]) ? 0.5 : QUARTER.get(tokens[i]);
+  return part && (measureOf(tokens[i + 1]) || SACK.has(tokens[i + 1]) || CASE.has(tokens[i + 1])) ? { value: part, used: 1 } : null;
+}
+
 /**
- * Turns "Surf 18, Maggi 40" or "18 Surf aur 40 Maggi" into lines.
+ * Turns "Surf 18, Maggi 40", "18 Surf aur 40 Maggi" or "Cheeni 48 kilo" into lines.
  * The number may come before or after the name. A name with no number keeps
  * a null quantity, so the owner is asked instead of the app guessing.
  */
 export function parseCount(text: string): CountLine[] {
-  const tokens = words(text);
-  type Part = { type: "num"; value: number; unit: Unit } | { type: "name"; text: string } | { type: "stop" } | { type: "not" };
+  // "48kg" is a number and a unit. "Surf 1kg 18" is a size in the name, sorted out below.
+  const tokens = words(text).flatMap((w) => { const m = /^(\d+(?:\.\d+)?)(\p{L}[\p{L}\p{M}]*)$/u.exec(w); return m && measureOf(m[2]) ? [m[1], m[2]] : [w]; });
+  type Part = { type: "num"; value: number; unit: Unit; said: string } | { type: "name"; text: string } | { type: "stop" } | { type: "not" };
   const parts: Part[] = [];
   let name: string[] = [];
   const flush = () => {
@@ -42,19 +55,26 @@ export function parseCount(text: string): CountLine[] {
       parts.push({ type: "not" });
       continue;
     }
-    const number = readNumber(tokens, i);
+    const number = numberAt(tokens, i);
     if (number) {
       flush();
       i += number.used - 1;
       const next = tokens[i + 1];
-      let unit: Unit = "unknown";
-      if (CASE.has(next)) unit = "case";
+      let unit: Unit = "unknown", { value } = number;
+      const loose = measureOf(next);
+      if (loose) { unit = loose[0]; value = round(value * loose[1]); }
+      else if (CASE.has(next)) unit = "case";
+      else if (SACK.has(next)) unit = "sack";
       else if (PIECE.has(next)) unit = "piece";
       if (unit !== "unknown") i++;
-      parts.push({ type: "num", value: number.value, unit });
+      // "5 kilo 500 gram" is one weight.
+      const more = loose ? readNumber(tokens, i + 1) : null;
+      const small = more ? measureOf(tokens[i + 1 + more.used]) : null;
+      if (more && small && small[0] === loose![0] && small[1] < loose![1]) { value = round(value + more.value * small[1]); i += more.used + 1; }
+      parts.push({ type: "num", value, unit, said: `${number.value}${loose ? next : ""}` });
       continue;
     }
-    if (FILLER.has(token) || CASE.has(token) || PIECE.has(token)) continue;
+    if (FILLER.has(token) || CASE.has(token) || PIECE.has(token) || SACK.has(token)) continue;
     name.push(token);
   }
   flush();
@@ -73,6 +93,14 @@ export function parseCount(text: string): CountLine[] {
       parts.splice(i, 1);
       i--;
     }
+  }
+
+  // In "Surf 1 kg 18" and "1 kg Surf 18" the weight is the size of the packet, so it belongs to the name.
+  for (let i = 0; i < parts.length; i++) {
+    const size = parts[i], next = parts[i + 1], after = parts[i + 2], before = parts[i - 1];
+    if (size.type !== "num" || !isLoose(size.unit)) continue;
+    if (before?.type === "name" && next?.type === "num" && !isLoose(next.unit)) { parts.splice(i - 1, 2, { type: "name", text: `${before.text} ${size.said}` }); i--; }
+    else if ((!before || before.type === "stop") && next?.type === "name" && after?.type === "num" && !isLoose(after.unit) && (!parts[i + 3] || parts[i + 3].type === "stop")) parts.splice(i, 2, { type: "name", text: `${next.text} ${size.said}` });
   }
 
   const clean = parts.filter((p) => p.type !== "stop") as Exclude<Part, { type: "stop" } | { type: "not" }>[];

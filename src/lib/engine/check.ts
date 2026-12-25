@@ -1,17 +1,52 @@
+import { isLoose, round, SLACK, sizeIn, type Loose } from "./loose";
 import { matchProduct, normalise } from "./match";
-import type { Bill, BillLine, CheckResult, CountLine, Finding, MatchedLine, PastRate, Product, Unit } from "./types";
+import type { Bill, BillLine, CheckResult, CountLine, Finding, MatchedLine, Measure, PastRate, Product, Unit } from "./types";
 
 const paise = (n: number) => Math.round(n * 100);
 const rupees = (p: number) => p / 100;
 
 interface Side { quantity: number | null; ask: "ask_unit" | "ask_quantity" | null }
 
-function toPieces(quantity: number | null, unit: Unit, product: Product | null): Side {
+function toPieces(quantity: number | null, unit: Unit, pack: number | undefined): Side {
   if (quantity === null) return { quantity: null, ask: "ask_quantity" };
   if (unit !== "case") return { quantity, ask: null };
-  if (product?.packSize) return { quantity: quantity * product.packSize, ask: null };
+  if (pack) return { quantity: quantity * pack, ask: null };
   return { quantity: null, ask: "ask_unit" };
 }
+
+/** "SUGAR 50 KG, 50, ₹42" prints the weight twice. Nothing in a grocery costs under ₹4 a kilo, so there the number is already the weight. */
+const isWeight = (l: BillLine, size: number) => (l.rate === null ? size >= 10 && l.quantity === size : l.rate / size < 4);
+const sizeFor = (name: string, product: Product | null) => sizeIn(name) ?? (product && sizeIn(product.name));
+
+/** Kilos or litres. A sack weighs what its name says: two "SUGAR 50 KG" are 100 kilos. */
+function toWeight(l: CountLine | BillLine, measure: Loose, product: Product | null, pack: number | undefined): Side {
+  const bill = "text" in l ? l : null;
+  if (l.quantity === null) return { quantity: null, ask: "ask_quantity" };
+  if (isLoose(l.unit)) return l.unit === measure ? { quantity: l.quantity, ask: null } : { quantity: null, ask: "ask_unit" };
+  const packed = l.unit === "case" || l.unit === "sack";
+  const size = sizeFor(bill ? bill.text : (l as CountLine).spoken, product);
+  if (size?.unit === measure && (bill ? !isWeight(bill, size.value) : packed)) return { quantity: round(l.quantity * size.value), ask: null };
+  if (packed) return pack ? { quantity: round(l.quantity * pack), ask: null } : { quantity: null, ask: "ask_unit" };
+  // "Cheeni 48" against "SUGAR, 50 KG" is already a weight.
+  return { quantity: l.quantity, ask: null };
+}
+
+/** How one item is compared. "Atta 45 kilo" against ten packets of 5 kilos is nine packets, but 48 kilos of a 50 kilo sack stays a weight. */
+function measureFor(counts: CountLine[], bills: BillLine[], product: Product | null): { measure: Measure; counts: CountLine[] } {
+  const size = bills.length ? sizeFor(bills[0].text, product) : null;
+  const weighed = !!size && bills.every((l) => !isLoose(l.unit) && isWeight(l, size.value));
+  const loose = [...bills, ...counts].map((l) => l.unit).find(isLoose) ?? (weighed ? size!.unit : null);
+  if (!loose) return { measure: "piece", counts };
+  if (weighed || size?.unit !== loose || bills.some((l) => isLoose(l.unit))) return { measure: loose, counts };
+  const packs = counts.map((l) => (l.unit === loose && l.quantity !== null ? { ...l, quantity: round(l.quantity / size.value), unit: "piece" as Unit } : l));
+  if (!packs.every((l) => l.quantity === null || Number.isInteger(l.quantity))) return { measure: loose, counts };
+  // "Surf 1 kilo" with no count is only the packet's name, so it is asked about.
+  const named = counts.length === 1 && counts[0].quantity === size.value && size.value < 10 && (bills[0].quantity ?? 0) > 1;
+  return { measure: "piece", counts: named ? [{ ...packs[0], quantity: null }] : packs };
+}
+
+/** What else the shop knows. `sizes` holds the answer to "how many in one box, how many kilos in one sack" for goods not on its list. */
+export interface Known { sizes?: Record<string, number | undefined> }
 
 interface Group { product: Product | null; item: string; counts: CountLine[]; bills: BillLine[] }
 
@@ -19,7 +54,7 @@ interface Group { product: Product | null; item: string; counts: CountLine[]; bi
  * Compares the spoken count, the bill and earlier rates.
  * All sums are done here in whole paise. No model output is trusted for a total.
  */
-export function checkDelivery(counts: CountLine[], bill: Bill, products: Product[], history: PastRate[]): CheckResult {
+export function checkDelivery(counts: CountLine[], bill: Bill, products: Product[], history: PastRate[], { sizes = {} }: Known = {}): CheckResult {
   const groups = new Map<string, Group>();
   const findings: Finding[] = [];
 
@@ -55,31 +90,38 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
   let payable = 0;
   let open = findings.length > 0;
 
-  for (const { product, item, counts: spoken, bills } of groups.values()) {
+  for (const { product, item, counts: said, bills } of groups.values()) {
+    const { measure, counts: spoken } = measureFor(said, bills, product);
+    const pack = product?.packSize ?? sizes[item];
     const add = (kind: Finding["kind"], amount: number | null, evidence: Finding["evidence"]) =>
-      findings.push({ kind, productId: product?.id ?? null, item, rupees: amount, evidence });
+      findings.push({ kind, productId: product?.id ?? null, item, rupees: amount, evidence: measure === "piece" ? evidence : { ...evidence, unit: measure } });
+    const amountOf = (l: CountLine | BillLine) => (measure === "piece" ? toPieces(l.quantity, l.unit, pack) : toWeight(l, measure, product, pack));
 
     const sum = (sides: Side[]): Side => sides.reduce<Side>(
-      (acc, s) => ({ quantity: acc.quantity === null || s.quantity === null ? null : acc.quantity + s.quantity, ask: acc.ask ?? s.ask }),
+      (acc, s) => ({ quantity: acc.quantity === null || s.quantity === null ? null : round(acc.quantity + s.quantity), ask: acc.ask ?? s.ask }),
       { quantity: 0, ask: null },
     );
-    const counted = spoken.length ? sum(spoken.map((l) => toPieces(l.quantity, l.unit, product))) : null;
-    const paid = bills.length ? sum(bills.map((l) => toPieces(l.quantity, l.unit, product))) : null;
+    const counted = spoken.length ? sum(spoken.map(amountOf)) : null;
+    const paid = bills.length ? sum(bills.map(amountOf)) : null;
     const free = bills.reduce((n, l) => n + (l.free ?? 0), 0);
 
-    // The rate is per printed unit. Convert it to one piece when the bill is in cases.
+    // The rate is per printed unit. Convert it to one piece when the bill is in cases, or to one kilo when it is in sacks.
     const first = bills[0];
     let rate = first?.rate ?? null;
-    if (rate !== null && first.unit === "case") rate = product?.packSize ? rate / product.packSize : null;
+    const each = first && measure !== "piece" ? toWeight({ ...first, quantity: 1 }, measure, product, pack).quantity : null;
+    if (rate !== null && measure !== "piece") rate = each ? rate / each : null;
+    else if (rate !== null && first.unit === "case") rate = pack ? rate / pack : null;
     if (bills.some((l) => l.rate !== first.rate)) rate = null;
+    const shown = rate === null ? null : rupees(paise(rate));
 
     const last = product
-      ? history.filter((h) => h.productId === product.id && (!bill.number || h.billNumber !== bill.number) && (!bill.supplier || h.told || normalise(h.supplier) === normalise(bill.supplier)))
+      ? history.filter((h) => h.productId === product.id && (h.unit ?? "piece") === measure && (!bill.number || h.billNumber !== bill.number) && (!bill.supplier || h.told || normalise(h.supplier) === normalise(bill.supplier)))
           .sort((a, b) => b.date.localeCompare(a.date))[0] ?? null
       : null;
 
     let state: MatchedLine["state"] = "ok";
-    const expected = paid?.quantity == null ? null : paid.quantity + free;
+    const expected = paid?.quantity == null ? null : round(paid.quantity + free);
+    const slack = measure === "piece" ? 0 : SLACK;
 
     if (!bills.length) {
       state = "extra";
@@ -93,16 +135,17 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
       open = true;
       add((counted.ask ?? paid?.ask)!, null, { counted: counted.quantity, billed: expected });
     } else {
-      const difference = expected! - counted.quantity!;
-      if (difference > 0) {
+      const difference = round(expected! - counted.quantity!);
+      if (difference > slack) {
         state = "short";
         // Missing free pieces cost nothing on this bill, so only paid pieces have a rupee value.
-        const paidMissing = Math.max(0, paid!.quantity! - counted.quantity!);
-        const amount = rate === null ? null : rupees(paidMissing * paise(rate));
-        add("short", amount, { counted: counted.quantity, billed: paid!.quantity, free, missing: difference, rate });
+        const paidMissing = round(Math.max(0, paid!.quantity! - counted.quantity!));
+        const lost = rate === null ? 0 : Math.round(paidMissing * rate * 100);
+        const amount = rate === null ? null : rupees(lost);
+        add("short", amount, { counted: counted.quantity, billed: paid!.quantity, free, missing: difference, rate: shown });
         if (rate === null && paidMissing) open = true;
-        payable -= rate === null ? 0 : paidMissing * paise(rate);
-      } else if (difference < 0) {
+        payable -= lost;
+      } else if (difference < -slack) {
         state = "extra";
         add("extra", null, { counted: counted.quantity, billed: expected, more: -difference });
       }
@@ -115,8 +158,8 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
     if (rate !== null && last && paise(rate) > paise(last.rate)) {
       if (state === "ok") state = "rate_up";
       const pieces = Math.min(counted?.quantity ?? expected ?? 0, paid?.quantity ?? 0);
-      add("rate_up", rupees((paise(rate) - paise(last.rate)) * pieces), {
-        rate, lastRate: last.rate, lastDate: last.date, lastBill: last.billNumber, pieces,
+      add("rate_up", rupees(Math.round((paise(rate) - paise(last.rate)) * pieces)), {
+        rate: shown, lastRate: last.rate, lastDate: last.date, lastBill: last.billNumber, pieces,
       });
     }
 
@@ -128,7 +171,7 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
         add("line_sum", rupees(paise(line.amount) - own), { printed: line.amount, worked: rupees(own) });
       }
     }
-    lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, rate, lastRate: last, state });
+    lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, state });
   }
 
   if (bill.total !== null && bill.lines.every((l) => l.amount !== null)) {
