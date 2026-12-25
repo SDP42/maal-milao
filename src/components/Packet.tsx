@@ -5,6 +5,8 @@ import { shrink } from "@/components/app/photo";
 import Snap, { type SnapHandle } from "@/components/voice/Snap";
 import type { Shop } from "@/lib/agent/tools";
 import { figures } from "@/lib/agent/said";
+import { itemIn } from "@/lib/agent/tiles";
+import { parseCount } from "@/lib/engine/count";
 import { matchProduct } from "@/lib/engine/match";
 import type { MatchedLine } from "@/lib/engine/types";
 import { useLang } from "@/lib/i18n/local";
@@ -26,7 +28,7 @@ interface Props {
   ref: Ref<PacketHandle>; shop: Shop; lines: MatchedLine[]; seen: Record<string, Seen>; sample: boolean;
   onSeen: (item: string, seen: Seen) => void;
   /** Hands this many pieces back at the door. Zero keeps them all. */
-  onBack: (item: string, pieces: number, date: string) => void;
+  onBack: (item: string, pieces: number, date: string | null) => void;
   say: (line: Line) => void;
 }
 
@@ -44,6 +46,7 @@ export default function Packet({ ref, shop, lines, seen, sample, onSeen, onBack,
   const [some, setSome] = useState<Record<string, string>>({});
   const came = lines.filter((l) => l.counted && l.unit === "piece");
   const lineOf = (item: string) => came.find((l) => l.item === item);
+  const names = came.map((l) => ({ id: l.item, name: l.item, aliases: l.product?.aliases ?? [], color: "", shape: "box" as const }));
   const look = (l: MatchedLine, s: Seen) => checkPacket(shop, { productId: l.product?.id ?? null, came: l.counted!, rate: l.rate }, s);
 
   const place = (l: MatchedLine, s: Seen) => {
@@ -55,8 +58,7 @@ export default function Packet({ ref, shop, lines, seen, sample, onSeen, onBack,
     say(packetLine(c, spokenName(l.item, shop.products), short(l.item)));
   };
   const take = (label: Label) => {
-    const list = came.map((l) => ({ id: l.item, name: l.item, aliases: l.product?.aliases ?? [], color: "", shape: "box" as const }));
-    const found = label.name ? matchProduct(`${label.name} ${label.net ?? ""}`, list).product ?? matchProduct(label.name, list).product : null;
+    const found = label.name ? matchProduct(`${label.name} ${label.net ?? ""}`, names).product ?? matchProduct(label.name, names).product : null;
     const l = found && lineOf(found.id);
     if (l) return place(l, { label, date: goodUntil(label)?.date ?? null });
     setStray(label);
@@ -79,17 +81,23 @@ export default function Packet({ ref, shop, lines, seen, sample, onSeen, onBack,
   };
   const ours = async () => { if (rehearsing()) return take(SAMPLE_PACKET); const file = await fetch("/samples/packet.jpg").then((r) => (r.ok ? r.blob() : null)).catch(() => null); if (file) await read(file, true); else take(SAMPLE_PACKET); };
   const open = () => { setNote(""); setCamera(true); say({ hi: "पैकेट की तारीख़ वाली तरफ़ दिखाइए और बोलिए, फ़ोटो लो।", show: "Packet ki tareekh wali taraf dikhaiye aur boliye, photo lo." }); };
-  const give = (item: string, pieces: number) => { const l = lineOf(item), s = seen[item]; setAsked(null); if (l && s?.date) onBack(item, Math.min(Math.max(0, Math.floor(pieces)), l.counted!), s.date); };
+  const give = (item: string, pieces: number) => { const l = lineOf(item); setAsked(null); if (l) onBack(item, Math.min(Math.max(0, Math.floor(pieces)), l.counted!), seen[item]?.date ?? null); };
 
   useImperativeHandle(ref, () => ({
     words(text, heard) {
       const is = (r: RegExp) => r.test(text) || r.test(heard);
       if (camera && is(/photo|foto|khi+ch|khee?nch|le lo|capture|snap|फोटो|फ़ोटो|खींच|खिंच|ले लो/i)) { snap.current?.take(); return true; }
       if (camera && is(/^\W*(band|close|cancel|बंद)/i)) { setCamera(false); return true; }
-      if (stray) { const p = matchProduct(text, came.map((l) => ({ id: l.item, name: l.item, aliases: l.product?.aliases ?? [], color: "", shape: "box" as const }))).product; const l = p && lineOf(p.id); if (l) { place(l, { label: stray, date: goodUntil(stray)?.date ?? null }); return true; } }
-      const item = asked ?? came.find((l) => seen[l.item]?.date && l.product && matchProduct(text, [l.product]).product)?.item ?? came.findLast((l) => seen[l.item]?.date)?.item;
+      if (stray) { const p = matchProduct(text, names).product; const l = p && lineOf(p.id); if (l) { place(l, { label: stray, date: goodUntil(stray)?.date ?? null }); return true; } }
+      // An item named in the sentence comes before the packet that was just shown.
+      const item = itemIn(text, names)?.id ?? asked ?? came.findLast((l) => seen[l.item]?.date)?.item;
       const brief = text.trim().split(/\s+/).length <= 6;
-      if (item && is(RETURN)) { const l = lineOf(item)!; give(item, figures(text).at(-1) ?? look(l, seen[item]).left ?? l.counted!); return true; }
+      if (item && is(RETURN)) {
+        const l = lineOf(item)!, s = seen[item];
+        const n = parseCount(text).find((c) => c.quantity !== null)?.quantity ?? figures(text).at(-1) ?? (s?.date ? look(l, s).left ?? l.counted! : null);
+        if (n === null) say({ hi: T`${spokenName(item, shop.products)} कितने वापस करने हैं?`, show: `${short(item)} kitne wapas karne hain?` }); else give(item, n);
+        return true;
+      }
       if (asked && brief && is(NO)) { give(asked, 0); return true; }
       if (asked && brief && is(YES)) { give(asked, figures(text).at(-1) ?? look(lineOf(asked)!, seen[asked]).left ?? 0); return true; }
       if (is(/(sample|namoon[ae]|सैंपल|नमून).{0,12}(packet|पैकेट)/i)) { void ours(); return true; }

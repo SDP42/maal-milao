@@ -13,7 +13,7 @@ import Polite from "@/components/Polite";
 import Tay from "@/components/Tay";
 import Snap, { type SnapHandle } from "@/components/voice/Snap";
 import Orb, { type OrbState } from "@/components/voice/Orb";
-import { checkDelivery, type Owed } from "@/lib/engine/check";
+import { checkDelivery, type Back, type Owed } from "@/lib/engine/check";
 import { parseCount } from "@/lib/engine/count";
 import { damagedIn } from "@/lib/engine/damage";
 import { isGoods, isLoose, LABEL } from "@/lib/engine/loose";
@@ -24,7 +24,7 @@ import { useWorld } from "@/components/world/store";
 import { addDelivery, alreadySaved, catalogue, getBook, getServerBook, makeDelivery, pastRates, subscribe } from "@/lib/shop/book";
 import { openDeals, settleDeals, type Fixed } from "@/lib/shop/deals";
 import { addPack, owedBy, setClaims } from "@/lib/shop/care";
-import { keepDraft, leaveDraft, readDraft, type Back } from "@/lib/shop/draft";
+import { keepDraft, leaveDraft, readDraft } from "@/lib/shop/draft";
 import { addExpiry, removeExpiry } from "@/lib/shop/expiry";
 import { netOf, type Seen } from "@/lib/shop/packet";
 import { margins, withPrices } from "@/lib/shop/profit";
@@ -43,7 +43,7 @@ import { figures } from "@/lib/agent/said";
 const rupee = (n: number | null) => (n === null ? "?" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const COLOURS = ["#2d7a5f", "#7a4bb0", "#b4552b", "#3a6ea5"];
 const YES = /(^|\s)(haan|han|haa|yes|theek|हां|हाँ|ठीक)(?=\s|$|[.,।!])|(^|\s)(likh|save|लिख|सेव)\s*(do|lo|dijiye|dena|kar|karo|दो|लो|दीजिए|देना|कर|करो)(?=\s|$|[.,।!])/i;
-const WAIT = /(^|\s)(nahi|nahin|mat|ruko|rukiye|abhi|नहीं|नही|मत|रुको|रुकिए|अभी)(?=\s|$|[.,।!])/i;
+const WAIT = /(^|\s)(nahi|nahin|mat|ruko|rukiye|नहीं|नही|मत|रुको|रुकिए)(?=\s|$|[.,।!])/i;
 
 const asText = (b: Blob) => new Promise<string>((done, fail) => { const r = new FileReader(); r.onload = () => done(r.result as string); r.onerror = fail; r.readAsDataURL(b); });
 
@@ -82,7 +82,7 @@ export default function Dukaan() {
 
   /** Packets shown to the camera, and what goes back because its date is too near. */
   const [seen, setSeen] = useState<Record<string, Seen>>({});
-  const [back, setBack] = useState<Back>({});
+  const [back, setBack] = useState<Record<string, Back>>({});
   const packet = useRef<PacketHandle>(null);
   /** What this supplier still owed from before, once the owner takes it off this bill. */
   const [owed, setOwed] = useState<Owed[]>([]);
@@ -148,15 +148,18 @@ export default function Dukaan() {
     say({ hi: T`ठीक है। अब ${result.agreed} रुपये बनते हैं। लिख दूं?`, show: `Theek hai. Ab ${rupee(result.agreed)} bante hain. Likh doon?` });
   };
 
-  const giveBack = (item: string, pieces: number, date: string | null) => {
+  const giveBack = (item: string, pieces: number, date: string | null, clear = false) => {
     if (!result || !bill || saved !== null) return;
     const id = result.lines.find((l) => l.item === item)?.product?.id;
     // Goods that are not on the list may be kept under the name that was said.
     const said = counts.filter((c) => (id ? matchProduct(c.spoken, products).product?.id === id : !!matchProduct(c.spoken, [{ id: "one", name: item, aliases: [], color: "", shape: "box" }]).product)).map((c) => c.spoken);
     const key = id ?? item;
-    const next = Object.fromEntries([...Object.entries(back).filter(([k]) => k !== key && !said.includes(k)), ...(pieces ? [[key, { pieces, date }]] : [])]);
+    // Torn pieces still go back when more are handed back for their date.
+    const torn = clear ? 0 : [key, ...said].map((k) => back[k]?.torn ?? 0).find(Boolean) ?? 0;
+    const all = Math.min(pieces + torn, result.lines.find((l) => l.item === item)?.counted ?? 0);
+    const next = Object.fromEntries([...Object.entries(back).filter(([k]) => k !== key && !said.includes(k)), ...(all ? [[key, { pieces: all, date: pieces ? date : null, ...(torn ? { torn } : {}) }]] : [])]);
     setBack(next);
-    say(backLine(item, spokenName(item, products), pieces, checkDelivery(counts, bill, products, pastRates(book), { sizes: packs, deals, back: next, owed }).payable));
+    say(backLine(item, spokenName(item, products), all, checkDelivery(counts, bill, products, pastRates(book), { sizes: packs, deals, back: next, owed }).payable));
   };
   /** Takes what the supplier still owed off this bill. It is closed in the book only when the bill is saved. */
   const takeOff = () => {
@@ -183,7 +186,7 @@ export default function Dukaan() {
       const at = next.findIndex((c) => id(c) === id(l));
       if (at >= 0) next[at] = l; else next.push(l);
     }
-    const out = { ...back, ...Object.fromEntries(torn.map(({ l, pieces }) => [matchProduct(l.spoken, products).product?.id ?? l.spoken, { pieces, date: null }])) };
+    const out = { ...back, ...Object.fromEntries(torn.map(({ l, pieces }) => [matchProduct(l.spoken, products).product?.id ?? l.spoken, { pieces, date: null, torn: pieces }])) };
     setCounts(next);
     setBack(out);
     setSaved(null);
@@ -352,7 +355,7 @@ export default function Dukaan() {
       {counts.length > 0 && !ready && (
         <section className="block"><h2>{t("Aapki ginti")}</h2>
           <ul className="count-list">{counts.map((l, i) => { const p = matchProduct(l.spoken, products).product; return (
-            <li key={`${l.spoken}${i}`}><span>{p?.name ?? l.spoken}{LABEL[l.unit] && <small>{t(LABEL[l.unit]!)}</small>}{back[p?.id ?? l.spoken] && <small className="lost">{back[p?.id ?? l.spoken].pieces} {t("kharab")}</small>}</span><NumberBox value={l.quantity} label={`Count of ${p?.name ?? l.spoken}`} onChange={(n) => setCount(i, n)} /><button type="button" className="x" aria-label={`Remove ${l.spoken}`} onClick={() => setCounts((c) => c.filter((_, k) => k !== i))}>×</button></li>
+            <li key={`${l.spoken}${i}`}><span>{p?.name ?? l.spoken}{LABEL[l.unit] && <small>{t(LABEL[l.unit]!)}</small>}{back[p?.id ?? l.spoken] && <small className="lost">{back[p?.id ?? l.spoken].pieces} {t(back[p?.id ?? l.spoken].torn === back[p?.id ?? l.spoken].pieces ? "kharab" : "wapas")}</small>}</span><NumberBox value={l.quantity} label={`Count of ${p?.name ?? l.spoken}`} onChange={(n) => setCount(i, n)} /><button type="button" className="x" aria-label={`Remove ${l.spoken}`} onClick={() => setCounts((c) => c.filter((_, k) => k !== i))}>×</button></li>
           ); })}</ul>
           {!countDone ? <button type="button" className="btn main wide" onClick={finishCount}>{t("Ginti poori")}</button> : <button type="button" className="btn quiet" onClick={() => setCountDone(false)}>{t("Aur ginna hai")}</button>}
         </section>
@@ -375,7 +378,7 @@ export default function Dukaan() {
               const ci = counts.findIndex((c) => (l.product ? matchProduct(c.spoken, products).product?.id === l.product.id : c.spoken === l.item));
               return (
                 <tr key={l.item} data-state={l.state}><th scope="row">{l.item}{l.unit !== "piece" && <small>{t(LABEL[l.unit]!)}</small>}</th>
-                  <td><NumberBox label={`Count of ${l.item}`} value={ci >= 0 ? counts[ci].quantity : null} onChange={(n) => (ci >= 0 ? setCount(ci, n) : setCounts((c) => [...c, { spoken: l.item, quantity: n, unit: l.unit }]))} />{!!l.back && <button type="button" className="link small" aria-label={`${l.item}: ${t("Rehne do")}`} onClick={() => giveBack(l.item, 0, null)}>{l.back} {t("wapas")} ×</button>}</td>
+                  <td><NumberBox label={`Count of ${l.item}`} value={ci >= 0 ? counts[ci].quantity : null} onChange={(n) => (ci >= 0 ? setCount(ci, n) : setCounts((c) => [...c, { spoken: l.item, quantity: n, unit: l.unit }]))} />{!!l.back && <button type="button" className="link small" aria-label={`${l.item}: ${t("Rehne do")}`} onClick={() => giveBack(l.item, 0, null, true)}>{l.back} {t("wapas")} ×</button>}</td>
                   <td>{at >= 0 ? <NumberBox label={`Billed quantity of ${l.item}`} value={bill.lines[at].quantity} onChange={(n) => setLine(at, { quantity: n })} /> : "–"}</td>
                   <td>{at >= 0 ? <NumberBox label={`Rate of ${l.item}`} value={bill.lines[at].rate} onChange={(n) => setLine(at, { rate: n })} /> : "–"}{l.agreed !== null ? l.agreed !== l.rate && <small>{t("tay")} ₹{l.agreed}</small> : l.lastRate && l.rate !== null && l.lastRate.rate !== l.rate && <small>{t("pehle")} ₹{l.lastRate.rate}</small>}</td></tr>
               );

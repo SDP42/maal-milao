@@ -1,4 +1,4 @@
-import type { Owed } from "@/lib/engine/check";
+import type { Back, Owed } from "@/lib/engine/check";
 import type { Bill, CountLine } from "@/lib/engine/types";
 import { rehearsing } from "@/lib/story/rehearse";
 import { which, type Which } from "./book";
@@ -9,8 +9,8 @@ import type { Seen } from "./packet";
  * A delivery that is half done. It is kept on this phone, because a question to Munshi turns the page, and a cheap phone
  * often restarts the browser while its camera is open. Nothing here is in the book yet.
  */
-export interface Draft { at: number; shop: Which; counts: CountLine[]; countDone: boolean; bill: Bill | null; proof: string | null; packs: Record<string, number | undefined>; from: string | null; fixed: Fixed; /** Packets shown to the camera, and what goes back. */ seen?: Record<string, Seen>; back?: Back; /** Old claims taken off this bill. */ owed?: Owed[] }
-export type Back = Record<string, { pieces: number; date: string | null }>;
+export interface Draft { at: number; shop: Which; counts: CountLine[]; countDone: boolean; bill: Bill | null; proof: string | null; packs: Record<string, number | undefined>; from: string | null; fixed: Fixed; /** Packets shown to the camera, and what goes back. */ seen?: Record<string, Seen>; back?: Record<string, Back>; /** Old claims taken off this bill. */ owed?: Owed[] }
+
 const KEY = "maal-milao-delivery-v1";
 /** Goods are checked while the van waits. Anything older belongs to another delivery. */
 export const FRESH_MS = 2 * 3_600_000;

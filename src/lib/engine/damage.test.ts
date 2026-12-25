@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { checkDelivery } from "./check";
+import { checkDelivery, type Back } from "./check";
 import { parseCount } from "./count";
 import { damagedIn } from "./damage";
 import { politeLine } from "@/lib/speech/lines";
@@ -30,11 +30,16 @@ describe("torn pieces said while counting", () => {
 const check = (known: Parameters<typeof checkDelivery>[4], count = SAMPLE_COUNT) => checkDelivery(parseCount(count), SAMPLE_BILL, PRODUCTS, pastRates(DEMO_BOOK), known);
 describe("torn goods and old dues on the bill", () => {
   it("takes torn pieces off, along with the missing ones", () => {
-    const r = check({ back: { surf: { pieces: 2, date: null } } });
+    const r = check({ back: { surf: { pieces: 2, date: null, torn: 2 } } });
     // 20 billed, 18 came, 2 of them torn: 16 are paid for.
     expect(r.payable).toBe(3196 - 4 * 125);
     expect(politeLine(r, PRODUCTS)?.show).toBe("Bhaiya, Surf 2 kam hain. Surf 2 kharab hain, wapas le jaiye. Bill ₹2,696 ka kar dijiye.");
     expect(makeDelivery(SAMPLE_BILL, r, null).items[0].pieces).toBe(16);
+  });
+  it("calls goods damaged only when the owner said so", () => {
+    const says = (back: Back) => politeLine(check({ back: { parle: back } }), PRODUCTS)?.show;
+    expect(says({ pieces: 4, date: null })).toBe("Bhaiya, Surf 2 kam hain. Parle-G 4 wapas le jaiye. Bill ₹2,910 ka kar dijiye.");
+    expect(says({ pieces: 10, date: "2026-12-30", torn: 4 })).toBe("Bhaiya, Surf 2 kam hain. Parle-G 4 kharab hain, wapas le jaiye. Parle-G ki tareekh 30 December hai. 6 wapas le jaiye. Bill ₹2,856 ka kar dijiye.");
   });
   it("finds torn goods that are not on the shop's list", () => {
     const bill = { ...SAMPLE_BILL, total: 500, lines: [{ text: "HARPIC 500ML", quantity: 5, unit: "piece" as const, rate: 100, amount: 500, free: null }] };

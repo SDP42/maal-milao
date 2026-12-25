@@ -46,7 +46,9 @@ function measureFor(counts: CountLine[], bills: BillLine[], product: Product | n
 }
 
 /** What else the shop knows. `sizes` holds the answer to "how many in one box, how many kilos in one sack" for goods not on its list. */
-export interface Known { sizes?: Record<string, number | undefined>; /** What suppliers agreed to and have not billed yet. */ deals?: Agreed[]; /** Goods handed back at the door, by product id or by the name that was said. The date is null when they came torn or broken. */ back?: Record<string, { pieces: number; date: string | null }>; /** What the supplier owed from before, to take off this bill. */ owed?: Owed[] }
+/** Goods handed back at the door: how many in all, the date that is too near, and how many of them came torn or broken. */
+export interface Back { pieces: number; date: string | null; torn?: number }
+export interface Known { sizes?: Record<string, number | undefined>; /** What suppliers agreed to and have not billed yet. */ deals?: Agreed[]; /** Goods handed back at the door, by product id or by the name that was said. */ back?: Record<string, Back>; /** What the supplier owed from before, to take off this bill. */ owed?: Owed[] }
 export interface Owed { id: string; productId: string | null; item: string; pieces: number; rupees: number }
 
 /** Bills print "GUPTA AGENCY", owners say "Gupta". */
@@ -190,7 +192,7 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
     const pieces = round(Math.max(0, taken - returned));
     if (returned) {
       const off = rate === null ? null : Math.round((taken - pieces) * rate * 100);
-      add("hand_back", off === null ? null : rupees(off), { pieces: returned, date: refused.date });
+      add("hand_back", off === null ? null : rupees(off), { pieces: returned, date: refused.date, torn: Math.min(refused.torn ?? 0, returned) });
       payable -= off ?? 0;
     }
     const wanted = sameMeasure ? deal!.rate : null;

@@ -65,7 +65,7 @@ function one(f: Finding, products: Product[]): Line | null {
     case "free_deal": return { hi: T`${hi} में ${e.buy} पर ${e.free} मुफ़्त तय था, ${e.missing} नहीं आए।`, show: `${name} mein ${e.buy} par ${e.free} free tay tha, ${e.missing} nahi aaye.` };
     case "over_order": return u ? { hi: T`${hi} ${e.ordered} ${u[0]} मंगाया था, ${e.more} ${u[0]} ज़्यादा भेजा है।`, show: `${name} ${e.ordered} ${u[1]} mangaya tha, ${e.more} ${u[1]} zyada bheja hai.` }
       : { hi: T`${hi} ${e.ordered} मंगाए थे, ${e.more} ज़्यादा भेजे हैं।`, show: `${name} ${e.ordered} mangaye the, ${e.more} zyada bheje hain.` };
-    case "hand_back": return e.date === null ? { hi: T`${hi} ${e.pieces} खराब निकले, वापस जा रहे हैं।`, show: `${name} ${e.pieces} kharab nikle, wapas ja rahe hain.` } : { hi: T`${hi} ${e.pieces} वापस जा रहे हैं।`, show: `${name} ${e.pieces} wapas ja rahe hain.` };
+    case "hand_back": return e.torn === e.pieces ? { hi: T`${hi} ${e.pieces} खराब निकले, वापस जा रहे हैं।`, show: `${name} ${e.pieces} kharab nikle, wapas ja rahe hain.` } : { hi: T`${hi} ${e.pieces} वापस जा रहे हैं।`, show: `${name} ${e.pieces} wapas ja rahe hain.` };
     case "old_claim": return { hi: T`पहले के ${e.pieces} ${hi} के ${f.rupees} रुपये घटाए।`, show: `Pehle ke ${e.pieces} ${name} ke ${money(f.rupees!)} ghataye.` };
     case "line_sum": return { hi: T`${hi} का हिसाब ${e.worked} होना चाहिए, बिल में ${e.printed} है।`, show: `${name} ka hisaab ${e.worked} hona chahiye, bill mein ${e.printed} hai.` };
     case "bill_sum": return { hi: T`बिल का जोड़ ${e.worked} आता है, लिखा ${e.printed} है।`, show: `Bill ka jod ${e.worked} aata hai, likha ${e.printed} hai.` };
@@ -114,8 +114,12 @@ export function politeLine(result: CheckResult, products: Product[]): Line | nul
       parts.push(u ? { hi: T`${hi} ${n} ${u[0]} कम है।`, show: `${name} ${n} ${u[1]} kam hai.` } : { hi: T`${hi} ${n} कम हैं।`, show: `${name} ${n} kam hain.` });
     }
     for (const f of back.slice(0, 2)) {
-      const [hi, name, n, date] = [spokenName(f.item, products), short(f.item), f.evidence.pieces, f.evidence.date];
-      if (date === null) { parts.push({ hi: T`${hi} ${n} खराब हैं, वापस ले जाइए।`, show: `${name} ${n} kharab hain, wapas le jaiye.` }); continue; }
+      const [hi, name, torn, date] = [spokenName(f.item, products), short(f.item), Number(f.evidence.torn), f.evidence.date];
+      const n = Number(f.evidence.pieces) - torn;
+      // Goods are called damaged only when the owner said so.
+      if (torn) parts.push({ hi: T`${hi} ${torn} खराब हैं, वापस ले जाइए।`, show: `${name} ${torn} kharab hain, wapas le jaiye.` });
+      if (n && date === null) parts.push({ hi: T`${hi} ${n} वापस ले जाइए।`, show: `${name} ${n} wapas le jaiye.` });
+      if (!n || date === null) continue;
       const shown = new Date(`${date}T00:00:00`).toLocaleDateString("en-IN", { day: "numeric", month: "long" });
       parts.push({ hi: T`${hi} की तारीख ${D(String(date))} है। ${n} वापस ले जाइए।`, show: `${name} ki tareekh ${shown} hai. ${n} wapas le jaiye.` });
     }
