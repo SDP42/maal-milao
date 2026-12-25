@@ -33,6 +33,8 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 
 **How big is the group?** India has [over 1.4 crore kirana stores](https://www.tribuneindia.com/news/business/india-prepares-for-digidukaan-expansion-to-digitise-1-4-crore-kirana-stores/), by a Commerce Ministry figure carried by ANI. Redseer estimates that they held [about 91% of India's grocery market in 2025](https://redseer.com/reports/why-indias-mass-grocery-still-leans-on-kirana-stores/).
 
+**Why one packet matters:** retailers of packaged goods earn [about 8 to 12%](https://www.business-standard.com/industry/news/fmcg-distributors-rally-to-defend-turf-against-online-competitors-125011200488_1.html), by one newspaper report. At 8%, one missing packet in a box of 12 costs about as much as the whole box earns. That last sum is ours.
+
 **What we do not know yet:** how often a kirana delivery really comes short. We found no published figure, and our own shop visits are still to be done.
 
 ## Our solution
@@ -41,7 +43,7 @@ Built by **Team Outliers** during Hack4Hack Code Clash 2026, Round 2 (AI for Bha
 |---|---|---|
 | 1. Count | "Surf 18, Maggi 40, Parle-G 24" | Writes each item and reads it back |
 | 2. Photo | "Ginti poori", then "photo lo" | AI reads the lines of the paper bill |
-| 3. Compare | Nothing | Our code compares the count, the bill and the last rate paid |
+| 3. Compare | Nothing | Our code compares the count, the bill, the last rate paid and what the salesman promised |
 | 4. Hear | Listens | "Rukiye. The bill says 20 Surf, you counted 18. The rate went from ₹120 to ₹125" |
 | 5. Haan | "Haan" | Saves it. Before that, nothing is saved |
 
@@ -49,9 +51,25 @@ In our sample delivery the bill falls from **₹3,196 to ₹2,946**. The app als
 
 ![Three phone screens: counting, the red warning, and the corrected amount](docs/images/delivery-check.jpg)
 
+**Before paying, it also checks** torn goods, money still owed from last time, and one packet's date. Then it can say the difference in the supplier's own language.
+
+![Three phone screens: 2 torn Surf and an old 240 rupees taken off the bill, a packet that ends on 30 December with 24 to hand back, and the polite line in Tamil](docs/images/more-checks.jpg)
+
 ## What makes it different
 
-Other shop apps we looked at record the supplier's bill. **This one checks it against what actually arrived, before payment.** We found no mention of that check elsewhere, though we may have missed one.
+Checking a delivery before paying is not our invention, and neither is counting it by voice. Accounts apps turn a bill photo into an entry, [Match Scanner](https://matchscanner.app/) compares photos of the goods and the bill, and we found two recent voice projects like ours. They are named, with links, in [our research](docs/RESEARCH.md).
+
+**What we built is that check for one person at a kirana counter.** Before paying, it answers five questions:
+
+| Question | How it is answered |
+|---|---|
+| Did everything come? | The spoken count, against the photo of the bill |
+| Did the rate go up? | Every rate, against the last bill |
+| Did the salesman keep his word? | "Gupta ne Surf 118 bola" is noted when he says it, and compared when the goods come |
+| Will it sell before its date? | One packet is shown to the camera. Its date is set against this shop's own sales |
+| Is anything torn, or still owed from last time? | Both come off the bill |
+
+In the two voice projects we did not find the last rate paid, the salesman's promise, the sales before the date, or hearing Hindi without internet. We may have missed something, so we never say "first" or "only".
 
 | | A notebook, or memory | Maal Milao |
 |---|---|---|
@@ -59,6 +77,7 @@ Other shop apps we looked at record the supplier's bill. **This one checks it ag
 | Rate | From memory | Compared with the last bill, for every item |
 | A mistake | Found days later | Told at the door |
 | Proof | One word against another | Count and bill photo, kept together |
+| Torn goods | Forgotten until the next visit | A claim with a photo and a last date, shown before the next payment |
 | Asking about dues or stock | Turn the pages | Ask aloud |
 
 Six choices behind it:
@@ -116,6 +135,16 @@ If the live AI is busy, the sample bill uses a saved reading and says so. Your o
 3. Two Surf packs are missing. The scale tilts and the app speaks.
 4. Correct a count by voice, or say "haan" to save.
 
+More that works on this page:
+
+- **Loose goods:** "cheeni pachaas kilo" is compared in kilos, and oil in litres.
+- **A promise:** "Gupta ne Surf 118 bola, 10 par 1 free". It is your own note, so you can send it to the supplier for his "haan".
+- **One packet:** *Packet ki photo* reads the date, weight and MRP, and says about how many will sell by then. "10 wapas kar do" takes 10 off the bill. *Sample packet* shows it without a camera.
+- **Torn goods:** "Surf 18, do phate hue".
+- **Old dues:** if this supplier still owes you, it is shown before you pay. "Pehle ka ghata do" takes it off.
+- **His language:** "supplier ko Tamil mein bolo" speaks the polite line in Tamil. Your screen stays as it is.
+- A delivery left halfway opens again where you stopped.
+
 **Munshi** (`/aaj`). Tap the microphone once and keep talking.
 
 - "Munshi, Shree Traders ko kitna dena hai?" gives the amount and the bill it came from.
@@ -149,7 +178,7 @@ If the live AI is busy, the sample bill uses a saved reading and says so. Your o
 - **Today:** one ranked list with rupees beside each line. "Munshi kare" does the whole job and asks first.
 - **Festivals and cricket:** 183 dated events across faiths and states. It says what to order and by when.
 - **Money:** two weeks of cash, whom to pay first, and the best order for a budget.
-- **Goods:** is this scheme worth it, what if I raise the price, how much milk for tomorrow, what to count, what to claim back.
+- **Goods:** is this scheme worth it, what if I raise the price, how much milk for tomorrow, what to count. Claims for torn or old goods carry a photo, and a last date from the days each supplier allows.
 - **Customers and papers:** who stopped coming, whether to give credit, licence dates, a record for the bank.
 
 The festival rise starts as an assumption of 25%, which the owner can change. It then learns from the shop's own sales.
@@ -190,7 +219,7 @@ flowchart LR
 | Speaking | Sarvam, the phone's own voice, or Gemini. An ElevenLabs agent is optional |
 | Forecast | Four small models in our own code, retrained on the phone |
 | Data | The shop's book stays in the browser. Shared messages and guide search use Supabase Postgres with pgvector |
-| Checks | zod on every request, request limits, 531 Vitest tests |
+| Checks | zod on every request, request limits, 656 Vitest tests |
 | Hosting | Vercel, Mumbai region |
 
 ## How each part works
@@ -204,7 +233,7 @@ flowchart LR
 | Setting up a shop | Plain rules on the phone, and Gemini for longer sentences. A figure nobody said is thrown away |
 | Shop help | Vector search over a small guide |
 | Searching complaints by meaning | Gemini embeddings plus spelling |
-| Reading the bill photo | Gemini, told never to guess |
+| Reading the bill or one packet | Gemini, told to copy what is printed and never to guess. Our code works out the last date |
 | What to order | Four forecasting models compete on past weeks, on the phone |
 | Every sum | Our own tested code, never a model |
 
@@ -232,7 +261,8 @@ The training code is in [`training`](training/README.md), and the full story is 
 | Choosing the right lookup | 38 of 44 | Questions we wrote |
 | Guide search | 29 of 30 | Questions we wrote |
 | Bill reading | 3 of 3 lines | One clean sample bill |
-| Automatic tests | 531 pass | Sums, matching, dues, stock, languages |
+| Packet reading | Name, weight, MRP and dates right | One sample packet we drew ourselves |
+| Automatic tests | 656 pass | Sums, matching, promises, claims, dues, stock, languages |
 
 How each was measured, and how far to trust it, is in [ACCURACY.md](docs/ACCURACY.md).
 
@@ -240,7 +270,7 @@ How each was measured, and how far to trust it, is in [ACCURACY.md](docs/ACCURAC
 
 | Works | Needs internet |
 |---|---|
-| The main screens, the book, sums and forecast, after one visit | Reading a new bill photo |
+| The main screens, the book, sums and forecast, after one visit | Reading a new bill or packet photo |
 | Hindi speech, if **Phone par hi suno** was turned on earlier | Harder questions |
 | The full voice check with the saved sample bill | Messages from customers, helpers and suppliers |
 
@@ -249,7 +279,7 @@ We tested this with the server switched off and two computer voices.
 ## Privacy and safety
 
 - The shop's book stays on the phone. No login is needed.
-- Speech goes to Sarvam or Google unless the phone hears it by itself. Bill photos go to Google. Our server saves neither.
+- Speech goes to Sarvam or Google unless the phone hears it by itself. Bill and packet photos go to Google. Our server saves none of them. A claim's photo stays on the phone until the owner sends it.
 - Messages from others are deleted after 90 days. The owner can erase everything.
 - No Aadhaar number, bank detail or OTP is ever needed. All shops, bills and names in the app are samples.
 
@@ -259,10 +289,11 @@ The app explains this at [/niji](https://maal-milao.vercel.app/niji). More in [P
 
 1. No real shop has used it yet.
 2. Only computer voices have been tested, not real people.
-3. No real phone has been measured, and no creased or handwritten bill has been read.
+3. No real phone has been measured. No real shop bill, handwritten bill or real packet has been read.
 4. The forecast was tested on made-up sales, where a plain weekday average did about as well.
 5. Spoken Odia is taken for Hindi, and no native speaker has read our translations.
 6. Free AI limits can run out in a busy hour. The app then uses its backups, which know less.
+7. A salesman's promise is only the owner's own note until the supplier agrees in writing.
 
 **Next:** visit three shops, check ten real deliveries, and write down every mistake. The [self-review](docs/SELF-REVIEW.md) questions every feature this way.
 
