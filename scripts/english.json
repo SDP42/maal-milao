@@ -3138,5 +3138,786 @@
  },
  "Ek baar 27 MB aayega. Phir Hindi mein bina internet ke sunega.": {
   "en": "27 MB will come once. After that it hears Hindi without internet."
+ },
+ "tay rate se zyada": {
+  "en": "above the agreed rate"
+ },
+ "bola hua free nahi aaya": {
+  "en": "the promised free goods did not come"
+ },
+ "order se zyada aaya": {
+  "en": "more came than was ordered"
+ },
+ "wapas kiya": {
+  "en": "handed back"
+ },
+ "pehle ka baaki ghataya": {
+  "en": "old dues taken off"
+ },
+ "Tay rate": {
+  "en": "Agreed rate"
+ },
+ "bacha": {
+  "en": "saved",
+  "note": "after an amount of money: this much was saved"
+ },
+ "Jo tay hua tha": {
+  "en": "As agreed"
+ },
+ "Adhoori delivery wahin se khuli hai.": {
+  "en": "Your unfinished delivery is open where you left it."
+ },
+ "Supplier ne kya bola tha?": {
+  "en": "What did the supplier promise?"
+ },
+ "kharab": {
+  "en": "damaged",
+  "note": "after a number: this many are damaged"
+ },
+ "wapas": {
+  "en": "going back",
+  "note": "after a number: this many are handed back to the supplier"
+ },
+ "Phone mein rakha bill chuniye": {
+  "en": "Choose a bill saved on this phone"
+ },
+ "Rehne do": {
+  "en": "Leave it",
+  "note": "a button: do not hand the goods back"
+ },
+ "tay": {
+  "en": "agreed",
+  "note": "a small label before a rate"
+ },
+ "pehle": {
+  "en": "earlier",
+  "note": "a small label before the last rate"
+ },
+ "piece": {
+  "en": "piece"
+ },
+ "Ek bori mein kitne kilo?": {
+  "en": "How many kilos in one sack?"
+ },
+ "Pehle ka ghataya": {
+  "en": "Old dues taken off"
+ },
+ "Ab dene hain": {
+  "en": "To pay now",
+  "note": "a label before an amount of money"
+ },
+ "Pehle ka baaki": {
+  "en": "Owed from before",
+  "note": "a label: money the supplier still owes the shop"
+ },
+ "Is bill mein ghata do": {
+  "en": "Take it off this bill"
+ },
+ "Supplier maan gaya": {
+  "en": "Supplier agreed"
+ },
+ "Live AI abhi nahi mila. Yeh sample packet ki pehle se save ki hui reading hai.": {
+  "en": "Live AI is not available right now. This is a saved reading of the sample packet."
+ },
+ "Photo nahi khuli. Phir se koshish kijiye.": {
+  "en": "The photo did not open. Please try again."
+ },
+ "Ek packet dikhaiye": {
+  "en": "Show one packet"
+ },
+ "Tareekh dekhkar bataungi ki aapki dukaan mein kitne bikenge.": {
+  "en": "I will read the date and tell you how many your shop may sell by then."
+ },
+ "tareekh nikal chuki": {
+  "en": "the date has passed"
+ },
+ "Packet par chhapa": {
+  "en": "Printed on the packet"
+ },
+ "Tareekh galat hai? Theek kijiye": {
+  "en": "Wrong date? Correct it"
+ },
+ "Tareekh saaf nahi dikhi. Khud likhiye": {
+  "en": "The date was not clear. Please enter it"
+ },
+ "Pehle se": {
+  "en": "Already here",
+  "note": "a label before a number: pieces that were in the shop before"
+ },
+ "tab tak bikenge lagbhag": {
+  "en": "may sell by then",
+  "note": "a label before a number"
+ },
+ "Kitne wapas?": {
+  "en": "How many to hand back?"
+ },
+ "wapas karo": {
+  "en": "to hand back",
+  "note": "a button, after a number: hand back this many"
+ },
+ "Rakh lo": {
+  "en": "Keep them",
+  "note": "a button: keep the goods"
+ },
+ "Aapka daam packet ke MRP se upar hai": {
+  "en": "Your price is above the MRP on the packet"
+ },
+ "Bill ka rate packet ke MRP se upar hai": {
+  "en": "The bill's rate is above the MRP on the packet"
+ },
+ "Packet chhota ya mehenga hua": {
+  "en": "The packet got smaller or dearer"
+ },
+ "Yeh kaun sa maal hai?": {
+  "en": "Which item is this?"
+ },
+ "Tareekh saaf dikhe, phir boliye: photo lo": {
+  "en": "Keep the date clear, then say: take photo"
+ },
+ "Packet padh rahi hoon": {
+  "en": "Reading the packet"
+ },
+ "Packet ki photo": {
+  "en": "Photo of the packet"
+ },
+ "Sample packet": {
+  "en": "Sample packet"
+ },
+ "Yeh baat is bhasha mein abhi nahi hai.": {
+  "en": "This line is not ready in that language yet."
+ },
+ "Supplier ki bhasha": {
+  "en": "Supplier's language"
+ },
+ "Meri bhasha": {
+  "en": "My language"
+ },
+ "Rate, free ya ginti mein se kuch ek likhiye.": {
+  "en": "Enter at least one: the rate, the free goods or the number of pieces."
+ },
+ "WhatsApp par pakka karo": {
+  "en": "Confirm on WhatsApp"
+ },
+ "Supplier phone par jo rate ya free bole, boliye: “Gupta ne Surf 118 bola”. Bill aane par main milaungi.": {
+  "en": "When a supplier tells you a rate or free goods, say it to me: “Gupta ne Surf 118 bola”. I will compare it when the bill comes.",
+  "note": "keep the quoted words as they are, in English letters"
+ },
+ "Likhkar jodo": {
+  "en": "Add by typing"
+ },
+ "Ek ka rate": {
+  "en": "Rate for one"
+ },
+ "Kitne par kitne free": {
+  "en": "Buy how many, get how many free"
+ },
+ "Kitne par": {
+  "en": "On how many"
+ },
+ "Kitne mangaye": {
+  "en": "How many ordered"
+ },
+ "photo": {
+  "en": "photo"
+ },
+ "batane ki tareekh nikal gayi": {
+  "en": "the last date to report it has passed"
+ },
+ "Aakhri din": {
+  "en": "Last day",
+  "note": "a label before a date"
+ },
+ "Photo ke saath bhejo": {
+  "en": "Send with the photo"
+ },
+ "kitne din mein batana hota hai?": {
+  "en": "within how many days must you report it?"
+ },
+ "Photo lag gayi": {
+  "en": "Photo added"
+ },
+ "supplier ki baat": {
+  "en": "the supplier's promise"
+ },
+ "supplier ka niyam": {
+  "en": "the supplier's rule"
+ },
+ "Supplier ki baat dekhna": {
+  "en": "Looking at the supplier's promise"
+ },
+ "Supplier ki baat likhna": {
+  "en": "Writing down the supplier's promise"
+ },
+ "Supplier ka niyam likhna": {
+  "en": "Writing down the supplier's rule"
+ },
+ "kilo": {
+  "en": "kilo",
+  "note": "a unit of weight after a number"
+ },
+ "litre": {
+  "en": "litre",
+  "note": "a unit after a number"
+ },
+ "bori": {
+  "en": "sack",
+  "note": "a unit after a number: a sack of rice"
+ },
+ "box": {
+  "en": "box",
+  "note": "a unit after a number: a carton of goods"
+ },
+ "nibhaya": {
+  "en": "kept",
+  "note": "this many promises were kept by the supplier"
+ },
+ "theek karaya": {
+  "en": "corrected",
+  "note": "this many bills were corrected before paying"
+ },
+ "toota": {
+  "en": "not kept",
+  "note": "this many promises were not kept by the supplier"
+ },
+ "{0}।": {
+  "en": "{0}.",
+  "note": "0=a finished list"
+ },
+ "{0} में {1} खराब, वापस जाएंगे।": {
+  "en": "{1} of the {0} are damaged and will go back.",
+  "note": "0=product, 1=number"
+ },
+ "{0} से पहले के {1} रुपये बाकी हैं। घटाने हों तो बोलिए, पहले का घटा दो।": {
+  "en": "{0} still owes you {1} rupees from before. To take it off, say: take off the old amount.",
+  "note": "0=supplier, 1=amount"
+ },
+ "बिल में {0} {1} {2} है, आया {3} {4}।": {
+  "en": "The bill says {1} {2} of {0}, but {3} {4} came.",
+  "note": "0=product, 1=number, 2=unit such as kilo, 3=number, 4=unit"
+ },
+ "{0} {1} {2} ज़्यादा आया है।": {
+  "en": "{1} {2} of {0} came extra.",
+  "note": "0=product, 1=number, 2=unit such as kilo"
+ },
+ "{0} ने {1} {2} का बोला था, बिल में {3} है।": {
+  "en": "{0} had said {2} for {1}, but the bill has {3}.",
+  "note": "0=supplier, 1=product, 2=rate, 3=rate"
+ },
+ "{0} में {1} पर {2} मुफ़्त तय था, {3} नहीं आए।": {
+  "en": "For {0}, {2} free with every {1} was agreed, but {3} did not come.",
+  "note": "0=product, 1=number, 2=number, 3=number"
+ },
+ "{0} {1} {2} मंगाया था, {3} {4} ज़्यादा भेजा है।": {
+  "en": "You ordered {1} {2} of {0}, and {3} {4} extra was sent.",
+  "note": "0=product, 1=number, 2=unit such as kilo, 3=number, 4=unit"
+ },
+ "{0} {1} मंगाए थे, {2} ज़्यादा भेजे हैं।": {
+  "en": "You ordered {1} {0}, and {2} extra were sent.",
+  "note": "0=product, 1=number, 2=number"
+ },
+ "{0} {1} खराब निकले, वापस जा रहे हैं।": {
+  "en": "{1} {0} were damaged and are going back.",
+  "note": "0=product, 1=number"
+ },
+ "{0} {1} वापस जा रहे हैं।": {
+  "en": "{1} {0} are going back.",
+  "note": "0=product, 1=number"
+ },
+ "पहले के {0} {1} के {2} रुपये घटाए।": {
+  "en": "{2} rupees taken off for {0} {1} from before.",
+  "note": "0=number, 1=product, 2=amount"
+ },
+ "{0} की एक बोरी में कितने {1} हैं?": {
+  "en": "How many {1} does one sack of {0} hold?",
+  "note": "0=product, 1=unit: kilo or litre"
+ },
+ "भैया, {0} {1} का तय हुआ था, बिल में {2} है।": {
+  "en": "Brother, {1} was agreed for {0}, but the bill has {2}.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=rate, 2=rate"
+ },
+ "{0} {1} {2} कम है।": {
+  "en": "{1} {2} of {0} is missing.",
+  "note": "0=product, 1=number, 2=unit such as kilo"
+ },
+ "{0} {1} कम हैं।": {
+  "en": "{1} {0} are missing.",
+  "note": "0=product, 1=number"
+ },
+ "{0} {1} खराब हैं, वापस ले जाइए।": {
+  "en": "{1} {0} are damaged, please take them back.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=number"
+ },
+ "{0} {1} वापस ले जाइए।": {
+  "en": "Please take back {1} {0}.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=number"
+ },
+ "{0} की तारीख {1} है। {2} वापस ले जाइए।": {
+  "en": "The last date on {0} is {1}. Please take back {2}.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=date, 2=number"
+ },
+ "पिछली बार के {0} रुपये भी बाकी हैं।": {
+  "en": "{0} rupees from last time are also due.",
+  "note": "0=amount"
+ },
+ "बिल {0} का कर दीजिए।": {
+  "en": "Please make the bill {0}.",
+  "note": "said politely to the supplier's delivery man; 0=amount"
+ },
+ "भैया, {0} {1} {2} कम है। बाकी दे दीजिए{3}।": {
+  "en": "Brother, {1} {2} of {0} is missing. Please give the rest{3}.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=number, 2=unit such as kilo, 3=empty or a clause that starts with a comma and 'or'"
+ },
+ "भैया, {0} में {1} पर {2} मुफ़्त तय था। {3} पैकेट बाकी हैं।": {
+  "en": "Brother, for {0}, {2} free with every {1} was agreed. {3} packets are still due.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=number, 2=number, 3=number"
+ },
+ "भैया, {0} {1} ही मंगाए थे। {2} वापस ले जाइए।": {
+  "en": "Brother, only {1} {0} were ordered. Please take back {2}.",
+  "note": "said politely to the supplier's delivery man; 0=product, 1=number, 2=number"
+ },
+ "किलो": {
+  "en": "kilo",
+  "note": "a unit of weight after a number"
+ },
+ "लीटर": {
+  "en": "litre",
+  "note": "a unit after a number"
+ },
+ "बोरी": {
+  "en": "sack",
+  "note": "a unit after a number: a sack of rice"
+ },
+ "भैया,": {
+  "en": "Brother,",
+  "note": "a polite way to call the supplier's delivery man"
+ },
+ "{0} को {1} के बारे में बताने की तारीख़ निकल गई। फिर भी एक बार कहिए।": {
+  "en": "The last date to tell {0} about {1} has passed. Ask once anyway.",
+  "note": "0=supplier, 1=product"
+ },
+ "{0} को {1} {2} के बारे में आज ही बताइए। आखिरी दिन {3} है।": {
+  "en": "Tell {0} about {1} {2} today. The last day is {3}.",
+  "note": "0=supplier, 1=number, 2=product, 3=date"
+ },
+ "कोई रेट पहले से तय नहीं लिखा है।": {
+  "en": "No agreed rate is written down."
+ },
+ "एक पीस {0} रुपये का पड़ेगा। कितना बिकेगा, यह अभी नहीं पता।": {
+  "en": "One piece will cost {0} rupees. How much will sell is not known yet.",
+  "note": "0=amount"
+ },
+ "हां, ले सकते हैं। एक पीस {0} रुपये का पड़ेगा और करीब {1} दिन में बिक जाएगा।": {
+  "en": "Yes, you can take it. One piece will cost {0} rupees, and it may all sell in about {1} days.",
+  "note": "0=amount, 1=number"
+ },
+ "मत लीजिए। सब बिकने में करीब {0} दिन लगेंगे।": {
+  "en": "Do not take it. Selling all of it would take about {0} days.",
+  "note": "0=number"
+ },
+ "अभी का दाम {0} रुपये है। उससे ज़्यादा बताइए।": {
+  "en": "The price now is {0} rupees. Tell me a higher one.",
+  "note": "0=amount"
+ },
+ "{0} रुपये करने पर एक पर {1} रुपये बचेंगे। बिक्री {2} प्रतिशत घटे तब तक फ़ायदा है।": {
+  "en": "At {0} rupees you keep {1} rupees on each one. You still gain unless sales fall by more than {2} percent.",
+  "note": "0=price, 1=amount, 2=number"
+ },
+ "{0} लीजिए। करीब {1} रुपये की कमाई का अंदाज़ा है।": {
+  "en": "Take {0}. You may earn about {1} rupees.",
+  "note": "0=a list of goods with numbers, 1=amount"
+ },
+ "{0} का कोई पुराना उधार नहीं लिखा है।": {
+  "en": "No old credit is written for {0}.",
+  "note": "0=customer"
+ },
+ "इनसे पहले पुराना लीजिए: {0}।": {
+  "en": "Collect the old credit from them first: {0}.",
+  "note": "0=customers with amounts"
+ },
+ "{0} पर {1} रुपये {2} दिन से बाकी हैं।": {
+  "en": "{0} has owed {1} rupees for {2} days.",
+  "note": "0=customer, 1=amount, 2=number"
+ },
+ "{0} का नया दाम कितना?": {
+  "en": "What is the new price of {0}?",
+  "note": "0=product"
+ },
+ "{0} का दाम {1} रुपये। लिख दूं?": {
+  "en": "{0} at {1} rupees. Shall I write it?",
+  "note": "0=product, 1=price"
+ },
+ "हाथ में {0} रुपये। लिख दूं?": {
+  "en": "{0} rupees in hand. Shall I write it?",
+  "note": "0=amount"
+ },
+ "हिसाब से गल्ले में {0} रुपये होने चाहिए। आपने कितने गिने?": {
+  "en": "By the book there should be {0} rupees in the cash box. How much did you count?",
+  "note": "0=amount"
+ },
+ "{0} रुपये, हिसाब बराबर है। लिख दूं?": {
+  "en": "{0} rupees, it matches. Shall I write it?",
+  "note": "0=amount"
+ },
+ "होने चाहिए {0}, गिने {1}। {2} रुपये कम हैं। लिख दूं?": {
+  "en": "It should be {0} and you counted {1}. {2} rupees short. Shall I write it?",
+  "note": "amounts of cash"
+ },
+ "होने चाहिए {0}, गिने {1}। {2} रुपये ज़्यादा हैं। लिख दूं?": {
+  "en": "It should be {0} and you counted {1}. {2} rupees extra. Shall I write it?",
+  "note": "amounts of cash"
+ },
+ "{0} का कुछ बाकी नहीं लिखा है।": {
+  "en": "Nothing is written as due to {0}.",
+  "note": "0=supplier"
+ },
+ "{0} के कुल {1} रुपये बाकी हैं। पूरा दिया या एक बिल का?": {
+  "en": "{1} rupees in all are due to {0}. Did you pay all of it, or one bill?",
+  "note": "0=supplier, 1=amount"
+ },
+ "{0} को {1} रुपये दे दिए। लिख दूं?": {
+  "en": "{1} rupees paid to {0}. Shall I write it?",
+  "note": "0=supplier, 1=amount"
+ },
+ "{0}, {1}: {2}। लिख लूं?": {
+  "en": "{0}, {1}: {2}. Shall I write it down?",
+  "note": "0=supplier, 1=product, 2=what was promised"
+ },
+ "{0} ने {1} को बोला था: {2}, {3}।": {
+  "en": "{0} said on {1}: {2}, {3}.",
+  "note": "0=supplier, 1=date, 2=product, 3=what was promised"
+ },
+ "{0} का कोई बिल नहीं है।": {
+  "en": "There is no bill for {0}.",
+  "note": "0=product"
+ },
+ "{0} से {1} {2} का क्लेम। लिख दूं?": {
+  "en": "A claim on {0} for {2} {1}. Shall I write it?",
+  "note": "0=supplier, 1=product, 2=number"
+ },
+ "{0} को खराब माल {1} दिन के अंदर बताना है। लिख लूं?": {
+  "en": "{0} must be told about damaged goods within {1} days. Shall I write that down?",
+  "note": "0=supplier, 1=number"
+ },
+ "{0} यूपीआई, कुल {1} रुपये। क्या बैंक ऐप या साउंड बॉक्स पर आ गए?": {
+  "en": "{0} UPI payments, {1} rupees in all. Did they show in the bank app or on the sound box?",
+  "note": "0=number, 1=amount"
+ },
+ "{0}, {1} तक। लिख दूं?": {
+  "en": "{0}, good until {1}. Shall I write it?",
+  "note": "0=product, 1=date"
+ },
+ "{0} का ऑर्डर दे दिया। लिख दूं?": {
+  "en": "{0}'s order is handed over. Shall I write it?",
+  "note": "0=customer"
+ },
+ "{0} मांगा गया, नहीं मिला। हफ़्ते में {1} बार। लिख दूं?": {
+  "en": "{0} was asked for and not found, {1} times a week. Shall I write it?",
+  "note": "0=product, 1=number"
+ },
+ "अंदाज़ा है, तीस दिन में {0} रुपये की बिक्री होगी। उसमें {1} रुपये त्योहार की बढ़त है।": {
+  "en": "My estimate: sales of {0} rupees in thirty days. {1} rupees of that is the festival rise.",
+  "note": "amounts"
+ },
+ "अंदाज़ा है, तीस दिन में {0} रुपये की बिक्री होगी।": {
+  "en": "My estimate: sales of {0} rupees in thirty days.",
+  "note": "0=amount"
+ },
+ "सबसे पहले यह ख़त्म होंगे: {0}।": {
+  "en": "These will run out first: {0}.",
+  "note": "0=a list of goods"
+ },
+ "{0} {1} दिन में": {
+  "en": "{0} in {1} days",
+  "note": "0=product, 1=number"
+ },
+ "{0} आज": {
+  "en": "{0} today",
+  "note": "0=product"
+ },
+ "{0} यूपीआई बिक्री पक्की करनी है। बैंक ऐप में देखिए।": {
+  "en": "{0} UPI sales need checking. Look in the bank app.",
+  "note": "0=number"
+ },
+ "आज {0} चीज़ें गिन लीजिए। बोलिए, स्टॉक गिनवाओ।": {
+  "en": "Count {0} items today. Say: help me count the stock.",
+  "note": "0=number"
+ },
+ "आपकी बही में {0} रुपये की बिक्री लिखी है। यह क्रेडिट स्कोर नहीं है।": {
+  "en": "Your book has sales of {0} rupees. This is not a credit score.",
+  "note": "0=amount"
+ },
+ "तीस दिन में बिल मिलाने से {0} रुपये का फ़र्क पकड़ा गया।": {
+  "en": "In thirty days, checking the bills caught a difference of {0} rupees.",
+  "note": "0=amount"
+ },
+ "बिक्री {0} रुपये, पहले से {1} प्रतिशत {2}।": {
+  "en": "Sales {0} rupees, {1} percent {2} than before.",
+  "note": "0=amount, 1=number, 2=the word more or less"
+ },
+ "बिक्री {0} रुपये।": {
+  "en": "Sales {0} rupees.",
+  "note": "0=amount"
+ },
+ "सबसे ज़्यादा कमाई {0} से हुई, {1} रुपये।": {
+  "en": "{0} earned the most, {1} rupees.",
+  "note": "0=product, 1=amount"
+ },
+ "सबसे ज़्यादा बिक्री {0} से {1} बजे के बीच होती है।": {
+  "en": "Most sales happen between {0} and {1} o'clock.",
+  "note": "hours of the day"
+ },
+ "{0} से {1} बार माल कम आया।": {
+  "en": "Goods came short from {0}, {1} times.",
+  "note": "0=supplier, 1=number"
+ },
+ "ज़्यादा": {
+  "en": "more",
+  "note": "in: 10 percent more than before"
+ },
+ "कम": {
+  "en": "less",
+  "note": "in: 10 percent less than before"
+ },
+ "कैश": {
+  "en": "cash",
+  "note": "paid in cash"
+ },
+ "{0} रुपये {1}": {
+  "en": "{0} rupees a {1}",
+  "note": "0=amount, 1=unit such as kilo: the rate for one kilo"
+ },
+ "{0} रुपये": {
+  "en": "{0} rupees",
+  "note": "0=amount"
+ },
+ "{0} पर {1} मुफ़्त": {
+  "en": "{1} free with every {0}",
+  "note": "0=number, 1=number"
+ },
+ "{0} {1} मंगाए": {
+  "en": "{0} {1} ordered",
+  "note": "0=number, 1=unit such as kilo"
+ },
+ "{0} मंगाए": {
+  "en": "{0} ordered",
+  "note": "0=number"
+ },
+ "{0} की तारीख साफ़ नहीं दिखी। ख़ुद लिख दीजिए।": {
+  "en": "The date on {0} was not clear. Please enter it yourself.",
+  "note": "0=product"
+ },
+ "रुकिए। {0} की तारीख {1} को निकल चुकी है। {2} वापस कर दें?": {
+  "en": "Wait. The date on {0} passed on {1}. Hand back {2}?",
+  "note": "0=product, 1=date, 2=number"
+ },
+ "{0} {1} तक है, {2} दिन। इसकी बिक्री लिखी नहीं है, इसलिए आप देख लीजिए।": {
+  "en": "{0} is good until {1}, {2} days. Its sales are not in the book, so please judge for yourself.",
+  "note": "0=product, 1=date, 2=number"
+ },
+ "{0} {1} तक है। तब तक बिक जाएगा।": {
+  "en": "{0} is good until {1}. It should sell by then.",
+  "note": "0=product, 1=date"
+ },
+ "{0} पहले से रखे हैं और तब तक करीब {1} बिकेंगे।": {
+  "en": "{0} are already here, and about {1} may sell by then.",
+  "note": "numbers of packets"
+ },
+ "तब तक करीब {0} बिकेंगे।": {
+  "en": "About {0} may sell by then.",
+  "note": "0=number of packets"
+ },
+ "रुकिए। {0} {1} तक है। {2} नए में से {3} वापस कर दें?": {
+  "en": "Wait. {0} is good until {1}. {2} Hand back {3} of the new ones?",
+  "note": "0=product, 1=date, 2=a full sentence, 3=number"
+ },
+ "व्हाट्सएप खोल दिया। भेजना आपको है।": {
+  "en": "WhatsApp is open. You press send."
+ },
+ "ब्राउज़र ने रोक दिया। व्हाट्सएप वाला बटन एक बार दबाइए।": {
+  "en": "The browser stopped it. Press the WhatsApp button once."
+ },
+ "ठीक है, अब इसी भाषा में बात करते हैं।": {
+  "en": "All right, we will talk in this language now."
+ },
+ "यह भाषा लिखकर दिखाऊंगी। इसे अभी बोल नहीं सकती।": {
+  "en": "I will show this language in writing. I cannot speak it yet."
+ },
+ "कुल {0} रुपये।": {
+  "en": "{0} rupees in all.",
+  "note": "0=amount"
+ },
+ "{0} के खाते में {1}, {2} रुपये। लिख दूं?": {
+  "en": "On {0}'s account: {1}, {2} rupees. Shall I write it?",
+  "note": "0=customer, 1=a list of goods, 2=amount"
+ },
+ "{0}। कुल {1} रुपये। लिख दूं?": {
+  "en": "{0}. {1} rupees in all. Shall I write it?",
+  "note": "0=a list of goods, 1=amount"
+ },
+ "{0}। कुल {1} रुपये।": {
+  "en": "{0}. {1} rupees in all.",
+  "note": "0=a list of goods, 1=amount"
+ },
+ "शेल्फ पर {0}। लिख दूं?": {
+  "en": "On the shelf: {0}. Shall I write it?",
+  "note": "0=a list of goods"
+ },
+ "{0} {1} हैं। अंदाज़ा है, {2} दिन चलेंगे।": {
+  "en": "There are {1} {0}. They may last {2} days.",
+  "note": "0=product, 1=number, 2=number"
+ },
+ "{0} दो हफ़्ते से ज़्यादा चलेगा।": {
+  "en": "{0} will last more than two weeks.",
+  "note": "0=product"
+ },
+ "ठीक है, {0}।": {
+  "en": "All right, {0}.",
+  "note": "0=a list of goods with numbers"
+ },
+ "{0} से {1}।": {
+  "en": "From {0}: {1}.",
+  "note": "0=supplier, 1=a list of goods with numbers"
+ },
+ "{0} के कितने नोट?": {
+  "en": "How many {0} rupee notes?",
+  "note": "0=value of the note"
+ },
+ "{0} के {1}": {
+  "en": "{1} notes of {0}",
+  "note": "counting cash: 0=value of the note, 1=number"
+ },
+ "सिक्के {0}": {
+  "en": "coins {0}",
+  "note": "counting cash: 0=amount in coins"
+ },
+ "सुबह {0}": {
+  "en": "morning {0}",
+  "note": "counting cash: 0=amount that was in the cash box in the morning"
+ },
+ "{0} ने गिना, {1}।": {
+  "en": "{0} counted: {1}.",
+  "note": "0=helper's name, 1=a list of goods with numbers"
+ },
+ "{0}। अब बोलिए, क्या कहना है।": {
+  "en": "{0}. Now say what you want to tell them.",
+  "note": "0=person or supplier"
+ },
+ "ठीक है, अब सामान बोलिए।": {
+  "en": "All right, now say the goods."
+ },
+ "किसके खाते में? नाम बोलिए।": {
+  "en": "On whose account? Say the name."
+ },
+ "अभी किसी ग्राहक की बात नहीं आई।": {
+  "en": "No customer has sent anything yet."
+ },
+ "सिक्के कुल कितने रुपये के?": {
+  "en": "How many rupees in coins, in all?"
+ },
+ "सुबह गल्ले में कितना था?": {
+  "en": "How much was in the cash box in the morning?"
+ },
+ "पहले नोट गिनकर बोलिए। जैसे, पांच सौ के चार।": {
+  "en": "First count the notes and say them. For example, four notes of five hundred.",
+  "note": "write the numbers in words"
+ },
+ "ठीक है, फिर से गिनिए।": {
+  "en": "All right, count again."
+ },
+ "अभी कोई गिनती नहीं आई।": {
+  "en": "No count has come yet."
+ },
+ "ठीक है, लिख लिया।": {
+  "en": "All right, it is written."
+ },
+ "{0}, {1} वाली तारीख हटा दूं?": {
+  "en": "Shall I remove the date {1} for {0}?",
+  "note": "0=product, 1=date"
+ },
+ "{0} की तारीख बोलिए। जैसे, बारह मार्च।": {
+  "en": "Say the date for {0}. For example, twelve March.",
+  "note": "0=product; write the number in words"
+ },
+ "{0} के {1} पैकेट, {2}। लिख दूं?": {
+  "en": "{1} packets of {0}, {2}. Shall I write it?",
+  "note": "0=product, 1=number, 2=date"
+ },
+ "{0}, {1}। लिख दूं?": {
+  "en": "{0}, {1}. Shall I write it?",
+  "note": "0=product, 1=date"
+ },
+ "{0} का ऑर्डर, {1}।": {
+  "en": "{0}'s order: {1}.",
+  "note": "0=customer, 1=a list of goods"
+ },
+ "{0} का ऑर्डर हटा दूं?": {
+  "en": "Shall I remove {0}'s order?",
+  "note": "0=customer"
+ },
+ "{0} का ऑर्डर, {1} रुपये, {2}। लिख दूं?": {
+  "en": "{0}'s order, {1} rupees, {2}. Shall I write it?",
+  "note": "0=customer, 1=amount, 2=cash, UPI or credit"
+ },
+ "किस ग्राहक का ऑर्डर?": {
+  "en": "Which customer's order?"
+ },
+ "इस ऑर्डर के सामान का दाम नहीं पता।": {
+  "en": "The price of the goods in this order is not known."
+ },
+ "उधार": {
+  "en": "credit",
+  "note": "sold on credit, to be paid later"
+ },
+ "{0} बातें लिख लीं।": {
+  "en": "{0} things written down.",
+  "note": "0=number"
+ },
+ "{0}, खरीद {1}, बिक्री {2}।": {
+  "en": "{0}, bought at {1}, sold at {2}.",
+  "note": "0=product, 1=price, 2=price"
+ },
+ "लिख लिया।": {
+  "en": "It is written."
+ },
+ "जो बदलना हो, बोल दीजिए।": {
+  "en": "If you want to change something, just say it."
+ },
+ "ठीक है। अब {0} रुपये बनते हैं। लिख दूं?": {
+  "en": "All right. It comes to {0} rupees now. Shall I write it?",
+  "note": "0=amount"
+ },
+ "ठीक है, घटा दिया। अब {0} रुपये बनते हैं। लिख दूं?": {
+  "en": "All right, taken off. It comes to {0} rupees now. Shall I write it?",
+  "note": "0=amount"
+ },
+ "ठीक है, घटा दिया।": {
+  "en": "All right, taken off."
+ },
+ "अब बिल दिखाइए। बोलिए, फ़ोटो लो।": {
+  "en": "Now show the bill. Say: take photo."
+ },
+ "कैमरा खुला है। बिल सामने रखिए और बोलिए, फ़ोटो लो।": {
+  "en": "The camera is open. Hold the bill in front and say: take photo."
+ },
+ "{0} कितने वापस करने हैं?": {
+  "en": "How many {0} should go back?",
+  "note": "0=product"
+ },
+ "ठीक है। {0} {1} वापस।{2}": {
+  "en": "All right. {1} {0} go back.{2}",
+  "note": "0=product, 1=number, 2=empty or another sentence"
+ },
+ "अब {0} रुपये बनते हैं। लिख दूं?": {
+  "en": "It comes to {0} rupees now. Shall I write it?",
+  "note": "0=amount"
+ },
+ "यह कौन सा माल है?": {
+  "en": "Which item is this?"
+ },
+ "पैकेट की तारीख़ वाली तरफ़ दिखाइए और बोलिए, फ़ोटो लो।": {
+  "en": "Show the side with the date and say: take photo."
+ },
+ "ठीक है, रख लेते हैं।": {
+  "en": "All right, we keep them."
  }
 }

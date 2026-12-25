@@ -19,7 +19,7 @@ function templates(src) {
   }
   return out;
 }
-const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/shop/setup.ts", "src/lib/shop/insights.ts", "src/lib/shop/advice.ts", "src/lib/agent/contact.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/components/munshi/useMunshi.ts"];
+const lib = ["src/lib/speech/lines.ts", "src/lib/shop/ask.ts", "src/lib/shop/brief.ts", "src/lib/shop/feedback.ts", "src/lib/shop/report.ts", "src/lib/shop/setup.ts", "src/lib/shop/insights.ts", "src/lib/shop/advice.ts", "src/lib/agent/contact.ts", "src/lib/agent/jobs.ts", "src/lib/agent/guide.ts", "src/lib/agent/tools.ts", "src/lib/agent/run.ts", "src/lib/agent/doing.ts", "src/lib/agent/screens.ts", "src/lib/shop/deals.ts", "src/lib/shop/packet.ts", "src/components/munshi/useMunshi.ts", "src/components/munshi/useTile.ts", "src/components/munshi/Host.tsx", "src/components/munshi/Panels.tsx", "src/components/munshi/MorePanels.tsx", "src/components/setup/ShuruForm.tsx", "src/components/Dukaan.tsx", "src/components/Packet.tsx"];
 const speech = new Set(lib.flatMap((f) => { const s = readFileSync(f, "utf8"); return [...templates(s), ...[...s.matchAll(/(?:hi: |\? |: |\[|plain\()"([^"\n]*[\u0900-\u097F][^"\n]*)"/g)].map((m) => m[1].trim())]; }).filter((x) => x.length > 3));
 const ui = new Set();
 for (const f of walk("src/components")) {
@@ -34,18 +34,21 @@ for (const x of ["Saamaan mangao", "Baat batao", "Udhaar wapas aaya", "Supplier 
 const jobs = readFileSync("src/lib/agent/jobs.ts", "utf8");
 for (const m of jobs.matchAll(/(?:name: |about: |look\(|result: |: |\? )"([A-Z][A-Za-z,' ]+)"/g)) ui.add(m[1]);
 for (const m of readFileSync("src/components/munshi/Work.tsx", "utf8").matchAll(/const SAID[^\n]*/g)) for (const q of m[0].matchAll(/: "([^"]+)"/g)) ui.add(q[1]);
+for (const x of ["kilo", "litre", "bori", "box", "nibhaya", "theek karaya", "toota", "kharab", "wapas"]) ui.add(x);
 for (const x of ["Andaaza nahi hai", "7 din tak", "8 se 30 din", "30 din se purana", "7 din ki bikri ke baad andaaza aayega", "Safari mein Share dabaiye, phir Add to Home Screen.", "Chrome ya Edge ke menu mein Install chuniye. Mac ke Safari mein File, phir Add to Dock."]) ui.add(x);
 // The Aage page: its tabs, cards, number boxes, goods and flags.
 // Munshi on the phone: reasons, results, ways and the rules that hold a call back.
 for (const f of ["src/lib/agent/contact.ts", "src/components/munshi/Room.tsx"]) { const s = readFileSync(f, "utf8"); for (const m of s.matchAll(/const (?:KIND|RESULT|WAYS)\b[^\n]*|const hold = [^\n]*/g)) for (const q of m[0].matchAll(/"([A-Z][^"]{3,})"/g)) ui.add(q[1]); }
 for (const f of ["src/components/Aage.tsx", ...walk("src/components/ahead"), "src/lib/shop/events.ts"]) { const s = readFileSync(f, "utf8"); for (const m of s.matchAll(/(?:title|label)="([^"]+)"/g)) ui.add(m[1]); for (const m of s.matchAll(/^(?:export )?const (?:PARTS|KIND|KINDS|FLAG|TWO|CATEGORY|rows)\b[^\n]*|^  const rows[^\n]*/gm)) for (const q of m[0].matchAll(/: "([A-Z][^"]*)"|\["[a-z]+", "([^"]+)"\]|\["([A-Z][^"]+)", /g)) ui.add(q[1] ?? q[2] ?? q[3]); for (const m of s.matchAll(/setBad\([^)]*\)/g)) for (const q of m[0].matchAll(/"([^"]+)"/g)) ui.add(q[1]); }
-for (const x of ["real", "plan", "over", "ring", "yes", "left", "ravivar|itvaar|itwar|sunday|रविवार|इतवार|संडे", "WhatsApp", "likely", "take", "less", "asked", "free", "apple", " : "]) ui.delete(x);
+for (const x of ["real", "plan", "over", "ring", "yes", "left", "ravivar|itvaar|itwar|sunday|रविवार|इतवार|संडे", "WhatsApp", "likely", "take", "less", "asked", "free", "apple", "price", " : "]) ui.delete(x);
 for (const x of ["khata", "upi", "cash", "stock"]) ui.delete(x);
 
 const english = JSON.parse(readFileSync("scripts/english.json", "utf8"));
 for (const g of GUIDE) english[g.hi] ??= { en: g.en };
 ui.delete("done");
-const all = [...ui, ...speech, "नकद", "कल", "आज"].filter((x, i, a) => a.indexOf(x) === i);
+// The names of languages, as an owner may say them, are for hearing and not for reading out.
+const TONGUES = new Set([...readFileSync("src/lib/agent/screens.ts", "utf8").match(/const HINDI_LANG[^\n]*/)[0].matchAll(/": "([^"]+)"/g)].map((m) => m[1]));
+const all = [...ui, ...speech, "नकद", "कल", "आज", "कम", "कैश"].filter((x, i, a) => a.indexOf(x) === i && !x.includes("|") && !TONGUES.has(x));
 const missing = all.filter((k) => !english[k]);
 if (missing.length) console.log("No English meaning yet, left out:", JSON.stringify(missing, null, 0));
 if (process.argv.includes("--missing")) process.exit();
@@ -61,11 +64,13 @@ function good(key, to, script) {
   const words = to.replace(/\{\d\}|UPI|QR|WhatsApp|ElevenLabs|Munshi|Sarvam|AI|PIN/g, "");
   const letters = words.match(/\p{L}/gu) ?? [];
   if (letters.length && letters.filter((c) => new RegExp(`\\p{Script=${script}}`, "u").test(c)).length / letters.length < 0.85) return false;
-  // One letter of a third script inside a word is a slip the reader sees at once.
-  if (letters.some((c) => !new RegExp(`[\\p{Script=${script}}\\p{Script=Latin}\\p{Script=Common}\\p{Script=Inherited}]`, "u").test(c))) return false;
+  // One letter or vowel sign of a third script inside a word is a slip the reader sees at once.
+  if (new RegExp(`[^\\p{Script=${script}}\\p{Script=Latin}\\p{Script=Common}\\p{Script=Inherited}]`, "u").test(to)) return false;
   const figures = (s) => (s.replace(/\{\d\}/g, "").match(/\p{Nd}+/gu) ?? []).join();
   return figures(to) === figures(english[key].en);
 }
+/** Lines in one request, and languages worked on at the same time. */
+const PART = Number(process.env.PART ?? 85), SIDE = Number(process.env.SIDE ?? 3);
 const chunks = (a, n) => Array.from({ length: Math.ceil(a.length / n) }, (_, i) => a.slice(i * n, i * n + n));
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
@@ -73,8 +78,8 @@ async function ask(prompt, n, seed = 0) {
   for (let i = 0; i < 6; i++) {
     const model = MODELS[(i + seed) % MODELS.length];
     try {
-      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" }, signal: AbortSignal.timeout(50_000), body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: { type: "STRING" } } } }) });
-      if (r.ok) { const out = JSON.parse((await r.json()).candidates[0].content.parts.map((p) => p.text ?? "").join("")); if (out.length === n) return out; console.log(model, "wrong length"); } else console.log(model, r.status);
+      const r = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, { method: "POST", headers: { "x-goog-api-key": process.env.GEMINI_API_KEY, "Content-Type": "application/json" }, signal: AbortSignal.timeout(110_000), body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }], generationConfig: { responseMimeType: "application/json", responseSchema: { type: "ARRAY", items: { type: "OBJECT", properties: { n: { type: "INTEGER" }, to: { type: "STRING" } }, required: ["n", "to"] } } } }) });
+      if (r.ok) { const out = JSON.parse((await r.json()).candidates[0].content.parts.map((p) => p.text ?? "").join("")); const list = Array(n).fill(null); for (const x of out) if (x.n >= 1 && x.n <= n) list[x.n - 1] = x.to; if (list.filter(Boolean).length > n / 2) return list; console.log(model, "too few lines"); } else console.log(model, r.status);
     } catch (e) { console.log(model, e.name); }
     await wait(9000);
   }
@@ -87,12 +92,12 @@ async function build(l, seed) {
   const [name, script] = LANGS[l];
   const dict = read(l);
   const todo = keys.filter((k) => !dict[k]);
-  await Promise.all(chunks(todo, 85).map(async (part, c) => {
+  await Promise.all(chunks(todo, PART).map(async (part, c) => {
     const rows = part.map((k, i) => ({ n: i + 1, english: english[k].en, original: k, ...(english[k].note ? { blanks: english[k].note } : {}) }));
     const out = await ask(`You translate the screen labels and spoken lines of an app for owners of small Indian grocery shops into natural everyday ${name}, written in ${script.replace("_", " ")} script. Never write ${name} in any other script, and never just spell out the Hindi.
 "english" is the exact meaning. "original" is the Hindi or Latin-script Hindi wording, for tone. "blanks" says what goes into {0}, {1}. Keep every blank exactly once and put it where ${name} grammar needs it, so it reads well with any name or number. Do not swap who pays whom.
 Short items are button or heading labels: keep them short, with no full stop unless the english has one. "Munshi" is the assistant's name, a woman; spell it in ${script.replace("_", " ")}. Use familiar shop loanwords where people really say them. Write figures as 0-9. Add nothing.
-Return a JSON array of exactly ${part.length} strings, in order.\n${JSON.stringify(rows)}`, part.length, seed + c);
+Return a JSON array of exactly ${part.length} objects: "n" is the number of the row and "to" its translation.\n${JSON.stringify(rows)}`, part.length, seed + c);
     part.forEach((k, i) => { if (good(k, out[i], script)) dict[k] = out[i].trim(); });
   }));
   save(l, dict);
@@ -115,4 +120,4 @@ mkdirSync("public/lang", { recursive: true });
 writeFileSync(file("en-IN"), JSON.stringify(Object.fromEntries(keys.map((k) => [k, english[k].en])), null, 1));
 const only = process.argv.slice(2).filter((x) => x !== "--fill");
 const step = process.argv.includes("--fill") ? fill : build;
-for (const group of chunks(only.length ? only : Object.keys(LANGS), 3)) await Promise.all(group.map((l, i) => step(l, i)));
+for (const group of chunks(only.length ? only : Object.keys(LANGS), SIDE)) await Promise.all(group.map((l, i) => step(l, i)));
