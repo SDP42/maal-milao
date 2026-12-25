@@ -20,7 +20,7 @@ describe("opening a shop by talking", () => {
   });
   it("reads spoken money amounts", () => {
     const n = (t: string) => readNumber(t.split(" "), 0)?.value;
-    expect([n("teen hazaar paanch sau"), n("3 hazaar 500"), n("5 sau 50"), n("baavan"), n("bavan"), n("बासठ"), n("twenty five"), n("18 40"), n("bees paanch")]).toEqual([3500, 3500, 550, undefined, 52, 62, 25, 18, 20]);
+    expect([n("teen hazaar paanch sau"), n("3 hazaar 500"), n("5 sau 50"), n("sundar"), n("baavan"), n("bavan"), n("बासठ"), n("twenty five"), n("18 40"), n("bees paanch")]).toEqual([3500, 3500, 550, undefined, 52, 52, 62, 25, 18, 20]);
   });
   it("throws away a price nobody said", () => {
     const g = grounded({ items: [{ name: "Surf 1kg", buy: 120, sell: 145, pieces: null }, { name: "Rin 250g", buy: 10 }], money: [{ who: "Ramesh", side: "customer", amount: 999 }] }, "Surf ek kilo khareed 120");

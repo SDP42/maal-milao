@@ -27,6 +27,12 @@ describe("the word do", () => {
 });
 
 describe("numbers", () => {
+  it.each([["pachaas", 50], ["chalees", 40], ["unnees", 19], ["pachchees", 25], ["attharah", 18], ["baees", 22], ["dus", 10], ["paanch hajar", 5000], ["ek sau pachaas", 150]])("reads %s however it is spelled", (text, value) => {
+    expect(readNumber(text.split(" "), 0)?.value).toBe(value);
+  });
+  it("does not take everyday words for numbers", () => {
+    for (const word of ["sath", "dass", "tin", "tel", "batao", "barik", "satya", "chai", "bada", "terah tarikh".split(" ")[1]]) expect(readNumber([word], 0), word).toBeNull();
+  });
   it.each([["atharah", 18], ["अठारह", 18], ["dhai sau", 250], ["saade teen sau", 350], ["ek sau pachis", 125], ["do darjan", 24], ["dedh sau", 150], ["do hazaar paanch sau", 2500]])("reads %s", (text, value) => {
     expect(readNumber(text.split(" "), 0)?.value).toBe(value);
   });

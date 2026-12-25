@@ -2,8 +2,8 @@
 const WORDS: [number, string][] = [
   [0, "zero shunya शून्य"], [1, "ek one एक"], [2, "do two दो"], [3, "teen three तीन"], [4, "char chaar four चार"],
   [5, "paanch panch five पांच पाँच"], [6, "chhe che chhah six छह छः छे"], [7, "saat seven सात"], [8, "aath eight आठ"],
-  [9, "nau nine नौ"], [10, "das ten दस"], [11, "gyarah gyara eleven ग्यारह"], [12, "barah bara twelve बारह"],
-  [13, "terah tera thirteen तेरह"], [14, "chaudah chauda fourteen चौदह"], [15, "pandrah pandra fifteen पंद्रह पन्द्रह"],
+  [9, "nau nine नौ"], [10, "das dus ten दस"], [11, "gyarah gyara eleven ग्यारह"], [12, "barah bara twelve बारह"],
+  [13, "terah tera thirteen तेरह"], [14, "chaudah chauda fourteen चौदह"], [15, "pandrah pandra pandhrah pandhra pandarah fifteen पंद्रह पन्द्रह"],
   [16, "solah sola sixteen सोलह"], [17, "satrah satra seventeen सत्रह"], [18, "atharah athara eighteen अठारह"],
   [19, "unnis nineteen उन्नीस"], [20, "bees bis twenty बीस"], [21, "ikkis इक्कीस"], [22, "bais बाईस"], [23, "teis तेईस"],
   [24, "chaubis चौबीस"], [25, "pachis pachchis पच्चीस"], [26, "chhabbis chabbis छब्बीस"], [27, "sattais सत्ताईस"],
@@ -23,10 +23,18 @@ const WORDS: [number, string][] = [
 const SMALL = new Map<string, number>();
 for (const [value, names] of WORDS) for (const name of names.split(" ")) SMALL.set(name, value);
 
+/** One spelling for the many ways a Hindi number is typed: "pachaas" and "pachas", "unnees" and "unnis". */
+const plain = (word: string) => word.replace(/w/g, "v").replace(/chh/g, "ch").replace(/(ch)+/g, "ch").replace(/a+/g, "a").replace(/ee+|i+/g, "i").replace(/oo+|u+/g, "u").replace(/([a-z])\1+/g, "$1").replace(/ah$/, "a");
+/** Only from eleven up. The short words below that are too close to names and everyday talk. */
+const TYPED = new Map<string, number>();
+for (const [value, names] of WORDS) if (value > 10) TYPED.set(plain(names.split(" ")[0]), value);
+/** A number up to 99, however it is spelled. "Sath" is left out, because "ke sath" means with. */
+const small = (word: string | undefined): number | undefined => (word === undefined ? undefined : SMALL.get(word) ?? (/^[a-z]{4,}$/.test(word) && word !== "sath" ? TYPED.get(plain(word)) : undefined));
+
 /** "Twenty five" is one number in English. In Hindi "bees paanch" is two. */
 const ONES = new Set(["one", "two", "three", "four", "five", "six", "seven", "eight", "nine"]);
 const HUNDRED = new Set(["sau", "hundred", "सौ"]);
-const THOUSAND = new Set(["hazaar", "hazar", "thousand", "हजार", "हज़ार"]);
+const THOUSAND = new Set(["hazaar", "hazar", "hajaar", "hajar", "thousand", "हजार", "हज़ार"]);
 const FIXED = new Map<string, number>([
   ["dedh", 1.5], ["डेढ़", 1.5], ["dhai", 2.5], ["ढाई", 2.5], ["darjan", 12], ["dozen", 12], ["दर्जन", 12],
 ]);
@@ -61,8 +69,8 @@ export function readNumber(words: string[], start: number): NumberAt | null {
       else break;
     } else if (LEAN.has(word) && current === null && !lean) {
       lean = LEAN.get(word)!;
-    } else if (POINT.has(word) && current !== null && Number.isInteger(current) && (/^\d{1,3}$/.test(words[i + 1] ?? "") || SMALL.has(words[i + 1]))) {
-      current = Number(`${current}.${SMALL.get(words[++i]) ?? words[i]}`);
+    } else if (POINT.has(word) && current !== null && Number.isInteger(current) && (/^\d{1,3}$/.test(words[i + 1] ?? "") || small(words[i + 1]) !== undefined)) {
+      current = Number(`${current}.${small(words[++i]) ?? words[i]}`);
       i++;
       break;
     } else if (word === "darjan" || word === "dozen" || word === "दर्जन") {
@@ -71,11 +79,11 @@ export function readNumber(words: string[], start: number): NumberAt | null {
       break;
     } else if (FIXED.has(word) && current === null) {
       current = FIXED.get(word)!;
-    } else if (SMALL.has(word)) {
-      const small = SMALL.get(word)!;
-      if (current === null) current = small + lean;
-      else if (current >= 100 && current % 100 === 0) current += small;
-      else if (ONES.has(word) && current >= 20 && current % 10 === 0) current += small;
+    } else if (small(word) !== undefined) {
+      const n = small(word)!;
+      if (current === null) current = n + lean;
+      else if (current >= 100 && current % 100 === 0) current += n;
+      else if (ONES.has(word) && current >= 20 && current % 10 === 0) current += n;
       else break;
     } else if (HUNDRED.has(word)) {
       current = (current ?? 1 + lean) * 100;
