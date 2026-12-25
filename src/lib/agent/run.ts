@@ -29,6 +29,8 @@ export function isGrounded(line: Line, question: string, found: { facts: unknown
   return [...numbers(line.hi), ...numbers(line.show), ...Object.values(line.own ?? {}).flatMap(numbers)].every((n) => known.has(n));
 }
 
+/** A box or a weight is not a number of packets, so a sale said that way is asked about. */
+const COUNTED = new Set(["piece", "unknown"]);
 const SOLD = /(^|\s)(becha|beche|bechi|bech diya|bech diye|bika|bike|biki|sold|बेचा|बेचे|बेची|बेच दिया|बेच दिए|बिका|बिके|बिकी)(?=$|[\s,.।!])/i;
 const NOT_PLAIN = /\?|kitn|kaun|kya|kab|udhaar|udhar|khaate|khate|khata|credit|kal |yesterday|कितन|कौन|क्या|कब|उधार|खाते|खाता|कल |नहीं|nahi/i;
 /** A plain sale, such as "do Maggi becha cash", needs no model. Any doubt about an item or a number and it steps aside. */
@@ -38,7 +40,7 @@ export function plainSale(question: string, products: Shop["products"]): Call | 
   const given = /(?:^|[\s,])(\d{2,6})\s*(?:rupaye|rupay|rupees|rs|रुपये|रुपए|₹)?\s*(?:diye|diya|de diye|mile|दिए|दिये|दिया|मिले)(?=$|[\s,.।!])/i.exec(toLatinDigits(question));
   const goods = (given ? toLatinDigits(question).replace(given[0], " ") : question).replace(SOLD, " ").replace(/(^|\s)(maine|humne|abhi|aaj|cash|nakad|upi|online|scan|gpay|phonepe|mein|se|pe|par|मैंने|हमने|अभी|आज|कैश|नकद|यूपीआई|ऑनलाइन|स्कैन|में|से|पर)(?=$|[\s,.।!])/gi, " ").replace(/[.।!]+/g, " ").replace(/[\s,]+$/, "").trim();
   const lines = parseCount(goods);
-  if (!lines.length || lines.some((l) => l.quantity === null || l.unit === "case" || !Number.isInteger(l.quantity) || !matchProduct(l.spoken, products).product)) return null;
+  if (!lines.length || lines.some((l) => l.quantity === null || !COUNTED.has(l.unit) || !Number.isInteger(l.quantity) || !matchProduct(l.spoken, products).product)) return null;
   return Call.parse({ tool: "sell", pay, amount: given ? Number(given[1]) : null, lines: lines.map((l) => ({ item: matchProduct(l.spoken, products).product!.name, pieces: l.quantity! })) });
 }
 
@@ -58,7 +60,7 @@ export function counterSale(question: string, products: Shop["products"]): Call 
   const all: { item: string; pieces: number }[] = [];
   for (const l of lines) {
     const p = matchProduct(l.spoken, products).product;
-    if (!p?.price || l.quantity === null || l.unit === "case" || !Number.isInteger(l.quantity) || l.quantity < 1) return null;
+    if (!p?.price || l.quantity === null || !COUNTED.has(l.unit) || !Number.isInteger(l.quantity) || l.quantity < 1) return null;
     if (!l.spoken.split(" ").every((w) => w.length < 3 || matchProduct(w, products).product?.id === p.id || p.name.split(" ").some((x) => closeness(w, x) >= 0.75))) return null;
     all.push({ item: p.name, pieces: l.quantity });
   }
@@ -81,7 +83,7 @@ export function offlineCall(question: string): Call | null {
   const has = (...w: string[]) => w.some((x) => q.includes(x));
   const blank = { item: null, supplier: null, customer: null, query: null, period: null, amount: null, date: null, job: null, direction: null, pay: null, lines: [] };
   if (has("becha", "bech diya", "bika", "बेचा", "बिका") && /\d/.test(toLatinDigits(q))) {
-    const lines = parseCount(q.replace(/becha|bech diya|bika|diya|cash|upi|बेचा|बिका|दिया/g, " ")).filter((l) => l.quantity !== null && l.unit !== "case").map((l) => ({ item: l.spoken, pieces: l.quantity! }));
+    const lines = parseCount(q.replace(/becha|bech diya|bika|diya|cash|upi|बेचा|बिका|दिया/g, " ")).filter((l) => l.quantity !== null && COUNTED.has(l.unit)).map((l) => ({ item: l.spoken, pieces: l.quantity! }));
     return Call.parse({ ...blank, tool: "sell", lines, pay: has("upi") ? "upi" : "cash" });
   }
   if (has("bikri", "sale", "बिक्री")) return Call.parse({ ...blank, tool: "sales", period: has("hafte", "week", "हफ्ते") ? "week" : has("kal ", "कल") ? "yesterday" : "today" });

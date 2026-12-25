@@ -9,6 +9,7 @@ import { useRecorder } from "@/components/voice/useRecorder";
 import { useLang } from "@/lib/i18n/local";
 import { useWorld } from "@/components/world/store";
 import { parseCount } from "@/lib/engine/count";
+import { LABEL } from "@/lib/engine/loose";
 import { matchProduct, normalise } from "@/lib/engine/match";
 import type { CountLine } from "@/lib/engine/types";
 import { useGoods } from "@/components/app/useGoods";
@@ -58,7 +59,7 @@ export default function Gino({ code }: { code: string }) {
       <form className="type" onSubmit={(e) => { e.preventDefault(); if (typed.trim()) { hear(typed); setTyped(""); } }}><input value={typed} onChange={(e) => setTyped(e.target.value)} placeholder={`${t("Ya likhiye")}: Surf 18, Maggi 40`} aria-label="Type the count" /><button className="btn quiet">{t("Likho")}</button></form>
       {note && <p className="note" role="alert">{note}</p>}
       {lines.length > 0 && <>
-        <ul className="count-list">{lines.map((l, i) => <li key={idOf(l)}><span>{nameOf(l)}{l.unit === "case" && <small>box</small>}</span>
+        <ul className="count-list">{lines.map((l, i) => <li key={idOf(l)}><span>{nameOf(l)}{LABEL[l.unit] && <small>{t(LABEL[l.unit]!)}</small>}</span>
           <span className="step"><button type="button" aria-label={`One less ${nameOf(l)}`} onClick={() => setLines((x) => x.map((y, k) => (k === i ? { ...y, quantity: Math.max(0, (y.quantity ?? 0) - 1) } : y)))}>−</button><b>{l.quantity ?? "?"}</b><button type="button" aria-label={`One more ${nameOf(l)}`} onClick={() => setLines((x) => x.map((y, k) => (k === i ? { ...y, quantity: (y.quantity ?? 0) + 1 } : y)))}>+</button></span></li>)}</ul>
         <label className="field">{t("Aapka naam")}<input value={name} maxLength={40} autoComplete="off" onChange={(e) => setName(e.target.value)} /></label>
         <button type="button" className="btn main wide" disabled={busy || !name.trim()} onClick={send}>{t("Malik ko bhejo")}</button></>}

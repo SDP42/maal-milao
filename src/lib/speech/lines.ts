@@ -1,6 +1,8 @@
 import type { LangId } from "@/lib/i18n/langs";
 import { J, N, T } from "@/lib/i18n/say";
-import type { CheckResult, Finding, Product } from "@/lib/engine/types";
+import { isLoose } from "@/lib/engine/loose";
+import { matchProduct } from "@/lib/engine/match";
+import type { CheckResult, CountLine, Finding, Product } from "@/lib/engine/types";
 
 export type Persona = "busy" | "new" | "silent";
 
@@ -23,24 +25,40 @@ const spokenName = (item: string, products: Product[]) =>
   N(products.find((p) => p.name === item)?.aliases.find((a) => /[\u0900-\u097F]/.test(a)) ?? item, item);
 const short = (item: string) => item.replace(/\s+\d+\s?(kg|g|l|ml)$/i, "");
 const money = (n: number) => `₹${n.toLocaleString("en-IN")}`;
+/** Loose goods are spoken in kilos or litres, everything else as a plain count. */
+export const UNIT: Record<"kg" | "litre", [string, string]> = { kg: ["किलो", "kilo"], litre: ["लीटर", "litre"] };
+const unitOf = (f: Finding) => (f.evidence.unit === "kg" || f.evidence.unit === "litre" ? UNIT[f.evidence.unit] : null);
+
+/** Each number is said back, so a wrong one is heard at once. */
+export function saidBack(lines: CountLine[], products: Product[]): Line {
+  const all = lines.map((l) => {
+    const p = matchProduct(l.spoken, products).product;
+    const [hi, show] = [spokenName(p?.name ?? l.spoken, products), p?.name ?? l.spoken];
+    const u = isLoose(l.unit) ? UNIT[l.unit] : l.unit === "sack" ? ["बोरी", "bori"] : null;
+    return u ? { hi: T`${hi} ${l.quantity} ${u[0]}`, show: `${show} ${l.quantity} ${u[1]}` } : { hi: T`${hi} ${l.quantity}`, show: `${show} ${l.quantity}` };
+  });
+  return { hi: T`${J(all.map((x) => x.hi))}।`, show: `${all.map((x) => x.show).join(", ")}.` };
+}
 
 function one(f: Finding, products: Product[]): Line | null {
   const hi = spokenName(f.item, products);
   const name = short(f.item);
   const e = f.evidence;
+  const u = unitOf(f);
   switch (f.kind) {
     case "short": {
       const billed = Number(e.billed) + Number(e.free ?? 0);
+      if (u) return { hi: T`बिल में ${hi} ${billed} ${u[0]} है, आया ${e.counted} ${u[0]}।`, show: `Bill mein ${name} ${billed} ${u[1]} hai, aaya ${e.counted} ${u[1]}.` };
       return { hi: T`बिल में ${hi} ${billed} है, आपने ${e.counted} गिने।`, show: `Bill mein ${name} ${billed} hai, aapne ${e.counted} gine.` };
     }
-    case "extra": return { hi: T`${hi} ${e.more} ज़्यादा आए हैं।`, show: `${name} ${e.more} zyada aaye hain.` };
+    case "extra": return u ? { hi: T`${hi} ${e.more} ${u[0]} ज़्यादा आया है।`, show: `${name} ${e.more} ${u[1]} zyada aaya hai.` } : { hi: T`${hi} ${e.more} ज़्यादा आए हैं।`, show: `${name} ${e.more} zyada aaye hain.` };
     case "not_on_bill": return { hi: T`${hi} बिल में नहीं है।`, show: `${name} bill mein nahi hai.` };
     case "not_counted": return { hi: T`${hi} बिल में है, पर आपने गिना नहीं।`, show: `${name} bill mein hai, par aapne gina nahi.` };
     case "rate_up": return { hi: T`${hi} का रेट ${e.lastRate} से ${e.rate} हो गया।`, show: `${name} ka rate ${e.lastRate} se ${e.rate} ho gaya.` };
     case "line_sum": return { hi: T`${hi} का हिसाब ${e.worked} होना चाहिए, बिल में ${e.printed} है।`, show: `${name} ka hisaab ${e.worked} hona chahiye, bill mein ${e.printed} hai.` };
     case "bill_sum": return { hi: T`बिल का जोड़ ${e.worked} आता है, लिखा ${e.printed} है।`, show: `Bill ka jod ${e.worked} aata hai, likha ${e.printed} hai.` };
     case "ask_quantity": return { hi: T`${hi} कितने हैं?`, show: `${name} kitne hain?` };
-    case "ask_unit": return { hi: T`${hi} के एक डब्बे में कितने पीस हैं?`, show: `${name} ke ek dabbe mein kitne piece hain?` };
+    case "ask_unit": return u ? { hi: T`${hi} की एक बोरी में कितने ${u[0]} हैं?`, show: `${name} ki ek bori mein kitne ${u[1]} hain?` } : { hi: T`${hi} के एक डब्बे में कितने पीस हैं?`, show: `${name} ke ek dabbe mein kitne piece hain?` };
     case "ask_item": return { hi: T`${hi} कौन सा है?`, show: `${name} kaun sa hai?` };
     case "ask_rate": return { hi: T`${hi} का रेट साफ़ नहीं दिखा।`, show: `${name} ka rate saaf nahi dikha.` };
   }
@@ -73,6 +91,11 @@ export function politeLine(result: CheckResult, products: Product[]): Line | nul
     const n = missing.evidence.missing;
     const hi = spokenName(missing.item, products);
     const pay = result.payable;
+    const u = unitOf(missing);
+    if (u) return {
+      hi: T`भैया, ${hi} ${n} ${u[0]} कम है। बाकी दे दीजिए${pay !== null ? T`, या बिल ${pay} का कर दीजिए` : ""}।`,
+      show: `Bhaiya, ${short(missing.item)} ${n} ${u[1]} kam hai. Baaki de dijiye${pay !== null ? `, ya bill ${money(pay)} ka kar dijiye` : ""}.`,
+    };
     return {
       hi: T`भैया, ${hi} ${n} कम हैं। ${n} पैकेट दे दीजिए${pay !== null ? T`, या बिल ${pay} का कर दीजिए` : ""}।`,
       show: `Bhaiya, ${short(missing.item)} ${n} kam hain. ${n} packet de dijiye${pay !== null ? `, ya bill ${money(pay)} ka kar dijiye` : ""}.`,

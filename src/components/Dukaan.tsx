@@ -12,8 +12,9 @@ import Snap, { type SnapHandle } from "@/components/voice/Snap";
 import Orb, { type OrbState } from "@/components/voice/Orb";
 import { checkDelivery } from "@/lib/engine/check";
 import { parseCount } from "@/lib/engine/count";
+import { isGoods, isLoose, LABEL } from "@/lib/engine/loose";
 import { matchProduct, normalise } from "@/lib/engine/match";
-import type { Bill, BillLine, CountLine } from "@/lib/engine/types";
+import type { Bill, BillLine, CountLine, MatchedLine } from "@/lib/engine/types";
 import { useLang } from "@/lib/i18n/local";
 import { useWorld } from "@/components/world/store";
 import { addDelivery, alreadySaved, catalogue, getBook, getServerBook, makeDelivery, pastRates, subscribe } from "@/lib/shop/book";
@@ -24,10 +25,9 @@ import { SAMPLE_BILL, SAMPLE_COUNT } from "@/lib/shop/sample";
 import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 import { shrink } from "@/components/app/photo";
 import { makeSlip, packSlip } from "@/lib/shop/slip";
-import { politeLine, resultLine, type Line } from "@/lib/speech/lines";
+import { politeLine, resultLine, saidBack, type Line } from "@/lib/speech/lines";
 import { quickCall } from "@/lib/agent/run";
-import { hindiName } from "@/lib/agent/tools";
-import { J, T } from "@/lib/i18n/say";
+import { figures } from "@/lib/agent/said";
 
 const rupee = (n: number | null) => (n === null ? "?" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const COLOURS = ["#2d7a5f", "#7a4bb0", "#b4552b", "#3a6ea5"];
@@ -64,7 +64,7 @@ export default function Dukaan() {
   const say = useCallback((l: Line) => reply(l), [reply]);
 
   const ready = countDone && !!bill;
-  const result = useMemo(() => (ready ? checkDelivery(counts, bill!, products, pastRates(book)) : null), [ready, counts, bill, products, book]);
+  const result = useMemo(() => (ready ? checkDelivery(counts, bill!, products, pastRates(book), { sizes: packs }) : null), [ready, counts, bill, products, book, packs]);
   const line = useMemo(() => (result ? resultLine(result, products, persona) : null), [result, products, persona]);
   const polite = useMemo(() => (result ? politeLine(result, products) : null), [result, products]);
 
@@ -82,9 +82,10 @@ export default function Dukaan() {
   const repeat = saved === null && !!bill && alreadySaved(book, bill);
   const complaints = useMemo(() => (ready ? aboutBill(feedback, bill!, products) : []), [ready, feedback, bill, products]);
 
-  const announce = useCallback((nextCounts: CountLine[], nextBill: Bill) => {
-    say(resultLine(checkDelivery(nextCounts, nextBill, products, pastRates(getBook())), products, persona));
-  }, [persona, products, say]);
+  const announce = useCallback((nextCounts: CountLine[], nextBill: Bill, sizes = packs) => {
+    const list = products.map((p) => (p.id in sizes ? { ...p, packSize: sizes[p.id] } : p));
+    say(resultLine(checkDelivery(nextCounts, nextBill, list, pastRates(getBook()), { sizes }), list, persona));
+  }, [persona, products, packs, say]);
 
   const save = () => {
     if (!result || !bill || result.payable === null || repeat || saved !== null) return;
@@ -95,7 +96,7 @@ export default function Dukaan() {
 
   const hear = (text: string): boolean => {
     const fresh = parseCount(text);
-    const known = fresh.filter((l) => l.quantity !== null && matchProduct(l.spoken, products).product);
+    const known = fresh.filter((l) => (l.quantity !== null && matchProduct(l.spoken, products).product) || isGoods(l));
     if (!fresh.some((l) => l.quantity !== null)) return false;
     setHeard(text);
     setNote("");
@@ -110,7 +111,7 @@ export default function Dukaan() {
     setSaved(null);
     if (ready) announce(next, bill!);
     // Each number is said back, so a wrong one is heard at once.
-    else if (known.length) say({ hi: T`${J(known.map((l) => T`${hindiName(matchProduct(l.spoken, products).product!)} ${l.quantity}`))}।`, show: `${known.map((l) => `${matchProduct(l.spoken, products).product!.name} ${l.quantity}`).join(", ")}.` });
+    else if (known.length) say(saidBack(known, products));
     return true;
   };
 
@@ -151,6 +152,10 @@ export default function Dukaan() {
   const reset = () => { hush(); setCamera(false); setCounts([]); setCountDone(false); setBill(null); setPhoto(null); setProof(null); setHeard(""); setNote(""); setSaved(null); setFrom(null); setDates({}); setLots({}); setPacks({}); };
   useEffect(() => onRehearse(reset));
   const waiting = !counts.length && !countDone ? inbox.counts : [];
+  const askBox = result?.findings.filter((f) => f.kind === "ask_unit") ?? [];
+  // The field stays while a size is being typed, so "24" is not cut off at "2".
+  const sizeKey = (l: MatchedLine) => l.product?.id ?? l.item;
+  const sized = result?.lines.filter((l) => sizeKey(l) in packs || askBox.some((f) => f.item === l.item)) ?? [];
   /** The whole check by voice: count, done, camera, photo, yes. Anything else goes on to Munshi. */
   const onWords = (text: string, heard: string, called: boolean): boolean | "pass" => {
     const is = (r: RegExp) => r.test(text) || r.test(heard);
@@ -168,7 +173,10 @@ export default function Dukaan() {
     if (line && is(/farak|kya mila|result|फर्क|फ़र्क|क्या मिला/i) && text.split(/\s+/).length <= 6) { say(line); return true; }
     // "Do Maggi becha" or "5 Maggi kharab" is for the book, not this delivery.
     if (/bech|bik|sold|udhaa?r|kharab|toot|phat|daa?m|price|phone|call|बेच|बिक|उधार|खराब|ख़राब|टूट|दाम|फोन|फ़ोन|\?|kitn|kya|कितन|क्या/i.test(text)) return false;
-    const goodsSaid = parseCount(text).filter((l) => l.quantity !== null && matchProduct(l.spoken, products).product);
+    const goodsSaid = parseCount(text).filter((l) => (l.quantity !== null && matchProduct(l.spoken, products).product) || isGoods(l));
+    // "Ek bori mein kitne kilo?" is answered with a number alone.
+    const size = askBox[0] && !goodsSaid.some((l) => matchProduct(l.spoken, products).product) ? figures(text).at(-1) : undefined;
+    if (size) { const next = { ...packs, [askBox[0].productId ?? askBox[0].item]: size }; setHeard(text); setPacks(next); announce(counts, bill!, next); return true; }
     if (goodsSaid.length) return hear(text);
     // Talk in the shop is let pass. Only words meant for Munshi go further.
     return !called && !quickCall(text, shop) ? "pass" : false;
@@ -187,7 +195,8 @@ export default function Dukaan() {
       s[key] += amount;
       map.set(id, s);
     };
-    const pieces = (l: CountLine | BillLine, text: string) => (l.quantity ?? 0) * (l.unit === "case" ? matchProduct(text, products).product?.packSize ?? 1 : 1);
+    // A 50 kilo sack is drawn as a few packs, not fifty.
+    const pieces = (l: CountLine | BillLine, text: string) => (isLoose(l.unit) ? Math.max(1, Math.round((l.quantity ?? 0) / 5)) : (l.quantity ?? 0) * (l.unit === "case" ? matchProduct(text, products).product?.packSize ?? 1 : 1));
     counts.forEach((l) => add(l.spoken, "counted", pieces(l, l.spoken)));
     if (ready) bill!.lines.forEach((l) => add(l.text, "billed", pieces(l, l.text) + (l.free ?? 0)));
     return [...map.values()].slice(0, 6);
@@ -198,7 +207,6 @@ export default function Dukaan() {
   const slipLink = result && bill && result.payable !== null && result.findings.length && inbox.slipCode ? `/parchi/${inbox.slipCode}#${packSlip(makeSlip(bill, result, polite))}` : null;
 
   const orb: OrbState = busy || m.mode === "thinking" ? "thinking" : m.mode === "speaking" ? "speaking" : m.on ? "listening" : "idle";
-  const askBox = result?.findings.filter((f) => f.kind === "ask_unit" && f.productId) ?? [];
   const step = saved !== null ? 4 : ready ? 3 : countDone ? 2 : 1;
 
   const over = (
@@ -230,7 +238,7 @@ export default function Dukaan() {
       {counts.length > 0 && !ready && (
         <section className="block"><h2>{t("Aapki ginti")}</h2>
           <ul className="count-list">{counts.map((l, i) => { const p = matchProduct(l.spoken, products).product; return (
-            <li key={`${l.spoken}${i}`}><span>{p?.name ?? l.spoken}{l.unit === "case" && <small>box</small>}</span><NumberBox value={l.quantity} label={`Count of ${p?.name ?? l.spoken}`} onChange={(n) => setCount(i, n)} /><button type="button" className="x" aria-label={`Remove ${l.spoken}`} onClick={() => setCounts((c) => c.filter((_, k) => k !== i))}>×</button></li>
+            <li key={`${l.spoken}${i}`}><span>{p?.name ?? l.spoken}{LABEL[l.unit] && <small>{t(LABEL[l.unit]!)}</small>}</span><NumberBox value={l.quantity} label={`Count of ${p?.name ?? l.spoken}`} onChange={(n) => setCount(i, n)} /><button type="button" className="x" aria-label={`Remove ${l.spoken}`} onClick={() => setCounts((c) => c.filter((_, k) => k !== i))}>×</button></li>
           ); })}</ul>
           {!countDone ? <button type="button" className="btn main wide" onClick={finishCount}>{t("Ginti poori")}</button> : <button type="button" className="btn quiet" onClick={() => setCountDone(false)}>{t("Aur ginna hai")}</button>}
         </section>
@@ -251,14 +259,14 @@ export default function Dukaan() {
               const at = bill.lines.findIndex((b) => (l.product ? matchProduct(b.text, products).product?.id === l.product.id : b.text === l.item));
               const ci = counts.findIndex((c) => (l.product ? matchProduct(c.spoken, products).product?.id === l.product.id : c.spoken === l.item));
               return (
-                <tr key={l.item} data-state={l.state}><th scope="row">{l.item}</th>
-                  <td><NumberBox label={`Count of ${l.item}`} value={ci >= 0 ? counts[ci].quantity : null} onChange={(n) => (ci >= 0 ? setCount(ci, n) : setCounts((c) => [...c, { spoken: l.item, quantity: n, unit: "piece" }]))} /></td>
+                <tr key={l.item} data-state={l.state}><th scope="row">{l.item}{l.unit !== "piece" && <small>{t(LABEL[l.unit]!)}</small>}</th>
+                  <td><NumberBox label={`Count of ${l.item}`} value={ci >= 0 ? counts[ci].quantity : null} onChange={(n) => (ci >= 0 ? setCount(ci, n) : setCounts((c) => [...c, { spoken: l.item, quantity: n, unit: l.unit }]))} /></td>
                   <td>{at >= 0 ? <NumberBox label={`Billed quantity of ${l.item}`} value={bill.lines[at].quantity} onChange={(n) => setLine(at, { quantity: n })} /> : "–"}</td>
                   <td>{at >= 0 ? <NumberBox label={`Rate of ${l.item}`} value={bill.lines[at].rate} onChange={(n) => setLine(at, { rate: n })} /> : "–"}{l.lastRate && l.rate !== null && l.lastRate.rate !== l.rate && <small>pehle ₹{l.lastRate.rate}</small>}</td></tr>
               );
             })}
           </tbody></table>
-          {askBox.map((f) => <label key={f.productId} className="field inline">{f.item}: {t("Ek dabbe mein kitne?")}<NumberBox label={`Pieces in one box of ${f.item}`} value={products.find((p) => p.id === f.productId)?.packSize ?? null} onChange={(n) => setPacks((all) => ({ ...all, [f.productId!]: n || undefined }))} /></label>)}
+          {sized.map((l) => <label key={l.item} className="field inline">{l.item}: {t(l.unit === "piece" ? "Ek dabbe mein kitne?" : "Ek bori mein kitne kilo?")}<NumberBox label={`Size of one pack of ${l.item}`} value={packs[sizeKey(l)] ?? l.product?.packSize ?? null} onChange={(n) => setPacks((all) => ({ ...all, [sizeKey(l)]: n || undefined }))} /></label>)}
           <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rupee(result.billTotal)}</dd></div><div className="big"><dt>{t("Jo maal aaya")}</dt><dd key={result.payable}>{rupee(result.payable)}</dd></div></dl>
           {eaten.map((m) => <p key={m.productId} className="note">{m.item}: {t("rate badha, munafa ghata")} {rupee(m.lost)}. {t("Ab ek par bachega")} {rupee(m.margin)}.</p>)}
           {result.payable === null && <p className="note">{t("Pehle upar ka sawaal poora kijiye. Tab tak rakam nahi bataungi.")}</p>}

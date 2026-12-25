@@ -57,7 +57,7 @@ const bare = (text: string) => { let t = text; for (let i = 0; i < 3; i++) t = t
 
 /** Items with a number, "do Maggi aur ek Surf". Boxes are left out, because a box is not one piece. */
 export function piecesIn(text: string, products: Product[]): { p: Product; n: number }[] {
-  return parseCount(bare(text)).flatMap((l) => { const p = l.quantity !== null && l.unit !== "case" && Number.isInteger(l.quantity) ? matchProduct(l.spoken, products).product : null; return p ? [{ p, n: l.quantity! }] : []; });
+  return parseCount(bare(text)).flatMap((l) => { const p = l.quantity !== null && (l.unit === "piece" || l.unit === "unknown") && Number.isInteger(l.quantity) ? matchProduct(l.spoken, products).product : null; return p ? [{ p, n: l.quantity! }] : []; });
 }
 export const itemIn = (text: string, products: Product[]): Product | null => text.split(/[\s,?।.!]+/).filter((w) => w.length > 2).map((w) => matchProduct(w, products).product).find(Boolean) ?? null;
 /** "Suresh ke naam" also works for someone who is not in the khata yet. */

@@ -2,6 +2,7 @@ import { z } from "zod";
 import { askJson } from "@/lib/server/gemini";
 import { fail, tooMany } from "@/lib/server/limit";
 
+const UNITS = ["piece", "case", "sack", "kg", "quintal", "litre", "unknown"] as const;
 const number = z.number().finite().nonnegative().nullable();
 const BillSchema = z.object({
   is_bill: z.boolean(),
@@ -11,7 +12,7 @@ const BillSchema = z.object({
   total: number,
   creditDays: z.number().int().min(0).max(365).nullable(),
   lines: z.array(z.object({
-    text: z.string().min(1), quantity: number, unit: z.enum(["piece", "case", "unknown"]), rate: number, amount: number, free: number,
+    text: z.string().min(1), quantity: number, unit: z.enum(UNITS), rate: number, amount: number, free: number,
   })).max(60),
 });
 
@@ -27,7 +28,7 @@ const schema = {
       items: {
         type: "OBJECT",
         required: ["text", "quantity", "unit", "rate", "amount", "free"],
-        properties: { text: { type: "STRING" }, quantity: num, unit: { type: "STRING", enum: ["piece", "case", "unknown"] }, rate: num, amount: num, free: num },
+        properties: { text: { type: "STRING" }, quantity: num, unit: { type: "STRING", enum: [...UNITS] }, rate: num, amount: num, free: num },
       },
     },
   },
@@ -37,7 +38,7 @@ const PROMPT = `Copy this Indian supplier's bill into the given format.
 Copy only what is printed. Never work out, correct or guess a value.
 If a value is missing, cut off or hard to read, use null.
 text: the item name exactly as printed. quantity: the printed quantity.
-unit: "case" for box, case or carton. "piece" for piece, packet or no unit. "unknown" if unclear.
+unit: "case" for box, case or carton. "sack" for bag, bori or katta. "kg", "quintal" or "litre" only when the quantity itself is a weight or volume of loose goods, such as 50 KG of sugar. A size inside the item name, such as SURF 1KG, is not the unit. "piece" for piece, packet or no unit. "unknown" if unclear.
 rate: price for one unit. amount: the printed line amount. free: free pieces promised on that line, such as 1 for "10+1", otherwise null.
 date: YYYY-MM-DD. total: the final amount to pay. creditDays: days of credit, only if printed.
 If the picture is not a bill, set is_bill to false and lines to an empty list.
@@ -56,5 +57,7 @@ export async function POST(request: Request) {
   if (!read) return fail("Bill saaf nahi padha gaya. Phir se photo lijiye.", 502);
   const { is_bill, ...bill } = read.value;
   if (!is_bill || !bill.lines.length) return fail("Yeh bill nahi lag raha. Poora bill dikhaiye.", 422);
-  return Response.json({ bill, model: read.model, ms: read.ms });
+  // One quintal is 100 kilos. The sum is done here, not by the model.
+  const lines = bill.lines.map((l) => (l.unit === "quintal" ? { ...l, unit: "kg", quantity: l.quantity === null ? null : l.quantity * 100, rate: l.rate === null ? null : l.rate / 100 } : l));
+  return Response.json({ bill: { ...bill, lines }, model: read.model, ms: read.ms });
 }

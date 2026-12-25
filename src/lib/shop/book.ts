@@ -1,12 +1,12 @@
 import { normalise } from "@/lib/engine/match";
-import type { Bill, CheckResult, FindingKind, PastRate, Product } from "@/lib/engine/types";
+import type { Bill, CheckResult, FindingKind, Measure, PastRate, Product } from "@/lib/engine/types";
 import type { Claim, Gap, Pack, Paper } from "./care";
 import type { Plan } from "./events";
 import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 import { PAST_BILLS, PAST_PAID, pastSales } from "./history";
 import { PRODUCTS } from "./sample";
 
-export interface Item { productId: string | null; item: string; pieces: number; rate: number | null }
+export interface Item { productId: string | null; item: string; pieces: number; rate: number | null; /** Left out for pieces. */ unit?: Measure }
 export interface Issue { kind: FindingKind; item: string; rupees: number | null; missing: number | null }
 export interface Delivery {
   id: string;
@@ -111,7 +111,7 @@ export function dues(book: Book): Due[] {
 
 export function pastRates(book: Book): PastRate[] {
   return book.deliveries.flatMap((d) => d.items.filter((i) => i.productId && i.rate !== null).map((i) => ({
-    productId: i.productId!, supplier: d.supplier, rate: i.rate!, date: d.billDate ?? d.at.slice(0, 10), billNumber: d.billNumber ?? "", ...(d.supplier === TOLD ? { told: true } : {}),
+    productId: i.productId!, supplier: d.supplier, rate: i.rate!, date: d.billDate ?? d.at.slice(0, 10), billNumber: d.billNumber ?? "", ...(d.supplier === TOLD ? { told: true } : {}), ...(i.unit ? { unit: i.unit } : {}),
   })));
 }
 
@@ -142,7 +142,7 @@ export function makeDelivery(bill: Bill, result: CheckResult, photo: string | nu
   return {
     id: crypto.randomUUID(), at: now.toISOString(), supplier: bill.supplier ?? "Supplier", billNumber: bill.number, billDate: bill.date,
     billTotal: bill.total, agreed: result.payable ?? 0, due, photo,
-    items: result.lines.filter((l) => l.counted !== null).map((l) => ({ productId: l.product?.id ?? null, item: l.item, pieces: l.counted!, rate: l.rate })),
+    items: result.lines.filter((l) => l.counted !== null).map((l) => ({ productId: l.product?.id ?? null, item: l.item, pieces: l.counted!, rate: l.rate, ...(l.unit === "piece" ? {} : { unit: l.unit }) })),
     issues: result.findings.map((f) => ({ kind: f.kind, item: f.item, rupees: f.rupees, missing: f.kind === "short" ? Number(f.evidence.missing) : null })),
   };
 }
