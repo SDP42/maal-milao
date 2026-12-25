@@ -219,7 +219,7 @@ flowchart LR
 | Speaking | Sarvam, the phone's own voice, or Gemini. An ElevenLabs agent is optional |
 | Forecast | Four small models in our own code, retrained on the phone |
 | Data | The shop's book stays in the browser. Shared messages and guide search use Supabase Postgres with pgvector |
-| Checks | zod on every request, request limits, 662 Vitest tests |
+| Checks | zod on every request, request limits, 663 Vitest tests |
 | Hosting | Vercel, Mumbai region |
 
 ## How each part works
@@ -262,7 +262,7 @@ The training code is in [`training`](training/README.md), and the full story is 
 | Guide search | 29 of 30 | Questions we wrote |
 | Bill reading | 3 of 3 lines | One clean sample bill |
 | Packet reading | Name, weight, MRP and dates right | One sample packet we drew ourselves |
-| Automatic tests | 662 pass | Sums, matching, promises, claims, dues, stock, languages |
+| Automatic tests | 663 pass | Sums, matching, promises, claims, dues, stock, languages |
 
 How each was measured, and how far to trust it, is in [ACCURACY.md](docs/ACCURACY.md).
 

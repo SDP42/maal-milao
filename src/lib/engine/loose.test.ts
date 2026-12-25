@@ -59,6 +59,10 @@ describe("goods by weight at the door", () => {
     expect(r.payable).toBe(2016);
     expect(r.lines[0]).toMatchObject({ counted: 48, billed: 50, unit: "kg", rate: 42 });
   });
+  it("remembers what the owner called it, so the count shows beside the bill's name", () => {
+    expect(check("Cheeni 48 kilo", bill(line("SUGAR M-30 LOOSE", 50, "kg", 42))).lines[0]).toMatchObject({ item: "SUGAR M-30 LOOSE", said: "cheeni", counted: 48 });
+    expect(check("SUGAR 48 kilo", bill(line("CHEENI", 50, "kg", 42))).lines[0].said).toBe("sugar");
+  });
   it("speaks in kilos, not packets", () => {
     const r = check("Cheeni 48.5 kilo", bill(line("SUGAR", 50, "kg", 42)));
     expect(resultLine(r, [], "busy").show).toBe("Rukiye. Bill mein SUGAR 50 kilo hai, aaya 48.5 kilo.");

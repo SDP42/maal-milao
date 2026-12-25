@@ -4,7 +4,7 @@ What we checked, how, and what we have not checked. Last run: 25 December 2026, 
 
 ## Automatic tests
 
-`npm test` runs 662 tests in 32 files. All pass. They need no keys and call no AI.
+`npm test` runs 663 tests in 32 files. All pass. They need no keys and call no AI.
 
 | Area | What must hold |
 |---|---|

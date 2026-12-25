@@ -230,7 +230,7 @@ Sarvam credits, a voice test by a real person, native-speaker check, tests on re
 
 **Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. The tiles and automatic sales were tried in the browser with typed words only. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
 
-**Automatic tests:** 662 pass (`npm test`). They cover counts, weights, matching, promises, packet dates, claims, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 663 pass (`npm test`). They cover counts, weights, matching, promises, packet dates, claims, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 

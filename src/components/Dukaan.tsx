@@ -375,7 +375,7 @@ export default function Dukaan() {
           <table className="match"><thead><tr><th>{t("Maal")}</th><th>{t("Gina")}</th><th>{t("Bill")}</th><th>{t("Rate")}</th></tr></thead><tbody>
             {result.lines.map((l) => {
               const at = bill.lines.findIndex((b) => (l.product ? matchProduct(b.text, products).product?.id === l.product.id : b.text === l.item));
-              const ci = counts.findIndex((c) => (l.product ? matchProduct(c.spoken, products).product?.id === l.product.id : c.spoken === l.item));
+              const ci = counts.findIndex((c) => (l.product ? matchProduct(c.spoken, products).product?.id === l.product.id : c.spoken === (l.said ?? l.item)));
               return (
                 <tr key={l.item} data-state={l.state}><th scope="row">{l.item}{l.unit !== "piece" && <small>{t(LABEL[l.unit]!)}</small>}</th>
                   <td><NumberBox label={`Count of ${l.item}`} value={ci >= 0 ? counts[ci].quantity : null} onChange={(n) => (ci >= 0 ? setCount(ci, n) : setCounts((c) => [...c, { spoken: l.item, quantity: n, unit: l.unit }]))} />{!!l.back && <button type="button" className="link small" aria-label={`${l.item}: ${t("Rehne do")}`} onClick={() => giveBack(l.item, 0, null, true)}>{l.back} {t("wapas")} ×</button>}</td>

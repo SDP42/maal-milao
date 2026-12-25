@@ -219,7 +219,7 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
         add("line_sum", rupees(paise(line.amount) - own), { printed: line.amount, worked: rupees(own) });
       }
     }
-    lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, agreed: wanted, ...(returned ? { back: returned } : {}), state });
+    lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, agreed: wanted, ...(!product && said.length && bills.length && said[0].spoken !== item ? { said: said[0].spoken } : {}), ...(returned ? { back: returned } : {}), state });
   }
 
   for (const o of owed) {

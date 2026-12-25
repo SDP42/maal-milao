@@ -115,6 +115,8 @@ export interface MatchedLine {
   lastRate: PastRate | null;
   /** The rate the supplier agreed to, when one was written down. */
   agreed: number | null;
+  /** What the owner called it, when the bill has another name: "cheeni" for SUGAR M-30. */
+  said?: string;
   /** Pieces that came and are handed back before paying. */
   back?: number;
   state: "ok" | "short" | "extra" | "ask" | "rate_up";
