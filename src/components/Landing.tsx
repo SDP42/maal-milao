@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import OneSentence from "@/components/OneSentence";
@@ -15,6 +16,10 @@ import { makeSlip, packSlip } from "@/lib/shop/slip";
 import { politeLine, resultLine } from "@/lib/speech/lines";
 
 const ITEMS = SAMPLE_BILL.lines.map((l, i) => ({ ...PRODUCTS[i], billed: l.quantity ?? 0 }));
+const PAPERS = [
+  { file: "Maal-Milao-Project-Report.pdf", cover: "project.webp", pages: 23, name: "Project report", about: "The problem, the answer, every feature, the scores, the cost, and our sources." },
+  { file: "Maal-Milao-Technical-Documentation.pdf", cover: "technical.webp", pages: 12, name: "Technical documentation", about: "The matching engine, our own hearing model, the assistant, the data and security." },
+];
 const COUNTED = [18, 40, 24];
 const rs = (n: number) => `₹${n.toLocaleString("en-IN")}`;
 
@@ -129,6 +134,13 @@ export default function Landing() {
             <div className="acts"><Link transitionTypes={OPEN} className="btn quiet small" href="/aaj">Talk to Munshi</Link><Link transitionTypes={OPEN} className="btn quiet small" href="/aage">See what is ahead</Link><Link transitionTypes={OPEN} className="btn quiet small" href="/dashboard">Open the dashboard</Link></div>
           </details>
           <p className="limit">It can mishear in a noisy lane. So a delivery is saved only after the owner says “haan”, every number can be corrected, and a sale it heard wrong goes away with “wapas lo”.</p>
+          <div className="papers" id="reports">
+            <div><h2>Read how it was made.</h2><p>Two documents, for anyone who wants more than the demo. Both say what has not been tested yet.</p></div>
+            {PAPERS.map((p) => <a key={p.file} className="paper" href={`/reports/${p.file}`} target="_blank" rel="noopener">
+              <Image src={`/reports/${p.cover}`} alt="" width={496} height={702} unoptimized />
+              <span><b>{p.name}</b><span>{p.about}</span><em>Open the PDF, {p.pages} pages</em></span>
+            </a>)}
+          </div>
         </div>
       </section>
 

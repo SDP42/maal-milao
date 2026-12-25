@@ -372,3 +372,10 @@ body[data-tale] { --foot: 8.6rem; } body[data-tale] .dock:not([data-inside]) { b
   .tale-shutter { padding-bottom: 14rem; } .tale-board { top: auto; bottom: 14rem; right: 1rem; transform: none; animation: lift .7s var(--ease) both; padding: 1.1rem 1.2rem; } .tale-board table { font-size: 1.1rem; } .tale-board li { font-size: 1rem; } .tale-two { gap: 1rem; } .tale-end { bottom: 15rem; right: 1.1rem; } .tale-menu::before { background: rgb(13 20 17 / .8); }
 }
 @media (prefers-reduced-motion: reduce) { .tale-shutter, .tale-board, .tale-end, .tale-hand { animation: none; transition: none; } }
+
+/* The two reports on the first page. */
+.papers { display: grid; gap: clamp(1.4rem, 3vw, 2.4rem); margin-top: clamp(3.5rem, 9vh, 6rem); border-top: 2px solid var(--ink); padding-top: 2rem; } .solid .papers h2 { font-size: clamp(2rem, 3.6vw, 3.2rem); } .papers > div p { max-width: 26rem; margin-top: .8rem; }
+.paper { display: grid; grid-template-columns: 9rem 1fr; gap: 1.2rem; align-items: center; } .paper img { width: 100%; height: auto; border-radius: 6px; box-shadow: 0 2px 5px rgb(8 14 12 / .3), 0 14px 30px rgb(8 14 12 / .22); transition: transform .3s var(--ease); } .paper:hover img, .paper:focus-visible img { transform: translateY(-6px) rotate(-1deg); }
+.paper > span > * { display: block; } .paper b { font-size: 1.5rem; line-height: 1.2; } .paper > span > span { margin: .4rem 0 .7rem; line-height: 1.4; } .paper em { font-style: normal; font-weight: 650; color: var(--green); text-decoration: underline; text-underline-offset: .2em; }
+@media (min-width: 60rem) { .papers { grid-template-columns: 1fr 1.25fr 1.25fr; align-items: center; } }
+@media (prefers-reduced-motion: reduce) { .paper img { transition: none; } .paper:hover img, .paper:focus-visible img { transform: none; } }
