@@ -5,7 +5,7 @@ export const metadata: Metadata = { title: "Privacy | Maal Milao" };
 
 const ROWS: [string, string, string][] = [
   ["आपकी आवाज़", "Your voice", "Sent to Sarvam or Google to become words, unless your phone hears it by itself. We do not save it."],
-  ["बिल की फ़ोटो", "Bill photo", "Sent to Google to be read. Our server does not save it. A small copy stays on your phone as proof."],
+  ["बिल या पैकेट की फ़ोटो", "Bill or packet photo", "Sent to Google to be read. Our server does not save it. A small copy stays on your phone as proof."],
   ["मुंशी से सवाल", "Questions to Munshi", "Words your phone cannot answer go to Google, with only the figures needed."],
   ["मुंशी की आवाज़", "Munshi's voice", "Your phone reads replies aloud. If it has no voice for your language, the reply's words go to Sarvam or Google to be spoken. They can include a customer's name and dues."],
   ["दुकान का खाता", "The shop's book", "Stays on your phone, with customer names and credit. We cannot see it."],

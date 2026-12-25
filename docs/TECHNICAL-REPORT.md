@@ -8,7 +8,8 @@ How Maal Milao is built, and why. Scores are in [ACCURACY.md](ACCURACY.md).
 flowchart LR
   A[Owner counts aloud] --> B[Speech to words]
   C[Photo of the bill] --> D[Bill to lines]
-  B --> E[Our own code compares count, bill and last rate]
+  P[Photo of one packet] --> E
+  B --> E[Our own code compares count, bill, last rate, promise and old dues]
   D --> E
   E --> F[Speaks and shows what does not match]
   F --> G{Owner says haan}
@@ -72,6 +73,7 @@ flowchart TB
 | `/api/listen` | Speech to words | 40 |
 | `/api/speak` | Words to speech | 30 |
 | `/api/bill` | Bill photo to lines | 8 |
+| `/api/packet` | Packet photo to what is printed on it | 8 |
 | `/api/agent` | Chooses lookups | 40 |
 | `/api/setup` | Reads shop items from a long sentence | 30 |
 | `/api/reply` | Reads a supplier's reply | 30 |
@@ -83,9 +85,9 @@ Every request is checked for shape and size before it is used. The limits live i
 
 ## 5. Where data lives
 
-- **On the phone:** the book, prices, bills, credit and settings.
-- **In Supabase:** customer comments, customer orders, helper counts and supplier answers, under a code made from the shop's private key. Also the 32 guide entries.
-- **Nowhere:** our server does not save audio or bill photos. Google and Sarvam handle them under their own terms.
+- **On the phone:** the book, prices, bills, credit, promises, claims with their photos, a half-done delivery and settings.
+- **In Supabase:** customer comments, customer orders, helper counts and supplier answers, under a code made from the shop's private key. Also the 38 guide entries.
+- **Nowhere:** our server does not save audio, bill photos or packet photos. Google and Sarvam handle them under their own terms.
 
 ## 6. When something fails
 

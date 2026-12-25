@@ -1,6 +1,6 @@
 # Accuracy
 
-What we scored, on what, and how far to trust it. All figures are from 24 December 2026. **No test used a real shop or a real person speaking shop Hindi.**
+What we scored, on what, and how far to trust it. Figures are from 24 and 25 December 2026. **No test used a real shop or a real person speaking shop Hindi.**
 
 ## In one table
 
@@ -13,7 +13,9 @@ What we scored, on what, and how far to trust it. All figures are from 24 Decemb
 | Choosing the right lookup (Gemini) | 38 of 44 | Questions we wrote | Partly. We wrote the instructions too |
 | Question classifier on the phone | 17 of 38 answered by itself, none wrong. The rest are passed on | Unseen questions we wrote | Partly |
 | Guide search | Right entry first 29 of 30 times | Unseen questions we wrote | Partly |
-| Bill reading | 3 of 3 lines and the total | One clean printed sample | No. One bill proves little |
+| Bill reading | 3 of 3 lines and the total | One clean printed sample, and the same picture tilted, blurred, creased and darkened on the computer | No. One bill proves little |
+| Packet reading | Name, weight, MRP and dates right, once | One packet we drew ourselves | No |
+| A packet's last day, from the print | Not a model | Tests for each common way of printing a date | Yes, for the ways we thought of |
 | Language of the speaker | 8 of 9, twice. Odia fails | One line each, computer voices, also used while improving it | No. Too few |
 | Forecast | See below | Made-up sales | No, not for a real shop |
 

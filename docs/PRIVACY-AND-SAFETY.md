@@ -8,6 +8,9 @@ What the app does with people's data today, set beside India's data rules. This 
 |---|---|---|
 | Speech | Sarvam or Google Gemini, to become words. With "Phone par hi suno" on, clear Hindi stays on the phone | No |
 | Bill photo | Google Gemini | No. A small copy and the lines read from it stay on the phone |
+| Packet photo | Google Gemini | No. Only the name, weight, price and dates read from it stay on the phone |
+| Photo of torn goods, for a claim | Nowhere, until the owner shares it. No AI sees it | No. A small copy stays on the phone, and is deleted when the claim is settled |
+| What a salesman promised | The phone's browser. The owner may send it to him | On the phone only |
 | Munshi's spoken replies, which can hold a customer's name and dues | To Sarvam, and to Google when the phone has no voice for the language | No |
 | Questions to Munshi | Words and lookup results go to Gemini when the phone cannot answer | No |
 | The shop's book, with customer names and credit | The phone's browser | On the phone only |
@@ -32,7 +35,7 @@ India's data protection rules were notified in November 2025. The main duties st
 
 ## Limits we chose
 
-- It never blames a person for missing goods.
+- It never blames a person for missing goods. It tells a supplier that goods are spoiled only when the owner said so.
 - It never gives a customer a credit score. It shows a rule the owner can read.
 - It never says food is safe, and never suggests a price above MRP.
 - It never pays, and never sends a message by itself.

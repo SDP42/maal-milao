@@ -5,10 +5,11 @@ Every set of data in the project. **None of it comes from a real shop, customer 
 | Data | Size | Where from | Used for |
 |---|---|---|---|
 | Sample shop, bill, suppliers, prices | 1 shop, 7 items | Written by us | Demo and tests |
+| Sample grain bill and sample packet | 1 of each | Drawn by us. The names on them are only for the demo | Demo and tests |
 | Sample sales | 140 days | Made by our code, with weekday, salary-week and winter patterns we chose | Forecast demo |
 | Questions for the phone's classifier | | Written by us | Training the classifier |
 | Labelled questions for lookups | 44 | Written by us | Scoring the assistant |
-| Guide for shop questions | 32 entries | Written by us from public pages | Search by meaning |
+| Guide for shop questions | 38 entries | Written by us from public pages | Search by meaning |
 | Festivals, state days and matches | 183 events | Public pages, each linked in the code | Forecast and orders |
 | App lines in 23 languages | One file each in `public/lang` | Machine translation, checked by rules | Screens and speech |
 | Practice speech for hearing | 5,282 clips | Computer-made, except 56 real readings | Training, see [the model card](MODEL-CARD-SPEECH.md) |

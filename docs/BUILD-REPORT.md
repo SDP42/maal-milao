@@ -2,7 +2,7 @@
 
 This is the team's living record. It is updated with every feature: what was built, why, how it was tested, and what is real or mocked.
 
-**Status:** coding started after 10:00 AM on 24 December 2026. Section 12 shows what is real right now.
+**Status:** coding started after 10:00 AM on 24 December 2026. The first version was handed in on 25 December. The checks marked *new* below were added that evening, as later changes were allowed. Section 12 shows what is real right now.
 
 ## 1. The problem
 
@@ -26,6 +26,7 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 | Screen | Feature | Who uses it |
 |---|---|---|
 | `/dukaan` | Spoken count, bill photo, check against the bill and the last rate, box and free-pack checks, polite line for the supplier | Owner |
+| `/dukaan` *new* | Loose goods by weight, the salesman's promise, one packet's date, torn goods, old dues taken off, and the supplier's own language | Owner |
 | `/aaj` | **Munshi**, a voice that stays open: questions, sales, credit, shelf counts, undo | Owner |
 | `/aaj` | Sales, customer credit, supplier dues, shelf and forecast, order list, cash tally, supplier call | Owner |
 | `/aaj` | **Profit** per piece and per day, **expiry** dates with an estimate of what will be left, **customer orders**, **day report** read aloud | Owner |
@@ -49,6 +50,21 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 | Customers | Regulars who stopped coming | Whether to give new credit, by a rule the owner can read |
 | Papers | Licence and scale dates coming up | A record of sales to show a bank |
 
+**The new checks before paying** (25 December, evening). Each one uses the shop's own book, and each can be done by voice.
+
+| Check | How it works | What it cannot do |
+|---|---|---|
+| **Loose goods** | "Cheeni pachaas kilo". Kilos are compared with kilos and litres with litres | It does not weigh anything. The owner reads the scale |
+| **The salesman's promise** | "Gupta ne Surf 118 bola, 10 par 1 free" is noted. His next bill is compared with it. A ready message asks him to write "haan" | The note alone is not proof |
+| **One packet** | The AI copies what is printed: name, weight, MRP, dates. Our code works out the last day, and how many will sell before it. It also says when the MRP is lower than the shop's price, or a packet got smaller | One packet does not speak for the whole box. The sales are an estimate |
+| **Torn goods** | "Surf 18, do phate hue" keeps the count at 18 and takes 2 off the bill | The owner decides what is torn. No photo is judged by AI |
+| **Old dues** | What this supplier still owes is shown before paying. "Pehle ka ghata do" takes it off | It knows only what the owner wrote down |
+| **Claims** | A small photo, the day the goods came, and a last date from the days that supplier allows. *Photo ke saath bhejo* opens the phone's share screen | It never sends anything itself |
+| **His language** | "Supplier ko Tamil mein bolo". The owner's screen stays as it is, and the supplier's page opens in his language | Machine translation, not read by a native speaker |
+| **A half-done delivery** | The count, the bill and the notes come back after the page is closed | Only on the same phone |
+
+Customers can now also order by weight or box: "aadha kilo cheeni, ek box rusk".
+
 **Munshi on the phone** (`/aaj`, "Munshi phone kare"). Say "Gupta Agency ko phone karke order do". She lists who to call, asks "shuru karoon?", and after "haan" the talk is shown live: who is speaking, each sentence, and the answer, day and rate as she notes them.
 
 | She can | She finds out |
@@ -69,7 +85,7 @@ The delivery check is the core. Everything else uses or feeds the same shop book
 
 **How profit is worked out:** selling price minus the rate on the last bill before that sale. Rent, electricity and wages are left out, and the screen says so. An item with no bill is named, never guessed. When a new bill raises a rate, the delivery screen shows what the shop now earns on one piece.
 
-**How expiry risk is worked out:** pieces on the shelf minus what the forecast expects to sell by that date, with the older lot sold first. A date with only a month counts as the last day of that month. The owner types the date or says it; the app does not read it off the packet. The risk inherits the forecast's limit: it learned from made-up sales.
+**How expiry risk is worked out:** pieces on the shelf minus what the forecast expects to sell by that date, with the older lot sold first. A date with only a month counts as the last day of that month. The owner types the date, says it, or shows one packet to the camera. The risk inherits the forecast's limit: it learned from made-up sales.
 
 **Customer orders:** an order becomes a sale only when the owner hands over the goods and presses cash, UPI or credit. The shop's price is used, and an item without a price is marked for the owner to add.
 
@@ -202,18 +218,19 @@ The ledger (`/bahi`) and the supplier's slip (`/parchi`) are translated into 15 
 - Audio is not kept after it becomes text.
 
 - While the microphone is open, each spoken sentence goes to Sarvam to become text, including talk between customers. The screen says so. The microphone closes after four quiet minutes.
+- A claim's photo is a small copy on the phone. It leaves only when the owner shares it, and it is deleted when the claim is settled. The assistant never sees it.
 - Customer comments have phone numbers removed. Messages from others are deleted after 90 days.
 - The owner can save a copy of the shop, bring it back, or erase everything (`src/lib/shop/backup.ts`). A plain page at `/niji` says where data goes.
 
 ## 9. Left to do
 
-Sarvam credits, a voice test by a real person, phone number, native-speaker check, tests on real phones, owner visits, a video filmed on a real phone. A strict list is in [SELF-REVIEW.md](SELF-REVIEW.md).
+Sarvam credits, a voice test by a real person, native-speaker check, tests on real phones, real bills and packets, and owner visits. A strict list is in [SELF-REVIEW.md](SELF-REVIEW.md).
 
 ## 10. Test results
 
 **Voice on every screen (24 December, computer voice in Chrome on a laptop):** "Munshi, forecast dikhao" and "dashboard kholo" were heard correctly, and the page opened, lit up and was read out. The count, sample bill, result and save were done with typed words through the same path. The camera opened and took a photo on "khicho"; it was a test picture, which the app rightly refused. The tiles and automatic sales were tried in the browser with typed words only. No real person or phone has tried this yet. The newest lines are not translated yet, so other languages show them in Hinglish.
 
-**Automatic tests:** 531 pass (`npm test`). They cover counts, matching, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
+**Automatic tests:** 656 pass (`npm test`). They cover counts, weights, matching, promises, packet dates, claims, sums, dues, sales, credit, profit, expiry, orders, the day report, spoken jobs, shop setup, dashboard sums, the forecast, every spoken line in every language, the assistant's limits, "haan" and "nahi", and cutting speech into sentences.
 
 **Choosing the right lookup:** 30 of 30 on our own labelled questions, median 1.35 s (`scripts/agent-eval.mjs`). We wrote both the questions and the instructions, so expect less from real owners. An earlier run scored 20 of 30, because the free model quota ran out.
 
@@ -223,9 +240,9 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 
 **Speed seen in these tests:** plain setup answers under 1 s, sentences needing Gemini about 5 s. The slowest took 14 s, while the connection to Sarvam was dropping. Bill reading takes about 4 s.
 
-**Cost:** the AI services ran on free tiers and sign-up credit so far. We have not measured the cost per shop. To keep it low, common questions, sums, forecasts and clear setup sentences use no paid model.
+**Cost:** the AI for one delivery check costs about ₹0.13, worked out from measured use in [COST-AND-SCALE.md](COST-AND-SCALE.md). So far it all ran on free tiers and sign-up credit. To keep it low, common questions, sums, forecasts and clear setup sentences use no paid model.
 
-**Supabase:** connected on 24 December, in Mumbai. The three tables are locked. The 32 guide entries are in the vector table, and the app's search answers from it. A test customer comment was saved. Requests without the key get 401.
+**Supabase:** connected on 24 December, in Mumbai. The three tables are locked. The 38 guide entries are in the vector table, and the app's search answers from it. A test customer comment was saved. Requests without the key get 401.
 
 **ElevenLabs agent (24 December):**
 - **By voice, inside the app:** three Hindi sentences from a computer voice were played into the microphone. The agent heard all three, gave the right supplier due (₹1,200 by 26 December), asked before writing a sale of two Maggi, and after "haan" the app wrote ₹28. No real person or noisy shop has tried it yet.
@@ -255,7 +272,9 @@ Sarvam credits, a voice test by a real person, phone number, native-speaker chec
 
 **Munshi on the phone** (24 December, in the browser): a computer voice said the command and then "haan ji". The right supplier was chosen and the talk began, with no touch. Hearing took about 3 to 6 seconds each time, because Gemini was standing in for Sarvam. With typed replies, "Aap robot ho kya?" and "gaadi kharab hai, do teen din lagenge" were handled correctly, and a claim in real mode was saved and brought back. **No real phone call or real supplier has been tried yet**, and the speaker method has not been tested with a second phone.
 
-**Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s.
+**Bill reading:** 3 of 3 lines and the total correct on our clean printed sample, in 3.8 s. On 25 December we damaged that picture on the computer: tilted, blurred, creased and dark. All 3 lines and the total were still right.
+
+**New checks, 25 December:** each was tried in the browser at phone size, with typed words and mostly saved readings. The list of what was tried, and the faults it showed, is in [TEST-REPORT.md](TEST-REPORT.md). The packet was read once by the live AI, in 4.1 s, with every field right. It is a packet we drew ourselves.
 
 **3D shop, production build, 24 December, on our M1 laptop:** every screen was ready in 0.8 to 1.4 s, and it drew a steady 60 frames a second at 1440 by 800. The first page sends about 1.6 MB with everything. Phone and tablet sizes were checked in the browser only, not on a real phone.
 
@@ -273,6 +292,8 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 |---|---|
 | Spoken count, bill reading, spoken result | Real |
 | Matching, sums, rate comparison | Real, in tested code |
+| Promise, torn goods, old dues, claims, weights | Real, in tested code. No supplier has seen them yet |
+| Packet reading | Real, live AI. The sample packet is drawn by us, and has a saved reading |
 | Munshi, sales, credit, cash, order list, profit, day report | Real |
 | Expiry risk | Real sums, on a forecast from made-up sales |
 | 3D shop and scale | Real, drawn from the book. Not a live camera |
@@ -289,7 +310,7 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 ## 13. Decisions
 
 - **The sample bill has a saved reading.** Free AI limits can run out while someone is trying the app. If the live read fails, the bundled sample alone loads a saved reading, with a note on screen. A person's own photo never does this.
-- **The landing page leads with one job**, the delivery check. Everything else sits under "What else the shop can do". We found other apps that read purchase bills, and other voice assistants for shops. We found no kirana app that checks a spoken count against the bill, but we do not claim to be first.
+- **The landing page leads with one job**, the delivery check. Everything else sits under "What else the shop can do". Other apps read purchase bills, and others count goods by voice. We name them in [RESEARCH.md](RESEARCH.md) and do not claim to be first.
 
 - **Sales write themselves.** At a busy counter, "haan" after every packet is too slow. The risk is a misheard sale, so only fully understood ones are written, the line is read back, and "wapas lo" removes the last one. Talk near the shop that sounds exactly like a sale could still be written.
 
@@ -308,6 +329,9 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | 24 Dec, 12:30 PM | Never translate the owner's words with a text translator | In a test it turned "gave Ramesh five Maggi on credit" into "took from Ramesh" |
 | 24 Dec, 12:35 PM | Check shop rules at the source before adding them | The food licence limit had changed from ₹12 lakh to ₹1.5 crore in April 2026 |
 | 24 Dec, about 5 PM | Paint every 3D surface in our own code | No licence questions, nothing heavy to download, and the shop looks like one place |
+| 25 Dec, evening | Correct our own claim | We had written that we found no one else who checks a spoken count against the bill. We looked again and found two projects that do |
+| 25 Dec, evening | Build what those two did not have | The last rate, the salesman's promise and the sales before the date all come from the shop's own book |
+| 25 Dec, evening | Call goods "kharab" only when the owner did | A wrong word could start a quarrel with a supplier |
 | 24 Dec, about 5 PM | Use the browser's own page transitions | No extra library. Old browsers simply change the page |
 
 ## 14. Commit rules
@@ -328,5 +352,5 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | An Indian language, plus voice, weak connection or cheap phone | Done in code. Not tried on a cheap phone |
 | Honest AI: sources, "not sure", nothing invented | Done, with tests |
 | Written within the 24 hours | Yes, with real commit times |
-| Two-minute video (recommended) | **Missing** |
+| Two-minute video (recommended) | Done, linked in the README. Made from the real app with computer voices |
 | Sample data, no login | Done |
