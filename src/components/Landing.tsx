@@ -88,7 +88,7 @@ export default function Landing() {
         <div>
           <h1>Count it before you pay for it.</h1>
           <p>A kirana owner says what arrived and photographs the bill. Maal Milao speaks up when the two don’t match, before the money goes.</p>
-          <div className="acts"><Link transitionTypes={OPEN} className="btn light" href="/dukaan">Check a delivery</Link><Link transitionTypes={OPEN} className="btn ghost" href="/kahani">Watch the story</Link></div>
+          <div className="acts"><Link transitionTypes={OPEN} className="btn light" href="/dukaan">Check a delivery</Link><Link transitionTypes={OPEN} className="btn ghost" href="/kahani">Watch the story</Link><a className="btn ghost" href="#reports">Read the reports</a></div>
         </div>
       </section>
 
