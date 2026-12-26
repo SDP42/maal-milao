@@ -19,6 +19,7 @@ A language chosen by hand from the menu is the surest way, and the app then keep
 | Heard | Hindi, Hinglish, English and the other 21 scheduled languages, as the services state |
 | Spoken by Sarvam (needs credit) | Hindi, English, Bengali, Gujarati, Kannada, Malayalam, Marathi, Odia, Punjabi, Tamil, Telugu |
 | Spoken by the phone's own voice | Whatever the phone has |
+| Read by a Hindi voice when nothing else can | Gujarati, Marathi, Punjabi, Bengali, Assamese, Odia, Nepali, Maithili, Konkani, Dogri, Sanskrit, Bodo |
 | Spoken by Gemini, when the phone has no voice for it | The 11 above, and Assamese, Maithili, Nepali, Kashmiri, Manipuri, Santali. Google lists these; we have tried Gujarati, Marathi, Punjabi, Malayalam, Odia, Assamese, Nepali, Bengali and Tamil. Our free limit is about 3 lines a minute for each of two models. After that the answer is text |
 | Only text, unless the phone has a voice | Urdu, Konkani, Sindhi, Dogri, Sanskrit, Bodo |
 | Screens | All of them. The newest lines are missing in Konkani, Dogri, Sanskrit, Sindhi, Bodo, Kashmiri, Manipuri and Santali, and show in Hinglish |
@@ -44,6 +45,17 @@ In the browser, a spoken Tamil question got a spoken Tamil answer, and a Hindi q
 | Spoken clips: Gujarati, Marathi, Punjabi, Bengali, Malayalam, Tamil, two Hindi, Odia | Not run as a set | 8 of 9, twice. **Odia was taken for Hindi** |
 
 The clips are computer voices, and we used the same ones while improving it, so expect less from real people.
+
+**A second fault, found and fixed on 26 December.** A Gujarati question often got no spoken reply. There were four causes, and each has its own fix:
+
+| Cause | Fix |
+|---|---|
+| Sarvam has no credit, most devices have no Gujarati voice, and Gemini's free voice runs out | A Hindi voice reads Gujarati, Marathi and their neighbours from the same sounds in Hindi letters. The accent is Hindi. If there is no voice at all, the screen says so |
+| Marathi was sometimes written down as Hindi | A second service writes the exact words and corrects the language |
+| With Gemini's limit used up, the question was not understood | About 300 everyday Gujarati and Marathi words are turned into Hindi on the device, so common questions still work |
+| About 60 short prompts had no translation | Written in Gujarati, Marathi and English by us, also not read by a native speaker |
+
+After the fix, the live site heard both test clips in the right language, and in the browser one conversation went Hindi, English, Gujarati, Marathi with no setting changed. These are computer voices again. Marathi was still taken for Hindi on some tries when the free limit per minute was reached. Choosing the language from the menu is surer. A count alone ("Surf 18") does not show the language.
 
 **Not tried:** a real speaker of any language, and every language not in this table.
 

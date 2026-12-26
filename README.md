@@ -6,7 +6,7 @@
 
 **[Open the live app](https://maal-milao.vercel.app)** · **[Watch the story](https://maal-milao.vercel.app/kahani)** · **[Project report, PDF](https://maal-milao.vercel.app/reports/Maal-Milao-Project-Report.pdf)** · **[Technical documentation, PDF](https://maal-milao.vercel.app/reports/Maal-Milao-Technical-Documentation.pdf)** · **[Slides](https://drive.google.com/file/d/10wqBzOWAcVIpCs5aeGAlI6THlqXRRJg0/view?usp=drive_link)** · **[Video](https://drive.google.com/drive/folders/1vj2K-dLPXGvQJFnjkTUc-p21nlhmOyzM?usp=sharing)**
 
-| 5 questions | ₹250 | 27 MB | ₹0.13 | 663 tests |
+| 5 questions | ₹250 | 27 MB | ₹0.13 | 698 tests |
 |---|---|---|---|---|
 | answered before the owner pays | taken off our sample bill of ₹3,196 | for our own Hindi hearing model, on the phone | of AI for one delivery check | all pass |
 
@@ -284,7 +284,7 @@ flowchart LR
 | Forecast | Four small models in our own code | Trained on the phone in about 0.2 seconds |
 | Shop's book | Browser storage, service worker | Private, no sign-up, works offline |
 | Messages and guide search | Supabase Postgres, pgvector, Mumbai | Row level security, removed after 90 days |
-| Checks | zod, request limits, Vitest, ESLint | 663 tests that need no key or network |
+| Checks | zod, request limits, Vitest, ESLint | 698 tests that need no key or network |
 | Model training | Python, PyTorch, Whisper tiny, Kokoro voices | The scripts are in [`training`](training/README.md) |
 | Hosting | Vercel, Mumbai region | Every push to `main` goes live |
 
@@ -328,7 +328,7 @@ The training code is in [`training`](training/README.md), and the full story is 
 | Guide search | 29 of 30 | Questions we wrote |
 | Bill reading | 3 of 3 lines | One clean sample bill |
 | Packet reading | Name, weight, MRP and dates right | One sample packet we drew ourselves |
-| Automatic tests | 663 pass | Sums, matching, promises, claims, dues, stock, languages |
+| Automatic tests | 698 pass | Sums, matching, promises, claims, dues, stock, languages |
 
 How each was measured, and how far to trust it, is in [ACCURACY.md](docs/ACCURACY.md).
 

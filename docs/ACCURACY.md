@@ -6,7 +6,7 @@ What we scored, on what, and how far to trust it. Figures are from 24 and 25 Dec
 
 | Part | Score | Tested on | Trust it? |
 |---|---|---|---|
-| Sums, matching rules, dues, stock | Not a model | 663 automatic tests, all pass | Yes, for the cases we thought of |
+| Sums, matching rules, dues, stock | Not a model | 698 automatic tests, all pass | Yes, for the cases we thought of |
 | Our own hearing on the phone, known goods | 92.4% of item and number pairs right | 200 lines, two computer voices never used before | Partly. People are harder than computer voices |
 | The same, with people talking behind | 86.3% | The same lines with real talk mixed in | Partly |
 | The same, goods it was never taught | 53% | 80 lines, 10 new names | It is a real weak point |
