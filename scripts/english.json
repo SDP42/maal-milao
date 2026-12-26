@@ -3940,5 +3940,140 @@
  },
  "ध्यान से दीजिए।": {
   "en": "Give with care."
+ },
+ "हां या नहीं बोलिए।": {
+  "en": "Say yes or no."
+ },
+ "अभी हाथ में कितने रुपये हैं?": {
+  "en": "How much cash do you have in hand now?"
+ },
+ "आज सब गिना हुआ है।": {
+  "en": "Everything is counted today."
+ },
+ "इतने पैसे में दस दिन के लिए कुछ लेना ज़रूरी नहीं है।": {
+  "en": "Nothing needs buying for the next ten days with this money."
+ },
+ "ऐसी कोई बात नहीं लिखी है। सप्लायर जो बोले, मुझे बता दीजिए।": {
+  "en": "Nothing like that is written. Tell me what the supplier says."
+ },
+ "कितने दिन में बताना होता है?": {
+  "en": "Within how many days must they be told?"
+ },
+ "कितने पर कितने मुफ़्त?": {
+  "en": "How many free on how many?"
+ },
+ "कितने रुपये का माल मंगाना है?": {
+  "en": "How many rupees of goods should be ordered?"
+ },
+ "किस सप्लायर को दिए?": {
+  "en": "Which supplier did you pay?"
+ },
+ "किस सप्लायर ने बोला?": {
+  "en": "Which supplier said so?"
+ },
+ "किसी का उधार ज़्यादा पुराना नहीं है।": {
+  "en": "Nobody's credit is very old."
+ },
+ "कौन सा कागज़, और किस तारीख़ तक?": {
+  "en": "Which paper, and until what date?"
+ },
+ "कौन सा माल?": {
+  "en": "Which goods?"
+ },
+ "कौन सा सप्लायर?": {
+  "en": "Which supplier?"
+ },
+ "क्या रेट बोला?": {
+  "en": "What rate was said?"
+ },
+ "ठीक है, एक एक करके पूछती हूं।": {
+  "en": "All right, I will ask one by one."
+ },
+ "सब यूपीआई बिक्री पक्की है।": {
+  "en": "All UPI sales are confirmed."
+ },
+ "किसी सप्लायर का फ़र्क नहीं लिखा है।": {
+  "en": "No supplier difference is written down."
+ },
+ "कोई कागज़ नहीं लिखा है। कागज़ का नाम और तारीख़ बोलिए।": {
+  "en": "No paper is written down. Say its name and date."
+ },
+ "ठीक है, बोलिए।": {
+  "en": "All right, go ahead."
+ },
+ "पूछिए, इतने पैसे में क्या मंगाऊं, या दाम बढ़ाऊं तो क्या होगा।": {
+  "en": "Ask what to order with this much money, or what happens if you raise a price."
+ },
+ "बोलिए, फ़ोरकास्ट दिखाओ, दो मैगी बेचा, या किसी सप्लायर को फ़ोन करो।": {
+  "en": "Say show the forecast, sold two Maggi, or call a supplier."
+ },
+ "बोलिए, सात दिन का दिखाओ, या डैशबोर्ड सुनाओ।": {
+  "en": "Say show seven days, or read out the dashboard."
+ },
+ "माल का नाम और गिनती बोलिए। फिर गिनती पूरी, और फ़ोटो लो।": {
+  "en": "Say the goods and the count. Then say count done, and take photo."
+ },
+ "माल का नाम और गिनती बोलिए। हो जाए तो बोलिए, गिनती पूरी।": {
+  "en": "Say the goods and the count. When finished, say count done."
+ },
+ "यह कोड हेल्पर को दिखाइए। वह अपने फ़ोन से गिनेगा।": {
+  "en": "Show this code to the helper, who will count on their own phone."
+ },
+ "यह क्यूआर काउंटर पर लगाइए। ग्राहक स्कैन करके बोलेगा।": {
+  "en": "Put this QR on the counter. The customer scans it and speaks."
+ },
+ "यह रहा।": {
+  "en": "Here it is."
+ },
+ "यहां बोलकर अपना सामान जोड़िए।": {
+  "en": "Add your goods here by speaking."
+ },
+ "सप्लायर का रिकॉर्ड, सब बिल, या किसे कितना देना है, यह पूछिए।": {
+  "en": "Ask for a supplier's record, all bills, or how much is owed to whom."
+ },
+ "काम का नाम बोलिए। जैसे, दुकान बंद करो।": {
+  "en": "Say the name of the job, such as close the shop."
+ },
+ "गिनती बदलने के लिए सामान और नंबर बोलिए। फिर, व्हाट्सएप पर भेजो, या फ़ोन लगाओ।": {
+  "en": "To change a quantity, say the item and the number. Then say send on WhatsApp, or make the call."
+ },
+ "नाम और रकम बोलिए। जैसे, रमेश ने सौ दिए।": {
+  "en": "Say the name and the amount, such as Ramesh paid one hundred."
+ },
+ "बोलिए, इस सप्लायर को पैसे दे दिए।": {
+  "en": "Say this supplier has been paid."
+ },
+ "बोलिए, ऑर्डर सुनाओ। सामान दे दें तो बोलिए, कैश में दे दिया।": {
+  "en": "Say read the orders. Once the goods are given, say given for cash."
+ },
+ "बोलिए, कहना है, और फिर अपनी बात।": {
+  "en": "Say I want to say something, and then say it."
+ },
+ "बोलिए, गिनती सुनाओ, या गिनती खोलो।": {
+  "en": "Say read the count, or open the count."
+ },
+ "बोलिए, पांच सौ के चार, दो सौ के तीन। या बोलिए, एक एक करके पूछो।": {
+  "en": "Say four of five hundred, three of two hundred. Or say ask me one by one."
+ },
+ "बोलिए, बातें सुनाओ, या क्यूआर दिखाओ।": {
+  "en": "Say read the messages, or show the QR."
+ },
+ "बोलिए, हिसाब सुनाओ, या व्हाट्सएप पर भेजो।": {
+  "en": "Say read the accounts, or send on WhatsApp."
+ },
+ "सामान और गिनती बोलिए। फिर कैश, यूपीआई या उधार। आख़िर में, लिख दो।": {
+  "en": "Say the items and how many. Then cash, UPI or credit. At the end, say write it."
+ },
+ "सामान और नया दाम बोलिए।": {
+  "en": "Say the item and the new price."
+ },
+ "सामान और शेल्फ की गिनती बोलिए। या बोलिए, मैगी दिखाओ।": {
+  "en": "Say the item and the shelf count. Or say show Maggi."
+ },
+ "सामान, तारीख और कितने पैकेट, यह बोलिए।": {
+  "en": "Say the item, the date and how many packets."
+ },
+ "माल": {
+  "en": "goods"
  }
 }
