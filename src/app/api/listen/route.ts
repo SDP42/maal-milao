@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { PRODUCTS } from "@/lib/shop/sample";
+import { isHindi, spokenIn } from "@/lib/i18n/follow";
 import { isLang, LANGS, type LangId } from "@/lib/i18n/langs";
 import { askJson, MODELS, writeDown } from "@/lib/server/gemini";
 import { fail, tooMany } from "@/lib/server/limit";
@@ -31,11 +32,16 @@ async function hearElsewhere(audio: File, type: string, lang: LangId, terms: str
     // Now and then the words come back as broken signs. The other model then tries.
     return h && (!h.text.trim() || /\p{L}|\d/u.test(h.heard)) ? h : null;
   }, 8_000, models);
+  // One model understands and translates. The other only writes down the exact words, in their own letters.
+  // The first sometimes turns Marathi or Gujarati into Hindi on its way, so the exact words have the last say on the language.
+  const exact = writeDown(type, data);
   const first = (await from(MODELS.slice(0, 1)))?.value;
-  if (first) return isPlain(first.lang ?? lang) ? { ...first, text: first.heard } : first;
-  // Exact words in their own letters, with no translation. The app tells the language from the letters.
-  const words = await writeDown(type, data);
-  if (words) return { heard: words, text: words };
+  if (first && !(follow && isPlain(first.lang ?? lang))) return isPlain(first.lang ?? lang) ? { ...first, text: first.heard } : first;
+  const words = first ? await Promise.race([exact, new Promise<null>((r) => setTimeout(() => r(null), 2_500))]) : await exact;
+  const tongue = words && spokenIn(words);
+  if (words && first) return tongue && !isHindi(tongue) && tongue !== "en-IN" ? { heard: words, text: words, lang: tongue } : { ...first, text: first.heard };
+  if (first) return { ...first, text: first.heard };
+  if (words) return { heard: words, text: words, ...(tongue && tongue !== "hinglish" ? { lang: tongue } : {}) };
   const later = (await from(MODELS.slice(1)))?.value;
   return later && isPlain(later.lang ?? lang) ? { ...later, text: later.heard } : later ?? null;
 }

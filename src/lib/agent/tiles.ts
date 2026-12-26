@@ -1,5 +1,5 @@
 import { parseCount, words } from "@/lib/engine/count";
-import { closeness, matchProduct, roman } from "@/lib/engine/match";
+import { alike, matchProduct } from "@/lib/engine/match";
 import { readNumber } from "@/lib/engine/numbers";
 import type { Product } from "@/lib/engine/types";
 import type { Pay } from "@/lib/shop/book";
@@ -48,7 +48,7 @@ export const isDrop = (text: string) => /(^|\s)(hatao|hata do|nikalo|nikaal do|r
 export const isRead = (text: string) => /(sunao|suna do|padho|padh do|batao|read|सुनाओ|सुना दो|पढ़ो|बताओ)/i.test(text);
 export const isSend = (text: string) => /whats ?app|व्हाट्सएप|वॉट्सएप|व्हाट्सऐप|वाट्सऐप|वॉट्सऐप/i.test(text);
 /** Someone else's names, matched loosely because speech spells them many ways. */
-export const nameIn = (text: string, names: string[], least = 0.82): string | null => names.map((n) => ({ n, s: Math.max(0, ...text.split(/[\s,?।.!]+/).filter((w) => w.length > 2).flatMap((w) => n.split(" ").filter((x) => x.length > 2).map((x) => Math.max(closeness(w, x), closeness(roman(w), x))))) })).filter((x) => x.s >= least).sort((a, b) => b.s - a.s)[0]?.n ?? null;
+export const nameIn = (text: string, names: string[], least = 0.82): string | null => names.map((n) => ({ n, s: Math.max(0, ...text.split(/[\s,?।.!]+/).filter((w) => w.length > 2).flatMap((w) => n.split(" ").filter((x) => x.length > 2).map((x) => alike(w, x)))) })).filter((x) => x.s >= least).sort((a, b) => b.s - a.s)[0]?.n ?? null;
 
 const PAY: [Pay, RegExp][] = [["upi", /upi|gpay|phonepe|paytm|यूपीआई|यू पी आई/i], ["khata", /udhaa?r|khaa?t[ae]|उधार|खात[ेा]/i], ["cash", /cash|nakad|nagad|कैश|नकद|नगद/i]];
 export const payIn = (text: string): Pay | null => PAY.find(([, r]) => r.test(text))?.[0] ?? null;

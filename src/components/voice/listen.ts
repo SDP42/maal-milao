@@ -1,6 +1,7 @@
 import { prefsNow } from "@/components/app/prefs";
 import { hearHere, isFair, isSure, knows, markHere, offerEars } from "@/lib/speech/device";
 import { follow, heardIn } from "@/components/app/follow";
+import { forRules } from "@/lib/i18n/hindi";
 import type { LangId } from "@/lib/i18n/langs";
 import { getBook } from "@/lib/shop/book";
 
@@ -33,7 +34,8 @@ async function listenOnline(clip: Blob, lang: LangId): Promise<Heard> {
   const body = (await reply.json().catch(() => ({}))) as Partial<Heard> & { error?: string };
   if (!reply.ok) throw new Error(body.error ?? "Awaaz nahi pahunchi. Neeche type kijiye.");
   if (!body.text?.trim()) throw new Error("Awaaz nahi aayi. Phir se boliye.");
-  return { text: body.text, heard: body.heard ?? body.text, lang: body.lang };
+  const heard = body.heard ?? body.text;
+  return { text: forRules(body.text, heard, body.lang), heard, lang: body.lang };
 }
 /** For a microphone pressed on purpose: the words are meant for the app, so it turns to their language at once. */
 export async function listen(clip: Blob, lang: LangId = "hinglish") {

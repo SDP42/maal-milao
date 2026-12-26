@@ -14,9 +14,9 @@ const HINGLISH = /\b(hai|hain|ka|ki|ke|ko|kitna|kitni|kitne|kya|aaj|kal|karo|kar
 const HINDI = new Set("है हैं था थी थे का की के को में से पर ने कितना कितनी कितने क्या आज कल करो दो दिखाओ बताओ सुनाओ लिखो दिया लिया गया हुई हुआ चाहिए कौन कब कहां नहीं और".split(" "));
 /** Words that give a language away when its letters do not: Marathi beside Hindi, or Gujarati typed in English letters. */
 const TELLS: [LangId, Set<string>][] = ([
-  ["mr-IN", "किती झाली झाला झाले आहे आहेत आजची आजचा आजचे काय नाही मला सांगा दाखवा पाहिजे कुठे कधी विक्री उद्या kiti zali zala jhali jhala zale aahe ahe aahet aajchi ajchi kay nahi mala sanga dakhva pahije kuthe kadhi vikri udya"],
+  ["mr-IN", "किती झाली झाला झाले आहे आहेत आजची आजचा आजचे काय नाही मला सांगा दाखवा पाहिजे कुठे कधी विक्री उद्या करा द्या कोणता कोणती होणार शिल्लक द्यायचे मागवायचे साखर उघडा लिहा नको दोन पाच kiti zali zala jhali jhala zale aahe ahe aahet aajchi ajchi kay nahi mala sanga dakhva pahije kuthe kadhi vikri udya"],
   ["ne-IN", "कति भयो छ छन् आजको मलाई देखाउ देखाऊ कहिले चाहिन्छ भन्नुहोस् बिक्री kati bhayo chha ajako malai dekhau kahile chahinchha"],
-  ["gu-IN", "ketlu ketla ketli ketlo vechan thayu thayo thai thaya chhe aaje mane batavo batao joiye nathi kem kyare kone vadhare"],
+  ["gu-IN", "केटलु केटलुं केटलो केटली केटला वेचाण थयु थयुं थयो छे आजे मने बतावो आपो जोइए नथी क्यारे कोने शु शुं ketlu ketla ketli ketlo vechan thayu thayo thai thaya chhe aaje mane batavo batao joiye nathi kem kyare kone vadhare"],
   ["ta-IN", "evvalavu evlo vilpanai innaikku inniku indru inru enna irukku irukka venum sollu sollunga kaattu ethanai eppo yaarukku"],
   ["te-IN", "entha enta ammakalu ammakam eeroju ivala enni cheppu cheppandi undi kavali chupinchu emiti eppudu evariki"],
   ["bn-IN", "koto kotota hoyeche hoechhe ajke aajke dekhao bolo achhe lagbe kothay kobe amar bikri"],
@@ -46,6 +46,8 @@ export function spokenIn(words: string, said?: unknown): LangId | null {
     if (langs.length === 1) return langs[0];
     if (langs[0] === "bn-IN" && /[ৰৱ]/.test(words)) return "as-IN";
     if (langs[0] === "hi-IN" && told >= 2 && (!claim || isHindi(claim))) return tell;
+    // One word that Hindi never uses is enough when no Hindi word stands beside it: "दुकान बंद करा".
+    if (langs[0] === "hi-IN" && told === 1 && all.length >= 2 && (!claim || isHindi(claim)) && !all.some((w) => HINDI.has(w))) return tell;
     if (claim && langs.includes(claim)) return claim;
     // Kannada is sometimes written down in Hindi letters. No Hindi word in it means the service was right about the language.
     if (langs[0] === "hi-IN" && claim && claim !== "en-IN" && !isHindi(claim) && !words.split(/[\s,.!?।]+/).some((w) => HINDI.has(w))) return claim;

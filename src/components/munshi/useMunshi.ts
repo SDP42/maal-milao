@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { follow, heardIn } from "@/components/app/follow";
 import { prefsNow, usePrefs } from "@/components/app/prefs";
 import { isHindi } from "@/lib/i18n/follow";
+import { forRules } from "@/lib/i18n/hindi";
 import type { LangId } from "@/lib/i18n/langs";
 import { listenFull } from "@/components/voice/listen";
 import { useEars } from "@/components/voice/useEars";
@@ -238,7 +239,8 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   }, [answer, askNext]);
 
   /** One full turn. `heard` is what to show, `text` is what our rules read. */
-  const hear = useCallback(async (text: string, heard = text, said?: LangId) => {
+  const hear = useCallback(async (given: string, heard = given, said?: LangId) => {
+    const text = forRules(given, heard, said);
     if (working.current) return;
     working.current = true;
     setBusy(true); setMessage(null); setPassed(false);

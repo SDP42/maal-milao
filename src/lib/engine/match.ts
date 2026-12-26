@@ -91,3 +91,10 @@ export function roman(text: string): string {
     return VOWEL[x] ?? (x === "ं" || x === "ँ" ? "n" : x === "्" ? "" : x);
   }).join("");
 }
+
+const bones = (w: string) => roman(w).toLowerCase().replace(/[^a-z]/g, "").replace(/[aeiouy]/g, "").replace(/(.)\1+/g, "$1");
+/** How alike two names are when one was heard and the other was typed. "ट्रेडर्स" and "Traders" differ only in their vowels. */
+export function alike(heard: string, name: string): number {
+  const a = bones(heard);
+  return Math.max(closeness(heard, name), closeness(roman(heard), name), a.length >= 4 && a === bones(name) ? 0.9 : 0);
+}

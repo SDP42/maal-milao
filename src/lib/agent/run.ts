@@ -1,6 +1,6 @@
 import { suppliersOf } from "@/lib/shop/book";
 import { readIntent, SURE } from "@/lib/ml/intent";
-import { closeness, matchProduct } from "@/lib/engine/match";
+import { alike, closeness, matchProduct } from "@/lib/engine/match";
 import { planOffline } from "@/lib/shop/ask";
 import { parseCount } from "@/lib/engine/count";
 import { toLatinDigits } from "@/lib/engine/numbers";
@@ -97,7 +97,7 @@ export function offlineCall(question: string): Call | null {
 /** Known names inside a sentence. */
 const named = (question: string, names: string[]) => {
   const words = question.split(/[\s,?।.!]+/).filter((w) => w.length > 2);
-  return names.map((n) => ({ n, s: Math.max(0, ...words.map((w) => Math.max(...n.split(" ").map((part) => closeness(w, part))))) })).filter((x) => x.s >= 0.8).sort((a, b) => b.s - a.s)[0]?.n ?? null;
+  return names.map((n) => ({ n, s: Math.max(0, ...words.map((w) => Math.max(...n.split(" ").map((part) => alike(w, part))))) })).filter((x) => x.s >= 0.8).sort((a, b) => b.s - a.s)[0]?.n ?? null;
 };
 const EVERYONE = /(^|\s)(kis|kise|kisko|kiska|kiski|kisne|kaun|kul|sab|sabka|total|which|who|whose|किस|किसे|किसका|किसने|कौन|कुल|सब)(?=\s|$|\?)/i;
 

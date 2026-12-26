@@ -4,6 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { prefsNow } from "@/components/app/prefs";
 import { canSpeak, SECOND_VOICE, type LangId } from "@/lib/i18n/langs";
 import { dictFor } from "@/lib/i18n/local";
+import { inHindiLetters } from "@/lib/i18n/hindi";
 import { inLanguage } from "@/lib/i18n/say";
 import type { Line } from "@/lib/speech/lines";
 import { rehearsing } from "@/lib/story/rehearse";
@@ -28,13 +29,16 @@ async function phoneVoice(text: string, lang: string, still: () => boolean): Pro
 
 /** Sentences already spoken by the second service, so a repeat is instant and costs nothing. */
 const kept = new Map<string, Blob>();
+let secondRest = 0;
 async function secondVoice(text: string, lang: string): Promise<Blob | null> {
   if (!SECOND_VOICE.has(lang as LangId) || text.length > 400) return null;
   const old = kept.get(text);
   if (old) return old;
+  if (Date.now() < secondRest) return null;
   try {
-    const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, second: true }), signal: AbortSignal.timeout(20_000) });
-    if (!reply.ok) return null;
+    const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang, second: true }), signal: AbortSignal.timeout(11_000) });
+    // Its free limit may be used up. Do not keep the owner waiting for the same refusal each time.
+    if (!reply.ok) { secondRest = Date.now() + 90_000; return null; }
     const sound = await reply.blob();
     if (kept.size > 30) kept.delete(kept.keys().next().value!);
     kept.set(text, sound);
@@ -42,6 +46,8 @@ async function secondVoice(text: string, lang: string): Promise<Blob | null> {
   } catch { return null; }
 }
 
+/** Languages close enough to Hindi in sound to be understood from a Hindi voice. */
+const BY_HINDI = new Set<LangId>(["gu-IN", "mr-IN", "pa-IN", "ne-IN", "mai-IN", "kok-IN", "doi-IN", "sa-IN", "brx-IN", "bn-IN", "as-IN", "od-IN"]);
 /** Until when to leave our voice service alone after it failed, so replies are not kept waiting. */
 let restUntil = 0;
 
@@ -113,7 +119,10 @@ export function useSpeaker(silent = false) {
     if (await phoneVoice(text, tongue, still)) return over(true);
     if (!still()) return false;
     const sound = await secondVoice(text, tongue);
-    try { return over(!!sound && await play(sound)); } catch { return over(false); }
+    try { if (sound && await play(sound)) return over(true); } catch { /* the last voice tries */ }
+    // Never silent: a Hindi voice reads Gujarati, Marathi and their neighbours from the same sounds in Hindi letters.
+    if (!still() || sound || !BY_HINDI.has(tongue as LangId)) return over(false);
+    return over(await phoneVoice(inHindiLetters(text, tongue as LangId), "hi-IN", still));
   }, [quiet, silent]);
 
   return { speaking, say, quiet };
