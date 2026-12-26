@@ -330,6 +330,8 @@ The training code is in [`training`](training/README.md), and the full story is 
 | Packet reading | Name, weight, MRP and dates right | One sample packet we drew ourselves |
 | Automatic tests | 698 pass | Sums, matching, promises, claims, dues, stock, languages |
 
+**All models and scores in one PDF:** [Models and accuracy](public/reports/Maal-Milao-Models-and-Accuracy.pdf), 7 pages.
+
 How each was measured, and how far to trust it, is in [ACCURACY.md](docs/ACCURACY.md).
 
 ## What it costs

@@ -1,9 +1,9 @@
-"""Builds the two PDF reports from plain text. usage: python3 scripts/reports/build.py project|technical
+"""Builds the two PDF reports from plain text. usage: python3 scripts/reports/build.py project|technical|models
 Needs Google Chrome. The words are in project.md and technical.md, the drawings in figures.py."""
 import html, json, os, re, subprocess, sys
 import figures
 here = os.path.dirname(os.path.abspath(__file__)); root = os.path.dirname(os.path.dirname(here)); which = sys.argv[1]
-META = {"project": ("Maal-Milao-Project-Report", "Project report"), "technical": ("Maal-Milao-Technical-Documentation", "Technical documentation")}
+META = {"project": ("Maal-Milao-Project-Report", "Project report"), "technical": ("Maal-Milao-Technical-Documentation", "Technical documentation"), "models": ("Maal-Milao-Models-and-Accuracy", "Models and accuracy")}
 file, name = META[which]
 def inline(s):
     s = html.escape(s, quote=False); s = re.sub(r"`([^`]+)`", r"<code>\1</code>", s); s = re.sub(r"\*\*(.+?)\*\*", r"<b>\1</b>", s)
