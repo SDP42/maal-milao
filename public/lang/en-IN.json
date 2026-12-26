@@ -1243,5 +1243,12 @@
  "कल": "Yesterday",
  "आज": "Today",
  "कम": "less",
- "कैश": "cash"
+ "कैश": "cash",
+ "Awaaz nahi mili. Yahan padhiye": "No voice available. Please read it here",
+ "Awaaz la rahi hoon": "Getting the voice",
+ "Chhapa hua total sahi hai": "The printed total is right",
+ "Bill mein alag se": "Added below the lines",
+ "दे सकते हैं।": "You can give it.",
+ "पहले पुराना लीजिए।": "Take the old dues first.",
+ "ध्यान से दीजिए।": "Give with care."
 }

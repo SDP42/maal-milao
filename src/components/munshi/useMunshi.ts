@@ -50,7 +50,7 @@ const plain = (say: Line): Reply => ({ say, sources: [], panel: null, lit: null,
 
 export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, onSteer }: { shop: Shop; greeting: Line | null; /** True on the counter screen, where "1 Maggi" alone is a sale. */ counter: boolean; /** Turns the app to a place, and is done once it can be seen. */ onLook: (look: Look | null) => Promise<void>; onSteer: (steer: Steer) => Line | null; onContact: (wish: Wish) => void; onOpen: (panel: Extract<Action, { do: "open" }>["panel"]) => void }) {
   const { voice, auto } = usePrefs();
-  const { speaking, say: ownVoice, quiet } = useSpeaker(voice === "silent");
+  const { speaking, sound, say: ownVoice, quiet } = useSpeaker(voice === "silent");
   /** The automation on now: how to answer its question, and how to stop it. */
   const job = useRef<{ stopped: boolean; answer: ((yes: boolean) => void) | null } | null>(null);
   /** While another voice is lent the mouth, our own stays quiet. */
@@ -350,5 +350,5 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const speak = useCallback((line: Line) => void say(line), [say]);
 
   const mode: Mode = busy ? "thinking" : speaking ? "speaking" : !on ? "asleep" : talking ? "listening" : "waiting";
-  return { reply, propose, wrote, mode, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, borrow, tell: say, /** Says a line in a language of someone else, such as the supplier's man. */ tellIn: ownVoice, hush: quiet, live, lend, setEar, tour, hop, endTour: () => { quiet(); endTour(); }, round, listen: start, forget: () => { quiet(); setTalk(null); setTakeBack(null); state.current.onLook(null); }, runJob: start_, halt, clearLive: () => setLive(null) };
+  return { reply, propose, wrote, mode, sound, on, level, talk, pending, canUndo: !!takeBack, message, passed, toggle, hear, settle, revert, rehearse, speak, borrow, tell: say, /** Says a line in a language of someone else, such as the supplier's man. */ tellIn: ownVoice, hush: quiet, live, lend, setEar, tour, hop, endTour: () => { quiet(); endTour(); }, round, listen: start, forget: () => { quiet(); setTalk(null); setTakeBack(null); state.current.onLook(null); }, runJob: start_, halt, clearLive: () => setLive(null) };
 }

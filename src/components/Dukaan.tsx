@@ -39,6 +39,8 @@ import { joined, owingLine, politeLine, resultLine, saidBack, spokenName, tornLi
 import { quickCall } from "@/lib/agent/run";
 import { languageIn } from "@/lib/agent/screens";
 import { figures } from "@/lib/agent/said";
+import { yesNo } from "@/lib/agent/talk";
+import { forRules } from "@/lib/i18n/hindi";
 
 const rupee = (n: number | null) => (n === null ? "?" : `₹${n.toLocaleString("en-IN", { maximumFractionDigits: 2 })}`);
 const COLOURS = ["#2d7a5f", "#7a4bb0", "#b4552b", "#3a6ea5"];
@@ -142,11 +144,15 @@ export default function Dukaan() {
     if (!result || !bill || saved !== null || result.agreed === null) return;
     const wrong = result.findings.filter((f) => f.kind === "rate_deal");
     const at = (l: BillLine) => wrong.find((f) => (f.productId ? matchProduct(l.text, products).product?.id === f.productId : l.text === f.item));
-    setBill({ ...bill, lines: bill.lines.map((l) => { const f = at(l); return f ? { ...l, rate: Number(f.evidence.fair), amount: null } : l; }) });
+    setBill({ ...bill, ...(result.added?.percent ? { tax: result.added.percent } : {}), lines: bill.lines.map((l) => { const f = at(l); return f ? { ...l, rate: Number(f.evidence.fair), amount: null } : l; }) });
     setNote("");
     setFixed((all) => ({ ...all, ...Object.fromEntries(wrong.map((f) => [f.item, f.rupees ?? 0])) }));
     say({ hi: T`ठीक है। अब ${result.agreed} रुपये बनते हैं। लिख दूं?`, show: `Theek hai. Ab ${rupee(result.agreed)} bante hain. Likh doon?` });
   };
+
+  /** Freight, mixed GST or a discount: the owner has read the printed total and says it is right. */
+  const gap = saved === null ? result?.findings.find((f) => f.kind === "bill_sum")?.rupees ?? null : null;
+  const takeTotal = () => { if (bill && gap !== null) { const next = { ...bill, extra: gap }; setBill(next); announce(counts, next); } };
 
   const giveBack = (item: string, pieces: number, date: string | null, clear = false) => {
     if (!result || !bill || saved !== null) return;
@@ -258,7 +264,8 @@ export default function Dukaan() {
     if (camera && is(/photo|foto|khi+ch|khee?nch|le lo|capture|snap|फोटो|फ़ोटो|खींच|खिंच|ले लो/i)) { snap.current?.take(); return true; }
     if (camera && is(/^\W*(band|close|cancel|बंद)/i)) { setCamera(false); return true; }
     if (result?.agreed != null && is(/maan ga[yi]|man ga[yi]|rate (theek|sahi|kam) k(ar|iya)|agreed|मान ग|रेट (ठीक|सही|कम) क/i)) { agree(); return true; }
-    if (result && saved === null && YES.test(text) && !WAIT.test(text) && !/\p{Nd}/u.test(text) && text.trim().split(/\s+/).length <= 5) { save(); return true; }
+    if (gap !== null && is(/(total|jod|टोटल|जोड़).{0,14}(sahi|theek|thik|right|सही|ठीक)/i)) { takeTotal(); return true; }
+    if (result && saved === null && (YES.test(text) || yesNo(text) === "yes" || yesNo(heard) === "yes") && !WAIT.test(text) && !/\p{Nd}/u.test(text) && text.trim().split(/\s+/).length <= 5) { save(); return true; }
     if (is(/(sample|namoon[ae]|सैंपल|नमून).{0,12}bill|(सैंपल|नमून).{0,12}बिल|sample invoice/i) && !bill) { void sampleBill(); return true; }
     if (is(/(sample|namoon[ae]|सैंपल|नमून).{0,12}(ginti|count|गिनती)/i) && !counts.length) return hear(SAMPLE_COUNT);
     if (is(/(ginti|count|गिनती).{0,10}(poor|ho ga|khatam|done|complete|finish|पूर|हो ग)|bas itna|itna hi|बस इतना|इतना ही|that.?s all/i) && counts.length) { finishCount(); return true; }
@@ -289,7 +296,8 @@ export default function Dukaan() {
   };
   useEffect(() => setEar(onWords, true));
   /** Typed words are read the same way as spoken ones. What is not about this delivery goes to Munshi. */
-  const write = (text: string) => {
+  const write = (typed: string) => {
+    const text = forRules(typed, typed);
     hush();
     if (m.pending || (quickCall(text, shop) && !damagedIn(text).bad.length)) return void m.hear(text);
     if (onWords(text, text, true) === true || hear(text)) return;
@@ -385,7 +393,8 @@ export default function Dukaan() {
             })}
           </tbody></table>
           {sized.map((l) => <label key={l.item} className="field inline">{l.item}: {t(l.unit === "piece" ? "Ek dabbe mein kitne?" : "Ek bori mein kitne kilo?")}<NumberBox label={`Size of one pack of ${l.item}`} value={packs[sizeKey(l)] ?? l.product?.packSize ?? null} onChange={(n) => setPacks((all) => ({ ...all, [sizeKey(l)]: n || undefined }))} /></label>)}
-          <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rupee(result.billTotal)}</dd></div>{owed.length > 0 && <div><dt>{t("Pehle ka ghataya")}</dt><dd>−{rupee(result.findings.filter((f) => f.kind === "old_claim").reduce((n, f) => n + Math.round((f.rupees ?? 0) * 100), 0) / 100)}</dd></div>}<div className="big"><dt>{t(owed.length || Object.keys(back).length ? "Ab dene hain" : "Jo maal aaya")}</dt><dd key={result.payable}>{rupee(result.payable)}</dd></div>{result.agreed !== null && <div className="word"><dt>{t("Jo tay hua tha")}</dt><dd>{rupee(result.agreed)}</dd></div>}</dl>
+          <dl className="sum"><div><dt>{t("Bill")}</dt><dd>{rupee(result.billTotal)}</dd></div>{result.added && <div><dt>{result.added.percent ? `GST ${result.added.percent}%` : t("Bill mein alag se")}</dt><dd>{result.added.rupees < 0 ? "−" : "+"}{rupee(Math.abs(result.added.rupees))}</dd></div>}{owed.length > 0 && <div><dt>{t("Pehle ka ghataya")}</dt><dd>−{rupee(result.findings.filter((f) => f.kind === "old_claim").reduce((n, f) => n + Math.round((f.rupees ?? 0) * 100), 0) / 100)}</dd></div>}<div className="big"><dt>{t(owed.length || Object.keys(back).length ? "Ab dene hain" : "Jo maal aaya")}</dt><dd key={result.payable}>{rupee(result.payable)}</dd></div>{result.agreed !== null && <div className="word"><dt>{t("Jo tay hua tha")}</dt><dd>{rupee(result.agreed)}</dd></div>}</dl>
+          {gap !== null && <button type="button" className="btn quiet wide" onClick={takeTotal}>{t("Chhapa hua total sahi hai")}: {rupee(result.billTotal)}</button>}
           {owing.length > 0 && saved === null && !repeat && <div className="row lift"><div><b>{t("Pehle ka baaki")}: {rupee(owing.reduce((n, o) => n + Math.round(o.rupees * 100), 0) / 100)}</b><small>{owing.map((o) => `${o.item} × ${o.pieces}`).join(", ")}</small></div><button type="button" className="btn quiet" onClick={takeOff}>{t("Is bill mein ghata do")}</button></div>}
           {result.agreed !== null && saved === null && <button type="button" className="btn quiet wide" onClick={agree}>{t("Supplier maan gaya")}: {rupee(result.agreed)}</button>}
           {saved === null && <Packet ref={packet} shop={shop} lines={result.lines} seen={seen} sample={!book.own} onSeen={(item, s) => setSeen((all) => ({ ...all, [item]: s }))} onBack={giveBack} say={say} />}

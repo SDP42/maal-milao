@@ -4,6 +4,8 @@ import type { Agreed, Bill, BillLine, CheckResult, CountLine, Finding, MatchedLi
 
 const paise = (n: number) => Math.round(n * 100);
 const rupees = (p: number) => p / 100;
+/** GST rates that a kirana bill may add under its lines as one sum. */
+const GST = [5, 12, 18, 28, 40];
 
 interface Side { quantity: number | null; ask: "ask_unit" | "ask_quantity" | null }
 
@@ -222,6 +224,24 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
     lines.push({ product, item, counted: counted?.quantity ?? null, billed: expected, unit: measure, rate: shown, lastRate: last, agreed: wanted, ...(!product && said.length && bills.length && said[0].spoken !== item ? { said: said[0].spoken } : {}), ...(returned ? { back: returned } : {}), state });
   }
 
+  // GST or a discount below the lines. It applies to what came, so it is worked out before anything owed is taken off.
+  const whole = bill.lines.every((l) => l.amount !== null) ? bill.lines.reduce((n, l) => n + paise(l.amount!), 0) : null;
+  // Up to one rupee is ordinary rounding on a printed bill.
+  const gap = bill.total !== null && whole !== null && Math.abs(whole - paise(bill.total)) > 100 ? paise(bill.total) - whole : 0;
+  const percent = bill.tax ?? (gap > 0 && bill.extra === undefined ? GST.find((g) => Math.abs(Math.round((whole! * g) / 100) - gap) <= 100) : undefined);
+  let extra: CheckResult["added"] = null;
+  if (percent !== undefined) {
+    extra = { percent, rupees: rupees(Math.round((payable * percent) / 100)) };
+    payable = Math.round((payable * (100 + percent)) / 100);
+    over = Math.round((over * (100 + percent)) / 100);
+  } else if (bill.extra !== undefined) {
+    extra = { percent: null, rupees: bill.extra };
+    payable += paise(bill.extra);
+  } else if (gap) {
+    open = true;
+    findings.push({ kind: "bill_sum", productId: null, item: "Total", rupees: rupees(gap), evidence: { printed: bill.total, worked: rupees(whole!) } });
+  }
+
   for (const o of owed) {
     // A bill never goes below zero. What does not fit stays owed.
     if (paise(o.rupees) > payable - over) continue;
@@ -229,13 +249,5 @@ export function checkDelivery(counts: CountLine[], bill: Bill, products: Product
     findings.push({ kind: "old_claim", productId: o.productId, item: o.item, rupees: o.rupees, evidence: { id: o.id, pieces: o.pieces } });
   }
 
-  if (bill.total !== null && bill.lines.every((l) => l.amount !== null)) {
-    const added = bill.lines.reduce((n, l) => n + paise(l.amount!), 0);
-    // Up to one rupee is ordinary rounding on a printed bill.
-    if (Math.abs(added - paise(bill.total)) > 100) {
-      open = true;
-      findings.push({ kind: "bill_sum", productId: null, item: "Total", rupees: rupees(paise(bill.total) - added), evidence: { printed: bill.total, worked: rupees(added) } });
-    }
-  }
-  return { lines, findings, billTotal: bill.total, payable: open ? null : rupees(payable), agreed: open || !over ? null : rupees(payable - over) };
+  return { lines, findings, added: extra, billTotal: bill.total, payable: open ? null : rupees(payable), agreed: open || !over ? null : rupees(payable - over) };
 }

@@ -11,7 +11,7 @@ import { rehearsing } from "@/lib/story/rehearse";
 import { during, isMuted, munshiClip, stop } from "@/lib/story/sound";
 
 /** The phone's own voice, for when our voice service cannot be reached. Only if it has this language. */
-async function phoneVoice(text: string, lang: string, still: () => boolean): Promise<boolean> {
+async function phoneVoice(text: string, lang: string, still: () => boolean, onStart?: () => void): Promise<boolean> {
   const synth = globalThis.speechSynthesis;
   if (!synth) return false;
   // Some browsers name their voices only a moment after they are first asked.
@@ -21,6 +21,7 @@ async function phoneVoice(text: string, lang: string, still: () => boolean): Pro
   if (!voice || !still()) return false;
   return new Promise((done) => {
     const said = Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang });
+    said.onstart = () => onStart?.();
     said.onend = () => done(true);
     said.onerror = () => done(false);
     speechSynthesis.speak(said);
@@ -51,9 +52,13 @@ const BY_HINDI = new Set<LangId>(["gu-IN", "mr-IN", "pa-IN", "ne-IN", "mai-IN", 
 /** Until when to leave our voice service alone after it failed, so replies are not kept waiting. */
 let restUntil = 0;
 
+export type Sound = "none" | "coming" | "on" | "missing";
+
 /** Speaks one line at a time, in the owner's language. A new line, or `quiet`, cuts off the last one. */
 export function useSpeaker(silent = false) {
   const [speaking, setSpeaking] = useState(false);
+  /** Whether sound is really playing, still being fetched, or could not be had. The screen says which. */
+  const [sound, setSound] = useState<Sound>("none");
   const audio = useRef<HTMLAudioElement | null>(null);
   const turn = useRef(0);
   const finish = useRef<() => void>(() => {});
@@ -65,6 +70,7 @@ export function useSpeaker(silent = false) {
     if (rehearsing()) stop();
     audio.current = null;
     setSpeaking(false);
+    setSound("none");
     finish.current();
   }, []);
   useEffect(() => () => { turn.current++; audio.current?.pause(); }, []);
@@ -77,6 +83,8 @@ export function useSpeaker(silent = false) {
     quiet();
     const mine = turn.current;
     setSpeaking(true);
+    setSound(rehearsing() ? "on" : "coming");
+    const began = () => { if (mine === turn.current) setSound("on"); };
     if (rehearsing()) {
       const still = () => mine === turn.current && rehearsing();
       const heard = await during(munshiClip(line.hi) ?? (isMuted() ? new Promise<boolean>((r) => setTimeout(() => r(false), 2500)) : phoneVoice(line.hi, "hi-IN", still)));
@@ -84,7 +92,7 @@ export function useSpeaker(silent = false) {
       return heard;
     }
     const still = () => mine === turn.current;
-    const over = (heard: boolean) => { if (still()) setSpeaking(false); return heard; };
+    const over = (heard: boolean) => { if (still()) { setSpeaking(false); setSound(heard ? "none" : "missing"); } return heard; };
     const play = async (sound: Blob) => {
       if (!still()) return false;
       const url = URL.createObjectURL(sound);
@@ -98,6 +106,7 @@ export function useSpeaker(silent = false) {
           player.onerror = () => done();
         });
         await player.play();
+        began();
         await ended;
       } finally { URL.revokeObjectURL(url); }
       return heard;
@@ -113,17 +122,18 @@ export function useSpeaker(silent = false) {
         const reply = await fetch("/api/speak", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, lang: tongue }), signal: AbortSignal.timeout(7000) });
         if (reply.ok) return over(await play(await reply.blob()));
         if (reply.status === 503) restUntil = Date.now() + 300_000;
-      } catch { /* the next voice tries */ }
+        else if (reply.status > 500) restUntil = Date.now() + 60_000;
+      } catch { restUntil = Date.now() + 60_000; /* the next voice tries */ }
     }
     // The phone's own voice is instant and free. The second service is slower, and knows languages most phones do not.
-    if (await phoneVoice(text, tongue, still)) return over(true);
+    if (await phoneVoice(text, tongue, still, began)) return over(true);
     if (!still()) return false;
-    const sound = await secondVoice(text, tongue);
-    try { if (sound && await play(sound)) return over(true); } catch { /* the last voice tries */ }
+    const clip = await secondVoice(text, tongue);
+    try { if (clip && await play(clip)) return over(true); } catch { /* the last voice tries */ }
     // Never silent: a Hindi voice reads Gujarati, Marathi and their neighbours from the same sounds in Hindi letters.
-    if (!still() || sound || !BY_HINDI.has(tongue as LangId)) return over(false);
-    return over(await phoneVoice(inHindiLetters(text, tongue as LangId), "hi-IN", still));
+    if (!still() || clip || !BY_HINDI.has(tongue as LangId)) return over(false);
+    return over(await phoneVoice(inHindiLetters(text, tongue as LangId), "hi-IN", still, began));
   }, [quiet, silent]);
 
-  return { speaking, say, quiet };
+  return { speaking, sound, say, quiet };
 }

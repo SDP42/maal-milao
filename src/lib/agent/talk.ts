@@ -12,6 +12,9 @@ const YES_ALONE = /^हो[\s,.।!]*$/;
 export function yesNo(text: string): "yes" | "no" | null {
   const t = text.normalize("NFC").trim();
   if (!t || t.split(/\s+/).length > 6 || /\p{Nd}/u.test(t)) return null;
+  // "Haan, likh do na" is a polite yes. The "na" at its end is not a refusal.
+  const kind = t.replace(/\s+(na|ना)[\s.!।]*$/i, "");
+  if (kind !== t && YES.test(kind) && !NO.test(kind)) return "yes";
   return NO.test(t) || NO_OWN.test(t) ? "no" : YES.test(t) || YES_OWN.test(t) || YES_ALONE.test(t) ? "yes" : null;
 }
 

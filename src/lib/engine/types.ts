@@ -41,6 +41,10 @@ export interface Bill {
   total: number | null;
   /** Days allowed to pay, only when printed on the bill. */
   creditDays?: number | null;
+  /** GST printed below the lines, in percent, once it has been worked out. */
+  tax?: number;
+  /** A gap between the lines and the printed total that the owner has looked at and accepted. Below zero for a discount. */
+  extra?: number;
 }
 
 export interface PastRate {
@@ -125,6 +129,8 @@ export interface MatchedLine {
 export interface CheckResult {
   lines: MatchedLine[];
   findings: Finding[];
+  /** Added below the lines: GST, freight, or a discount below zero. */
+  added: { percent: number | null; rupees: number } | null;
   billTotal: number | null;
   /** Amount for the goods that came, at the bill's own rates. Null while a question is open. */
   payable: number | null;

@@ -51,7 +51,7 @@ export default function Dock({ path, inside }: { path: string; inside?: boolean 
     <aside className="dock" data-side={screen === "bahi" || screen === "dukaan" || undefined} data-mode={mode} data-inside={inside || undefined} aria-label="Munshi">
       <button type="button" className="dock-mic" onClick={() => void m.toggle()} aria-pressed={m.on} aria-label={t(m.on ? "Mic band karo" : "Munshi ko jagao")}><Bars mode={mode} /></button>
       <div className="dock-words">
-        <small role="status">{m.message ? t(m.message) : m.passed && mode === "waiting" ? t("Suna, par mujhse nahi kaha") : t(SAYS[mode])}{talk?.q && !tour && <>. “{talk.q}”</>}{own && talk?.q && !tour && <b className="own-ear">{t("Phone ne khud suna")}</b>}</small>
+        <small role="status">{m.message ? t(m.message) : m.passed && mode === "waiting" ? t("Suna, par mujhse nahi kaha") : t(m.sound === "missing" && mode !== "listening" && mode !== "thinking" ? "Awaaz nahi mili. Yahan padhiye" : mode === "speaking" && m.sound === "coming" ? "Awaaz la rahi hoon" : SAYS[mode])}{talk?.q && !tour && <>. “{talk.q}”</>}{own && talk?.q && !tour && <b className="own-ear">{t("Phone ne khud suna")}</b>}</small>
         <EarsOffer />
         <Turned />
         {say && <p aria-live="polite">{show(say)}</p>}
