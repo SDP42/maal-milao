@@ -37,7 +37,14 @@ async function hearElsewhere(audio: File, type: string, lang: LangId, terms: str
   const exact = writeDown(type, data);
   const first = (await from(MODELS.slice(0, 1)))?.value;
   if (first && !(follow && isPlain(first.lang ?? lang))) return isPlain(first.lang ?? lang) ? { ...first, text: first.heard } : first;
-  const words = first ? await Promise.race([exact, new Promise<null>((r) => setTimeout(() => r(null), 2_500))]) : await exact;
+  const soon = <V,>(p: Promise<V>) => Promise.race([p, new Promise<null>((r) => setTimeout(() => r(null), 2_500))]);
+  const words = first ? await soon(exact) : await exact;
+  if (first && !words) {
+    // Its limit for this minute is used up. Another model listens, and is believed only when its words show the language too.
+    const other = (await soon(from(MODELS.slice(1, 2))))?.value;
+    const shown = other && spokenIn(other.heard);
+    if (other && shown && !isHindi(shown) && shown !== "en-IN") return { ...other, lang: shown };
+  }
   const tongue = words && spokenIn(words);
   if (words && first) return tongue && !isHindi(tongue) && tongue !== "en-IN" ? { heard: words, text: words, lang: tongue } : { ...first, text: first.heard };
   if (first) return { ...first, text: first.heard };
