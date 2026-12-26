@@ -1,5 +1,6 @@
 import { suppliersOf } from "@/lib/shop/book";
 import { readIntent, SURE } from "@/lib/ml/intent";
+import { asHindi } from "@/lib/i18n/hindi";
 import { alike, closeness, matchProduct } from "@/lib/engine/match";
 import { planOffline } from "@/lib/shop/ask";
 import { parseCount } from "@/lib/engine/count";
@@ -156,7 +157,8 @@ export function quickCall(question: string, shop: Shop): Call | null {
 
 /** Think, look something up, think again: at most three rounds. Returns null when nobody was talking to it. */
 export async function ask(question: string, past: Turn[], shop: Shop, help: Helpers, lang: LangId = "hinglish", /** The same sentence in the owner's language, when `question` is a translation of it. */ own?: string): Promise<Reply | null> {
-  const quick = quickCall(question, shop);
+  const mine = own && own !== question ? asHindi(own, lang) : null;
+  const quick = quickCall(question, shop) ?? (mine ? quickCall(mine, shop) : null);
   if (quick) { const f = await runTool(quick, shop); return last([f], f.say, true); }
   const found: Found[] = [];
   for (let round = 0; round < 3; round++) {

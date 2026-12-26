@@ -32,3 +32,9 @@ describe("Gujarati and Marathi on the phone", () => {
     expect(got?.trail).toEqual(["sales"]);
   });
 });
+
+it("uses the owner's own words when the English translation is not understood", async () => {
+  const got = await ask("The sum for the day, please tell?", [], shop, { think: async () => null }, "mr-IN", "आज किती नफा झाला?");
+  expect(got?.trail).toEqual(["profit"]);
+});
+it.each([["How much money do I have to give to Shree Traders?", "dues"], ["Surf, how much is left?", "stock"], ["How much profit was made today?", "profit"], ["What should I order?", "order_plan"]])("%s", (q, want) => expect(quickCall(q, shop)?.tool).toBe(want));
