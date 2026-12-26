@@ -5,7 +5,7 @@ import type { CountLine, Unit } from "./types";
 const CASE = new Set(["box", "boxes", "case", "cases", "carton", "peti", "dabba", "dabbe", "पेटी", "डब्बा", "डब्बे", "बॉक्स", "कार्टन"]);
 const SACK = new Set(["bori", "boriyan", "boriya", "bora", "katta", "katte", "bag", "bags", "sack", "sacks", "बोरी", "बोरियां", "बोरा", "कट्टा", "कट्टे", "बैग"]);
 const PIECE = new Set(["piece", "pieces", "pcs", "pc", "packet", "packets", "pack", "packs", "nag", "पीस", "पैकेट", "नग"]);
-const FILLER = new Set(["aur", "and", "और", "hai", "hain", "है", "हैं", "ke", "ka", "ki", "के", "का", "की", "phir", "फिर", "bhi", "भी", "aaya", "aaye", "आया", "आए", "wala", "वाला", "toh", "तो", "haan", "हां", "हाँ"]);
+const FILLER = new Set(["aur", "and", "is", "are", "there", "और", "hai", "hain", "है", "हैं", "ke", "ka", "ki", "के", "का", "की", "phir", "फिर", "bhi", "भी", "aaya", "aaye", "आया", "आए", "wala", "वाला", "toh", "तो", "haan", "हां", "हाँ"]);
 const HALF = new Set(["aadha", "adha", "aadhi", "half", "आधा", "आधी"]);
 const QUARTER = new Map([["sava", 1.25], ["sawa", 1.25], ["सवा", 1.25], ["pauna", 0.75], ["paun", 0.75], ["पौना", 0.75], ["पौन", 0.75]]);
 const NOT = new Set(["nahi", "nahin", "no", "नहीं"]);

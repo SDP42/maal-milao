@@ -1295,5 +1295,7 @@
  "सामान और नया दाम बोलिए।": "Say the item and the new price.",
  "सामान और शेल्फ की गिनती बोलिए। या बोलिए, मैगी दिखाओ।": "Say the item and the shelf count. Or say show Maggi.",
  "सामान, तारीख और कितने पैकेट, यह बोलिए।": "Say the item, the date and how many packets.",
- "माल": "goods"
+ "माल": "goods",
+ "Sun rahi hoon. Ho jaye toh dabaiye": "Listening. Press when done",
+ "Bol rahi hoon": "Speaking"
 }

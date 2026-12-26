@@ -40,3 +40,5 @@ it.each(["सर्फ अठरा, मॅगी चाळीस, पार्�
   expect(got.map((g) => g[1])).toEqual([18, 40, 24]);
   expect(got.every((g) => g[0])).toBe(true);
 });
+
+it("leaves out small English words from a translated count", () => expect(parseCount("Surf 18 are, Maggi 40, Parle G 24").map((l) => l.quantity)).toEqual([18, 40, 24]));

@@ -1,5 +1,6 @@
 "use client";
 
+import { useLang } from "@/lib/i18n/local";
 import { useEffect, useRef, type RefObject } from "react";
 
 export type OrbState = "idle" | "listening" | "thinking" | "speaking";
@@ -8,6 +9,7 @@ const NAMES: Record<OrbState, string> = { idle: "Dabaiye aur boliye", listening:
 
 /** The voice. Its rings swell with real loudness. */
 export default function Orb({ state, level, onPress, label }: { state: OrbState; level: RefObject<number>; onPress: () => void; label?: string }) {
+  const { t } = useLang();
   const canvas = useRef<HTMLCanvasElement>(null);
   useEffect(() => {
     const c = canvas.current;
@@ -74,7 +76,7 @@ export default function Orb({ state, level, onPress, label }: { state: OrbState;
   return (
     <button type="button" className={`orb orb-${state}`} onClick={onPress} disabled={state === "thinking"} aria-pressed={state === "listening"}>
       <canvas ref={canvas} aria-hidden />
-      <span aria-live="polite">{state === "idle" ? label ?? NAMES.idle : NAMES[state]}</span>
+      <span aria-live="polite">{state === "idle" ? label ?? t(NAMES.idle) : t(NAMES[state])}</span>
     </button>
   );
 }
