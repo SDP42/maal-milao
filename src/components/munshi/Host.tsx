@@ -25,6 +25,7 @@ import type { Span } from "@/lib/shop/insights";
 import { withPrices } from "@/lib/shop/profit";
 import type { Line } from "@/lib/speech/lines";
 import { onRehearse, rehearsing } from "@/lib/story/rehearse";
+import { sampleOrders } from "@/lib/shop/busy";
 
 export type Open = Panel | "helper";
 export type BahiPart = "dena" | "maal" | "supplier" | "grahak";
@@ -49,7 +50,7 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
   const path = usePathname();
   const book = useSyncExternalStore(subscribe, getBook, getServerBook);
   const feedback = useFeedback();
-  const inbox = useInbox();
+  const box = useInbox();
   const model = useModel(book);
   const { wake } = usePrefs();
   const [now, setNow] = useState<Date | null>(null);
@@ -60,6 +61,8 @@ export default function MunshiHost({ children }: { children: ReactNode }) {
   const [bahi, setBahi] = useState<BahiPart>("dena");
   const [span, setSpan] = useState<Span>(30);
   const [fill, setFill] = useState<HostState["fill"]>(null);
+  // The sample shop has two made-up orders, so its order screen is not empty. An owner's shop shows only real ones.
+  const inbox = useMemo(() => (now && !book.own && !rehearsing() ? { ...box, orders: [...box.orders, ...sampleOrders(now)] } : box), [box, now, book.own]);
   useEffect(() => { const first = setTimeout(() => setNow(new Date()), 0); const every = setInterval(() => setNow(new Date()), 60_000); return () => { clearTimeout(first); clearInterval(every); }; }, []);
 
   const shop: Shop = useMemo(() => ({ book, feedback: feedback.list, products: withPrices(book, catalogue(book)), model, now: now ?? new Date(0), waiting: inbox.counts.length, orders: inbox.orders }), [book, feedback.list, model, now, inbox.counts.length, inbox.orders]);

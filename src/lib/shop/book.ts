@@ -6,6 +6,7 @@ import type { Deal } from "./deals";
 import type { Plan } from "./events";
 import { onRehearse, rehearsing } from "@/lib/story/rehearse";
 import { PAST_BILLS, PAST_PAID, pastSales } from "./history";
+import { upToNow } from "./busy";
 import { PRODUCTS } from "./sample";
 
 export interface Item { productId: string | null; item: string; pieces: number; rate: number | null; /** Left out for pieces. */ unit?: Measure }
@@ -166,9 +167,9 @@ export function getBook(): Book {
   if (rehearsing()) return (cache = DEMO_BOOK);
   try {
     const raw = localStorage.getItem(keyNow());
-    if (raw) return (cache = JSON.parse(raw) as Book);
+    if (raw) return (cache = upToNow(JSON.parse(raw) as Book));
   } catch { /* unreadable storage falls back to the sample */ }
-  return (cache = DEMO_BOOK);
+  return (cache = upToNow(DEMO_BOOK));
 }
 export const getServerBook = () => DEMO_BOOK;
 
@@ -219,7 +220,7 @@ export const setFinished = (i: Incoming, on: boolean) => change((b) => {
   const rest = b.finished.filter((f) => (f.productId ?? normalise(f.item)) !== key);
   return { ...b, finished: on ? [...rest, { item: i.item, productId: i.productId, at: new Date().toISOString() }] : rest };
 });
-export const resetBook = () => which() === "sample" && change(() => DEMO_BOOK);
+export const resetBook = () => which() === "sample" && change(() => upToNow(DEMO_BOOK));
 const tell = () => { cache = null; listeners.forEach((l) => l()); };
 onRehearse(tell);
 /** Saves the owner's shop and opens it. The sample shop stays as it was. */

@@ -1,4 +1,4 @@
-import { dateAt, DAYS, sampleSales } from "@/lib/ml/sampleSales";
+import { dateAt, DAYS, LAST_DAY, sampleSales } from "@/lib/ml/sampleSales";
 import type { Delivery, Payment, Sale } from "./book";
 import { PRODUCTS } from "./sample";
 
@@ -7,23 +7,28 @@ const BACK = 45;
 /** Hours (UTC) and how much of a day's trade falls in each: a morning rush and a longer evening one. */
 const HOURS: [string, number, Sale["pay"]][] = [["02:40", 0.16, "cash"], ["04:20", 0.2, "upi"], ["07:30", 0.12, "cash"], ["12:15", 0.24, "upi"], ["13:50", 0.28, "cash"]];
 
+const daySales = (i: number, day: string, series = sampleSales()): Sale[] => {
+  const left = new Map(PRODUCTS.map((p) => [p.id, series[p.id][i]]));
+  return HOURS.flatMap(([hour, share, pay], h) => {
+    const lines = PRODUCTS.flatMap((p) => {
+      const all = series[p.id][i];
+      const pieces = h === HOURS.length - 1 ? left.get(p.id)! : Math.min(left.get(p.id)!, Math.round(all * share));
+      left.set(p.id, left.get(p.id)! - pieces);
+      return pieces ? [{ productId: p.id, item: p.name, pieces, price: p.price! }] : [];
+    });
+    return lines.length ? [{ id: `past-${i}-${h}`, at: `${day}T${hour}:00.000Z`, lines, pay, customer: null, sample: true }] : [];
+  });
+};
+
 export function pastSales(): Sale[] {
   const series = sampleSales();
-  const out: Sale[] = [];
-  for (let i = DAYS - BACK; i < DAYS; i++) {
-    const day = dateAt(i).toISOString().slice(0, 10);
-    const left = new Map(PRODUCTS.map((p) => [p.id, series[p.id][i]]));
-    HOURS.forEach(([hour, share, pay], h) => {
-      const lines = PRODUCTS.flatMap((p) => {
-        const all = series[p.id][i];
-        const pieces = h === HOURS.length - 1 ? left.get(p.id)! : Math.min(left.get(p.id)!, Math.round(all * share));
-        left.set(p.id, left.get(p.id)! - pieces);
-        return pieces ? [{ productId: p.id, item: p.name, pieces, price: p.price! }] : [];
-      });
-      if (lines.length) out.push({ id: `past-${i}-${h}`, at: `${day}T${hour}:00.000Z`, lines, pay, customer: null, sample: true });
-    });
-  }
-  return out.reverse();
+  return Array.from({ length: BACK }, (_, k) => DAYS - BACK + k).flatMap((i) => daySales(i, dateAt(i).toISOString().slice(0, 10), series)).reverse();
+}
+
+/** A made-up day after the written past, copied from the same weekday four weeks round. Colgate ran out on the last day, so none is sold. */
+export function salesOn(day: string): Sale[] {
+  const after = Math.round((Date.parse(day) - Date.parse(LAST_DAY)) / 86_400_000);
+  return daySales(DAYS - 28 + ((after - 1) % 28), day).map((s, h) => ({ ...s, id: `past-${day}-${h}`, lines: s.lines.filter((l) => l.productId !== "colgate") })).filter((s) => s.lines.length);
 }
 
 const bill = (id: string, supplier: string, date: string, items: [string, number, number][], issues: Delivery["issues"] = [], off = 0): Delivery => {
