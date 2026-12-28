@@ -1,6 +1,6 @@
 # User guide
 
-Open https://maal-milao.vercel.app. A sample shop is ready, with no sign-up.
+Open https://maal-milao.vercel.app. A sample shop is ready, with no sign-up. It opens with sales already written for today and every day before it, so the dashboard is never empty. All of it is made up.
 
 ## Watch it first (`/kahani`)
 
