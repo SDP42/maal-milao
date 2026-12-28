@@ -3,6 +3,7 @@
 import { Turned } from "@/components/app/Turned";
 import { LIVE_LANGS } from "@/lib/agent/voice";
 import dynamic from "next/dynamic";
+import { ShopSwitch } from "@/components/app/ShopSwitch";
 import Link from "next/link";
 import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { Bar } from "@/components/app/Frame";
@@ -132,6 +133,7 @@ export default function Munshi() {
         {m.pending && <div className="acts"><button type="button" className="btn main" onClick={() => m.settle(true, t("Haan"))}>{t("Haan, likh do")}</button><button type="button" className="btn light" onClick={() => m.settle(false, t("Nahi"))}>{t("Nahi")}</button></div>}
         {m.talk && !m.pending && (m.talk.reply.trail.length > 0 || m.canUndo) && <p className="seen">{m.talk.reply.trail.length > 0 && <>{t("Dekha")}: {[...new Set(m.talk.reply.trail)].map((x) => t(LOOKED[x])).join(" → ")}</>}{m.talk.reply.sources.length > 0 && <span>{m.talk.reply.sources.slice(0, 3).map((s) => s.label).join(", ")}</span>}{m.canUndo && <button type="button" className="link" onClick={() => m.revert(t("Wapas lo"))}>{t("Wapas lo")}</button>}</p>}
         {m.live && <Work live={m.live} onStop={m.halt} onClose={m.clearLive} />}
+        {!m.live && !m.pending && <ShopSwitch />}
         <form className="ask" onSubmit={(e) => { e.preventDefault(); send(); }}><input value={typed} onChange={(e) => setTyped(e.target.value)} maxLength={300} aria-label={t("Likhkar poochhiye")} placeholder={t("Likhkar poochhiye")} /><button className="btn light small" disabled={!typed.trim() || m.mode === "thinking"}>{t("Poochho")}</button></form>
         {!m.live && !m.pending && <JobRow onRun={run} waiting={todo} onCall={() => onContact(null)} />}
         {!m.live && !m.pending && <ul className="tries-row">{!m.talk && (book.own ? ["Munshi, aaj ki bikri kitni hui?"] : TRIES).map((q) => <li key={q}><button type="button" onClick={() => void m.hear(q, t(q))}>{t(q)}</button></li>)}<li><button type="button" onClick={() => setOpen("jobs")}>{t("Pichhle kaam")}</button></li><li><Link href="/shuru">{t(book.own ? "Saamaan jodo" : "Apni dukaan jodo")}</Link></li></ul>}

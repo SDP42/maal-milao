@@ -1,5 +1,6 @@
 "use client";
 
+import { ShopSwitch } from "@/components/app/ShopSwitch";
 import Link from "next/link";
 import { useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { useHost } from "@/components/munshi/Host";
@@ -49,7 +50,7 @@ export default function Board() {
     <>
         <div className="board-top"><h1>{book.own?.name ?? t("Namoona dukaan")}</h1>
           <fieldset className="spans"><legend className="sr">{t("Kitne din?")}</legend>{SPANS.map(([n, name]) => <label key={n}><input type="radio" name="span" className="sr" checked={span === n} onChange={() => setSpan(n)} />{t(name)}</label>)}</fieldset>
-          <button type="button" className="btn quiet small" disabled={!i.bills} onClick={save}>{t("Excel ke liye utaaro")}</button></div>
+          <button type="button" className="btn quiet small" disabled={!i.bills} onClick={save}>{t("Excel ke liye utaaro")}</button><ShopSwitch /></div>
         {i.sample && <p className="fine">{t("Yeh namoona dukaan hai. Purani bikri aur bill banaye hue hain.")} <Link className="link" href="/shuru">{t("Apni dukaan jodo")}</Link></p>}
 
         <div className="told"><p aria-live="polite">{show(line)}</p><button type="button" className="btn main" onClick={() => (m.tour ? m.endTour() : void m.hear("Dashboard sunao", t("Dashboard sunao")))}>{t(m.tour ? "Ruko" : "Sunao")}</button></div>
