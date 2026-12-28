@@ -224,14 +224,14 @@ More that works on this page:
 
 **Every screen, by voice.** The microphone stays on while the screen changes, and a voice bar sits on the forecast, book and dashboard pages.
 
-- "Forecast dikhao" opens the forecast page, lights up each part and reads it aloud. "Agla", "pichhla" and "ruko" steer it.
+- "Forecast dikhao" opens the forecast page, lights up each part and reads it aloud. Press the microphone or the space bar to stop it.
 - "Dashboard kholo", "udhaar khata kholo" and "tyohaar dikhao" open, show and read those screens.
 - "5000 mein kya mangaun?" fills the box on the page and reads the answer.
 - On the delivery page, "ginti poori", "photo lo" and "haan" finish the whole check without a tap.
 - "Stock ginwao" asks for five items one by one and writes them after one "haan".
 - "Kya bol sakta hoon?" says what works on that screen. The voice bar also has a typing box for noisy shops.
 
-**One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" stops it.
+**One sentence, a whole job.** Say "Munshi, dukaan band karo". The steps appear and are read out one by one. Every write asks first, and "ruko" between two steps, or pressing the microphone, stops it.
 
 **Practise a hard talk.** Munshi can rehearse an order or a credit reminder with you, playing the other side. It is a demo and writes nothing. No real call is made.
 

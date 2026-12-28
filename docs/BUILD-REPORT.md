@@ -332,6 +332,7 @@ None yet. Use the answers from `Shop-Visit-Sheet.pdf`.
 | 25 Dec, evening | Correct our own claim | We had written that we found no one else who checks a spoken count against the bill. We looked again and found two projects that do |
 | 25 Dec, evening | Build what those two did not have | The last rate, the salesman's promise and the sales before the date all come from the shop's own book |
 | 25 Dec, evening | Call goods "kharab" only when the owner did | A wrong word could start a quarrel with a supplier |
+| 28 Dec | Stop listening while Munshi speaks | On a laptop the microphone heard her own voice, took it for a person and cut her off after 0.3 seconds. Now she finishes, and listening starts again 0.35 seconds later. Pressing the microphone or the space bar still stops her |
 | 24 Dec, about 5 PM | Use the browser's own page transitions | No extra library. Old browsers simply change the page |
 
 ## 14. Commit rules

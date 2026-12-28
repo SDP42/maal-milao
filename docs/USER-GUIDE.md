@@ -53,7 +53,7 @@ Press the microphone once and keep talking. Speak any language you like, and she
 | Know what to order | "Is hafte kya mangana hai?" |
 | Know what will expire | "Kaunsa maal expire hone wala hai?" |
 | Open a screen and hear it | "Forecast dikhao", "Dashboard kholo", "Tyohaar dikhao" |
-| Move through it | "Agla", "pichhla", "ruko" |
+| Stop it | Press the microphone or the space bar |
 | Do a whole job | "Dukaan band karo", "Order taiyar karo" |
 | Prepare a phone call | "Gupta Agency ko phone karke order do" |
 | Change the language yourself | "Tamil mein baat karo" |
