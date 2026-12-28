@@ -19,10 +19,13 @@ describe("ears", () => {
   it("keeps a short pause inside one sentence", () => expect(play(new Ears(), [[800, 0.004], [700, 0.2], [500, 0.004], [700, 0.2], [1200, 0.004]])).toHaveLength(1));
   it("ignores a knock on the counter", () => expect(play(new Ears(), [[800, 0.004], [80, 0.5], [1500, 0.004]])).toHaveLength(0));
   it("gets used to a noisy fan", () => expect(play(new Ears(), [[12000, 0.03], [3000, 0.03]]).length).toBeLessThanOrEqual(1));
-  it("needs a louder voice to interrupt itself", () => {
-    const quiet: [number, number][] = [[2000, 0.008], [900, 0.035], [1200, 0.008]];
-    expect(play(new Ears(), quiet)).toHaveLength(1);
-    expect(play(new Ears(), quiet, true)).toHaveLength(0);
+  it("does not take its own voice from the speaker for a person", () => {
+    const echo: [number, number][] = [[2000, 0.008], [900, 0.2], [1200, 0.008]];
+    expect(play(new Ears(), echo)).toHaveLength(1);
+    const ears = new Ears();
+    expect(play(ears, echo, true)).toHaveLength(0);
+    expect(ears.talking).toBe(false);
+    expect(play(ears, echo)).toHaveLength(1);
   });
   it("never holds more than 24 seconds", () => expect(Math.max(...play(new Ears(), [[500, 0.004], [30000, 0.2], [1200, 0.004]]))).toBeLessThanOrEqual(24_100));
   it("brings 48 kHz down to 16 kHz", () => expect(resample(new Float32Array(4800), 48_000)).toHaveLength(1600));

@@ -19,12 +19,25 @@ async function phoneVoice(text: string, lang: string, still: () => boolean, onSt
   const short = lang === "od-IN" ? "or" : lang.slice(0, lang.indexOf("-"));
   const voice = synth.getVoices().find((v) => v.lang.toLowerCase().split(/[-_]/)[0] === short);
   if (!voice || !still()) return false;
+  // Chrome drops a sentence that is started while the last one is still being cancelled.
+  for (let i = 0; i < 10 && (synth.speaking || synth.pending); i++) await new Promise((r) => setTimeout(r, 40));
+  if (!still()) return false;
   return new Promise((done) => {
     const said = Object.assign(new SpeechSynthesisUtterance(text), { voice, lang: voice.lang });
-    said.onstart = () => onStart?.();
-    said.onend = () => done(true);
-    said.onerror = () => done(false);
-    speechSynthesis.speak(said);
+    let begun = false, idle = 0;
+    const asked = Date.now();
+    const end = (heard: boolean) => { clearInterval(watch); done(heard); };
+    // Some browsers never report the end, which would leave the microphone waiting for ever.
+    const watch = setInterval(() => {
+      if (!still()) return end(false);
+      if (!begun) { if (Date.now() - asked > 5000) { synth.cancel(); end(false); } return; }
+      idle = synth.speaking ? 0 : idle + 1;
+      if (idle >= 3 || Date.now() - asked > 8000 + text.length * 200) end(true);
+    }, 250);
+    said.onstart = () => { begun = true; onStart?.(); };
+    said.onend = () => end(true);
+    said.onerror = () => end(false);
+    synth.speak(said);
   });
 }
 
@@ -61,14 +74,19 @@ export function useSpeaker(silent = false) {
   const [sound, setSound] = useState<Sound>("none");
   const audio = useRef<HTMLAudioElement | null>(null);
   const turn = useRef(0);
+  /** The same as `speaking`, but true at once and not only after the next draw. */
+  const mouth = useRef(false);
+  const isSpeaking = useCallback(() => mouth.current, []);
   const finish = useRef<() => void>(() => {});
 
   const quiet = useCallback(() => {
     turn.current++;
     audio.current?.pause();
-    globalThis.speechSynthesis?.cancel();
+    const synth = globalThis.speechSynthesis;
+    if (synth?.speaking || synth?.pending) synth.cancel();
     if (rehearsing()) stop();
     audio.current = null;
+    mouth.current = false;
     setSpeaking(false);
     setSound("none");
     finish.current();
@@ -82,17 +100,18 @@ export function useSpeaker(silent = false) {
     if (silent) return false;
     quiet();
     const mine = turn.current;
+    mouth.current = true;
     setSpeaking(true);
     setSound(rehearsing() ? "on" : "coming");
     const began = () => { if (mine === turn.current) setSound("on"); };
     if (rehearsing()) {
       const still = () => mine === turn.current && rehearsing();
       const heard = await during(munshiClip(line.hi) ?? (isMuted() ? new Promise<boolean>((r) => setTimeout(() => r(false), 2500)) : phoneVoice(line.hi, "hi-IN", still)));
-      if (mine === turn.current) setSpeaking(false);
+      if (mine === turn.current) { mouth.current = false; setSpeaking(false); }
       return heard;
     }
     const still = () => mine === turn.current;
-    const over = (heard: boolean) => { if (still()) { setSpeaking(false); setSound(heard ? "none" : "missing"); } return heard; };
+    const over = (heard: boolean) => { if (still()) { mouth.current = false; setSpeaking(false); setSound(heard ? "none" : "missing"); } return heard; };
     const play = async (sound: Blob) => {
       if (!still()) return false;
       const url = URL.createObjectURL(sound);
@@ -135,5 +154,5 @@ export function useSpeaker(silent = false) {
     return over(await phoneVoice(inHindiLetters(text, tongue as LangId), "hi-IN", still, began));
   }, [quiet, silent]);
 
-  return { speaking, sound, say, quiet };
+  return { speaking, isSpeaking, sound, say, quiet };
 }

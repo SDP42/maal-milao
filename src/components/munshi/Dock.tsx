@@ -10,7 +10,7 @@ import { Turned } from "@/components/app/Turned";
 import { useLang } from "@/lib/i18n/local";
 import { heardHere, onEarState } from "@/lib/speech/device";
 
-const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon. Beech mein tok sakte hain" };
+const SAYS: Record<Mode, string> = { asleep: "Dabaiye, phir bolte rahiye", waiting: "Sun rahi hoon", listening: "Haan, boliye", thinking: "Dekh rahi hoon", speaking: "Bol rahi hoon" };
 
 /** Five bars that move with the real loudness of the voice. */
 function Bars({ mode }: { mode: Mode }) {

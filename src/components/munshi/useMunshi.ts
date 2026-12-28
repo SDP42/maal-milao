@@ -50,7 +50,7 @@ const plain = (say: Line): Reply => ({ say, sources: [], panel: null, lit: null,
 
 export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, onSteer }: { shop: Shop; greeting: Line | null; /** True on the counter screen, where "1 Maggi" alone is a sale. */ counter: boolean; /** Turns the app to a place, and is done once it can be seen. */ onLook: (look: Look | null) => Promise<void>; onSteer: (steer: Steer) => Line | null; onContact: (wish: Wish) => void; onOpen: (panel: Extract<Action, { do: "open" }>["panel"]) => void }) {
   const { voice, auto } = usePrefs();
-  const { speaking, sound, say: ownVoice, quiet } = useSpeaker(voice === "silent");
+  const { speaking, isSpeaking, sound, say: ownVoice, quiet } = useSpeaker(voice === "silent");
   /** The automation on now: how to answer its question, and how to stop it. */
   const job = useRef<{ stopped: boolean; answer: ((yes: boolean) => void) | null } | null>(null);
   /** While another voice is lent the mouth, our own stays quiet. */
@@ -79,6 +79,7 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
   const [passed, setPassed] = useState(false);
   const [live, setLive] = useState<Live | null>(null);
   const holdRef = useRef(false);
+  const micOn = useRef(false);
   const past = useRef<Turn[]>([]);
   const openUntil = useRef(0);
   const working = useRef(false);
@@ -153,6 +154,8 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
         const heard = await say(line, true);
         // Without a voice the words still stay long enough to be read.
         if (!heard && !me.stopped && !holdRef.current) await pause(Math.max(0, Math.min(3200, 900 + line.show.length * 22) - (Date.now() - began)));
+        // The microphone rests while she talks, so leave a moment for “ruko” between two steps.
+        if (micOn.current && heard && !me.stopped) await pause(1000);
         // Someone is talking: wait for their words before going on.
         for (let i = 0; i < 60 && holdRef.current && !me.stopped; i++) await pause(200);
       },
@@ -330,9 +333,10 @@ export function useMunshi({ shop, greeting, counter, onOpen, onContact, onLook, 
     } catch (e) { if (open) setMessage(e instanceof Error ? e.message : "Phir se boliye."); } finally {
       doubt.current = false; holdRef.current = false; if (!working.current) setBusy(false); }
   }, [hear, saleIn]);
-  // Talking over it always wins.
   const onTalk = useCallback(() => { holdRef.current = true; quiet(); setTalking(true); }, [quiet]);
-  const { on, start, stop, level } = useEars({ onClip: (c) => void onClip(c), onTalk, onError: setMessage, loudOnly: speaking });
+  const onLost = useCallback(() => { holdRef.current = false; setTalking(false); }, []);
+  const { on, start, stop, level } = useEars({ onClip: (c) => void onClip(c), onTalk, onLost, onError: setMessage, speaking: isSpeaking });
+  useEffect(() => { micOn.current = on; }, [on]);
   useEffect(() => { stopRef.current = () => { halt(); endTour(); quiet(); stop(); }; }, [endTour, halt, quiet, stop]);
   useEffect(() => () => { if (job.current) job.current.stopped = true; }, []);
 

@@ -13,14 +13,15 @@ export class Ears {
   private length = 0;
   constructor(private readonly options: VadOptions = DEFAULTS) {}
 
-  /** `strict` asks for a louder voice, used while our own voice is playing. Returns a finished clip, or null. */
-  push(chunk: Float32Array, strict = false): Float32Array | null {
+  /** `deaf` is for while our own voice is playing: its echo must not count as someone talking. Returns a finished clip, or null. */
+  push(chunk: Float32Array, deaf = false): Float32Array | null {
+    if (deaf) { this.reset(); this.level *= 0.6; return null; }
     const { startMs, endMs, maxMs, prerollMs } = this.options;
     const ms = (chunk.length / RATE) * 1000;
     let sum = 0;
     for (const v of chunk) sum += v * v;
     const rms = Math.sqrt(sum / chunk.length);
-    const gate = Math.max(0.012, this.noise * (strict ? 6 : 3));
+    const gate = Math.max(0.012, this.noise * 3);
     const voice = rms > (this.talking ? gate * 0.6 : gate);
     this.level = this.level * 0.6 + Math.min(1, rms * 7) * 0.4;
     // The background level is learned while nobody talks. It rises slowly, and falls quickly.
